@@ -12878,7 +12878,337 @@
       cursor: pointer;
     }
 
+    /* =========================================================================
+       TRUE MOBILE SCREEN SNAP & ZERO-OVERLAP OVERHAUL
+       Locks every screen 1:1 to the live mobile visual viewport (--rc-vvw / --rc-vvh)
+       with zero page scroll, zero cut-off bottom docks, and zero battle HUD overlap
+       ========================================================================= */
+    html,
+    body {
+      position: fixed !important;
+      inset: 0 !important;
+      width: var(--rc-vvw, 100dvw) !important;
+      height: var(--rc-vvh, 100dvh) !important;
+      max-width: var(--rc-vvw, 100dvw) !important;
+      max-height: var(--rc-vvh, 100dvh) !important;
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      touch-action: manipulation;
+    }
+
+    #pilotAuthGateBackdrop.pilot-auth-gate-backdrop,
+    #apexHomeScreen,
+    #apexQuestsScreen,
+    #apexPvpScreen,
+    #apexGarageScreen,
+    #apexLiveScreen,
+    #apexSkillsScreen,
+    #apexShopScreen,
+    #fullScreenMapModal.fs-map-modal-backdrop {
+      position: fixed !important;
+      inset: 0 !important;
+      width: var(--rc-vvw, 100dvw) !important;
+      height: var(--rc-vvh, 100dvh) !important;
+      max-width: var(--rc-vvw, 100dvw) !important;
+      max-height: var(--rc-vvh, 100dvh) !important;
+      overflow: hidden !important;
+    }
+
+    /* Ensure 18-Arena Map Selector opens ABOVE Home (88000), PvP (87920), and Quests (87900) */
+    #fullScreenMapModal.fs-map-modal-backdrop {
+      z-index: 96500 !important;
+    }
+
+    /* Snap every stage container 100% edge-to-edge on mobile/touch screens */
+    @media (max-width: 960px), (pointer: coarse) {
+      .apex-home-stage,
+      .apex-quests-stage,
+      .apex-pvp-stage,
+      .apex-garage-stage,
+      .apex-shop-stage,
+      .auth05-stage,
+      #fullScreenMapModal .fs-map-shell {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        border-left: none !important;
+        border-right: none !important;
+        box-shadow: none !important;
+      }
+    }
+
+    /* Keep topbar and 5-icon bottom dock pinned and never crushed */
+    .apex-home-topbar,
+    .apex-home-dock {
+      flex-shrink: 0 !important;
+    }
+
+    /* 1. Login Screen (#pilotAuthGateBackdrop) — Snap 100% inside mobile browser without scrollbar */
+    .auth05-stage {
+      height: 100% !important;
+      max-height: 100% !important;
+      min-height: 0 !important;
+    }
+    @media (max-height: 780px), (max-width: 620px) {
+      .auth05-hero {
+        height: clamp(140px, 25%, 220px) !important;
+      }
+      .auth05-body {
+        height: 100% !important;
+        justify-content: flex-end !important;
+        padding: 12px 16px max(12px, env(safe-area-inset-bottom, 12px)) !important;
+        gap: 8px !important;
+      }
+      .auth05-title {
+        font-size: clamp(1.32rem, 5.8vw, 1.65rem) !important;
+      }
+      #pilotAuthGateBackdrop .pilot-auth-card {
+        padding: 12px 14px 10px !important;
+        gap: 9px !important;
+        border-radius: 18px !important;
+      }
+      #pilotAuthGateBackdrop .pilot-auth-tab {
+        padding: 8px 6px !important;
+        min-height: 34px !important;
+      }
+      #pilotAuthGateBackdrop .pilot-auth-form {
+        gap: 8px !important;
+      }
+      #pilotAuthGateBackdrop .pilot-field input {
+        padding: 9px 12px !important;
+        font-size: 0.94rem !important;
+      }
+      .auth05-start-wrap {
+        padding: 2px 0 0 !important;
+      }
+      #pilotAuthGateBackdrop .auth05-ignition-btn {
+        width: 90px !important;
+        height: 90px !important;
+        min-height: 90px !important;
+      }
+      .auth05-ps-main {
+        font-size: 0.88rem !important;
+      }
+      .auth05-foot {
+        padding-top: 6px !important;
+      }
+    }
+
+    /* 2. PvP Lobby (#apexPvpScreen) — Flex-fit cards & controls so bottom 5-icon dock is NEVER clipped */
+    .apex-pvp-main {
+      flex: 1 1 0 !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      justify-content: space-between !important;
+      padding: 4px 12px 6px !important;
+    }
+    .apex-pvp-cards-row {
+      flex: 1 1 0 !important;
+      min-height: 0 !important;
+      max-height: 330px !important;
+      align-items: stretch !important;
+    }
+    .apex-pvp-card {
+      height: 100% !important;
+      min-height: 165px !important;
+      max-height: 100% !important;
+    }
+    @media (max-height: 800px), (max-width: 620px) {
+      .apex-pvp-reflections-row,
+      .apex-pvp-btn-refl {
+        display: none !important;
+      }
+      .apex-pvp-header {
+        padding: 4px 12px 0 !important;
+        flex-shrink: 0 !important;
+      }
+      .apex-pvp-title {
+        font-size: clamp(1.65rem, 7.2vw, 2.2rem) !important;
+      }
+      .apex-pvp-subtitle {
+        font-size: 0.66rem !important;
+        margin-top: 1px !important;
+      }
+      .apex-pvp-radar-ring-outer {
+        width: 92px !important;
+        height: 92px !important;
+      }
+      .apex-pvp-radar-ring-inner {
+        width: 64px !important;
+        height: 64px !important;
+      }
+      .apex-pvp-qmark {
+        font-size: 1.85rem !important;
+      }
+      .apex-pvp-map-card {
+        min-height: 52px !important;
+        padding: 6px 10px !important;
+        margin: 4px auto 2px !important;
+        flex-shrink: 0 !important;
+      }
+      .apex-pvp-map-thumb-wrap {
+        width: 62px !important;
+        height: 40px !important;
+      }
+      .apex-pvp-cta-area {
+        margin-top: 4px !important;
+        flex-shrink: 0 !important;
+      }
+      .apex-pvp-find-btn {
+        height: 44px !important;
+        font-size: 0.96rem !important;
+      }
+    }
+
+    /* 3. Quests Screen (#apexQuestsScreen) & Home Screen (#apexHomeScreen) — Snap to short mobile viewports */
+    .apex-quests-carousel-shell {
+      flex: 1 1 0 !important;
+      min-height: 0 !important;
+    }
+    .apex-quests-track {
+      flex: 1 1 0 !important;
+      min-height: 0 !important;
+      height: 100% !important;
+      max-height: 436px !important;
+    }
+    @media (max-height: 760px) {
+      .apex-home-topbar {
+        padding-top: max(8px, env(safe-area-inset-top)) !important;
+      }
+      .apex-home-status-pill,
+      .apex-home-gear-btn {
+        height: 40px !important;
+      }
+      .apex-home-gear-btn {
+        width: 40px !important;
+        flex: 0 0 40px !important;
+      }
+      .apex-home-dock {
+        padding: 7px 6px max(8px, env(safe-area-inset-bottom)) !important;
+      }
+      .apex-q-reflection {
+        display: none !important;
+      }
+      .apex-quests-header {
+        padding: 4px 14px 2px !important;
+      }
+      .apex-quests-title {
+        font-size: clamp(1.65rem, 7.2vw, 2.2rem) !important;
+      }
+      .apex-quests-subtitle {
+        font-size: 0.68rem !important;
+        margin-top: 1px !important;
+      }
+      .apex-q-head {
+        padding: 8px 8px 6px !important;
+      }
+      .apex-q-art-wrap {
+        aspect-ratio: 16 / 10 !important;
+      }
+      .apex-q-chips {
+        padding: 6px 8px !important;
+      }
+      .apex-q-chip {
+        height: 32px !important;
+      }
+      .apex-q-cta-wrap {
+        padding: 0 8px 8px !important;
+      }
+      .apex-q-fight-btn {
+        height: 40px !important;
+        font-size: 0.96rem !important;
+      }
+    }
+
+    /* 4. Active Battle Mode (`body.mobile-play-active`) — 100% Mobile Screen Snap & Zero HUD Overlap */
+    body.mobile-play-active .page-layout {
+      width: var(--rc-vvw, 100dvw) !important;
+      height: var(--rc-vvh, 100dvh) !important;
+    }
+    @media (max-width: 960px) and (orientation: portrait) {
+      body.mobile-play-active .page-layout {
+        position: fixed !important;
+        top: 50% !important;
+        left: 50% !important;
+        right: auto !important;
+        bottom: auto !important;
+        width: var(--rc-vvh, 100dvh) !important;
+        height: var(--rc-vvw, 100dvw) !important;
+        max-width: none !important;
+        max-height: none !important;
+        transform: translate(-50%, -50%) rotate(90deg) !important;
+        transform-origin: center center !important;
+        z-index: 9000 !important;
+      }
+    }
+    @media (max-height: 520px), (max-width: 960px) {
+      body.mobile-play-active .mobile-battle-corner-bar {
+        top: 6px !important;
+        left: max(8px, env(safe-area-inset-left, 8px)) !important;
+        gap: 4px !important;
+      }
+      body.mobile-play-active .mobile-battle-corner-bar .btn-mobile-corner-icon,
+      body.mobile-play-active #mobCornerCtrlBtn {
+        min-height: 28px !important;
+        padding: 4px 7px !important;
+        font-size: 0.52rem !important;
+        border-radius: 8px !important;
+      }
+      /* Anchor .arena-hud strictly between top-left [HOME][SIM] buttons (0..132px) and top-right Radar (right 0..104px) */
+      body.mobile-play-active .arena-hud {
+        top: 6px !important;
+        left: 138px !important;
+        right: 106px !important;
+        width: auto !important;
+        max-width: none !important;
+        transform: none !important;
+        padding: 4px 9px 5px !important;
+        column-gap: 8px !important;
+        border-radius: 12px !important;
+      }
+      body.mobile-play-active #hudOverdrivePill {
+        top: 52px !important;
+        left: calc(50% + 16px) !important;
+        padding: 3px 10px !important;
+        font-size: 0.46rem !important;
+      }
+    }
+
   </style>
+  <script>
+    (function() {
+      function syncMobileVisualViewportSnap() {
+        var vv = window.visualViewport;
+        var w = Math.round(vv ? vv.width : window.innerWidth);
+        var h = Math.round(vv ? vv.height : window.innerHeight);
+        if (w > 0 && h > 0) {
+          document.documentElement.style.setProperty('--rc-vvw', w + 'px');
+          document.documentElement.style.setProperty('--rc-vvh', h + 'px');
+        }
+        if (window.scrollX !== 0 || window.scrollY !== 0) {
+          window.scrollTo(0, 0);
+        }
+      }
+      syncMobileVisualViewportSnap();
+      window.addEventListener('resize', syncMobileVisualViewportSnap, { passive: true });
+      window.addEventListener('orientationchange', function() {
+        syncMobileVisualViewportSnap();
+        setTimeout(syncMobileVisualViewportSnap, 120);
+        setTimeout(syncMobileVisualViewportSnap, 350);
+      }, { passive: true });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncMobileVisualViewportSnap, { passive: true });
+        window.visualViewport.addEventListener('scroll', syncMobileVisualViewportSnap, { passive: true });
+      }
+      document.addEventListener('DOMContentLoaded', syncMobileVisualViewportSnap);
+    })();
+  </script>
 </head>
 <body>
 
