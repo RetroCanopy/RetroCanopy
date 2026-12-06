@@ -4665,6 +4665,62 @@
     return Array.from(byId.values());
   }
 
+  async function pollTinyQuotePaidStatusOnly() {
+    if (document.hidden || state.cloudQuotaBlocked) return;
+    const restUrl = window.RC_SUPABASE_REST_URL;
+    const anonKey = window.RC_SUPABASE_ANON_KEY;
+    if (!restUrl || !anonKey) return;
+    try {
+      const res = await fetch(
+        `${restUrl}/retrocanopy_orders?or=(order_id.ilike.RC-TKT-%25,order_id.ilike.RC-Q%25)&select=order_id,is_paid,paid_at,total_paid_usd,payment_status,fulfilled&order=created_at.desc&limit=80`,
+        { headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` } }
+      );
+      if (res.status === 402) {
+        state.cloudQuotaBlocked = true;
+        renderSavedQuotesVaultGrid();
+        return;
+      }
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (!Array.isArray(rows)) return;
+      state.cloudQuotaBlocked = false;
+
+      let statusChanged = false;
+      const byId = new Map(rows.map((r) => [r.order_id, r]));
+      (state.cloudSavedQuotes || []).forEach((q) => {
+        const id = q.ticketId || q.quoteId;
+        const fresh = byId.get(id);
+        if (fresh && (Boolean(fresh.is_paid) !== Boolean(q.isPaid) || Boolean(fresh.fulfilled) !== Boolean(q.fulfilled))) {
+          q.isPaid = Boolean(fresh.is_paid);
+          q.paidAt = fresh.paid_at || q.paidAt;
+          q.totalPaidUsd = Number(fresh.total_paid_usd || q.totalPaidUsd || 0);
+          q.paymentStatus = fresh.payment_status || q.paymentStatus;
+          q.fulfilled = Boolean(fresh.fulfilled);
+          statusChanged = true;
+        }
+      });
+
+      const activeFresh = byId.get(state.activeQuoteId);
+      if (activeFresh && activeFresh.is_paid) {
+        const wasPaid = Boolean(state.activeQuotePaidInfo && state.activeQuotePaidInfo.isPaid);
+        state.activeQuotePaidInfo = {
+          isPaid: true,
+          paidAt: activeFresh.paid_at,
+          totalPaidUsd: Number(activeFresh.total_paid_usd || 0)
+        };
+        if (!wasPaid && state.lastCalculation) {
+          renderSummaryAndCanvas();
+          statusChanged = true;
+        }
+      }
+
+      if (statusChanged) {
+        renderSavedQuotesList();
+        renderSavedQuotesVaultGrid();
+      }
+    } catch (_) {}
+  }
+
   async function fetchAndRenderSavedQuotesVault(silent = false, forceFull = false) {
     // Skip silent background polling when tab is hidden or Supabase returned 402 quota restriction
     if (silent && !forceFull) {
@@ -5599,12 +5655,12 @@
     syncLiveSupplierPricing(false);
     fetchAndRenderSavedQuotesVault(true);
 
-    // Lightweight background poll every 2 minutes ONLY when tab is visible and viewing Quote/Vault panes (saves >99% Supabase egress)
+    // Ultra-lightweight (~450 byte) background paid-status check every 2 minutes ONLY when tab is visible (touches zero base64 customer_notes)
     setInterval(() => {
       if (document.hidden || state.cloudQuotaBlocked) return;
       const pane = document.body.getAttribute('data-focus-pane') || '';
       if (pane === 'savedquotes' || pane === 'bulkquote') {
-        fetchAndRenderSavedQuotesVault(true, false);
+        pollTinyQuotePaidStatusOnly();
       }
     }, 120000);
 
