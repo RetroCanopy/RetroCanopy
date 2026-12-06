@@ -29817,12 +29817,16 @@
       renderLiveFightsList();
       setInterval(renderLiveFightsList, 2000);
 
-      // Start Friends & Private Chat presence heartbeats + cloud polling
+      // Start Friends & Private Chat presence heartbeats + cloud polling (visible-tab only to conserve Supabase egress)
       loadSocialLocalCache();
       syncSocialDataFromCloud(true);
       broadcastMyPresenceHeartbeat(false);
-      socialState.presenceTimerId = setInterval(() => broadcastMyPresenceHeartbeat(false), 12000);
-      socialState.cloudPollTimerId = setInterval(() => syncSocialDataFromCloud(false), 9000);
+      socialState.presenceTimerId = setInterval(() => {
+        if (!document.hidden) broadcastMyPresenceHeartbeat(false);
+      }, 45000);
+      socialState.cloudPollTimerId = setInterval(() => {
+        if (!document.hidden) syncSocialDataFromCloud(false);
+      }, 30000);
       window.addEventListener("beforeunload", () => {
         broadcastMyPresenceHeartbeat(true);
       });

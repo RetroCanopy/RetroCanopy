@@ -4495,6 +4495,8 @@
       // =====================================================================
       // SUPABASE CLOUD FETCHERS FOR WEBSITE MERCH ORDERS & BOT PIT ANALYTICS
       // =====================================================================
+      let cloudRestQuotaBlocked = false;
+
       async function fetchCloudMerchAndGameData() {
         const headers = {
           'apikey': SUPABASE_ANON_KEY,
@@ -4510,6 +4512,15 @@
             fetch(`${SUPABASE_REST_URL}/botpit_friendships?select=pair_key,status`, { headers }).catch(() => null),
             fetch(`${SUPABASE_REST_URL}/botpit_direct_messages?select=msg_id`, { headers }).catch(() => null)
           ]);
+
+          const responses = [merchRes, projReqRes, gameOrdRes, pilotsRes, friendsRes, dmsRes];
+          if (responses.some((r) => r && r.status === 402)) {
+            cloudRestQuotaBlocked = true;
+            return;
+          }
+          if (responses.some((r) => r && r.ok)) {
+            cloudRestQuotaBlocked = false;
+          }
 
           if (merchRes && merchRes.ok) {
             const rows = await merchRes.json();
@@ -6548,16 +6559,20 @@
           }
         });
 
+        // Visible-only 60s background sync with automatic HTTP 402 backoff (slashes Supabase egress by >90%)
         setInterval(async () => {
+          if (document.hidden || cloudRestQuotaBlocked) return;
+          const activePane = document.body.getAttribute('data-focus-pane') || '';
+          if (activePane === 'bulkquote' || activePane === 'savedquotes') return;
           if (window.RetroAuthHub) {
             await window.RetroAuthHub.syncWithServerDb(false);
             await renderAllCards(true);
           }
-        }, 6000);
+        }, 60000);
       });
     })();
   </script>
   <script src="official_ticket_dossier.js?v=292"></script>
-  <script src="bulk_quote_tool.js?v=297"></script>
+  <script src="bulk_quote_tool.js?v=298"></script>
 </body>
 </html>

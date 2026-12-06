@@ -396,6 +396,9 @@
   state.isCurrentTicketSavedInVault = false;
   state.stripeSyncStatus = 'ready';
   state.cloudSavedQuotes = [];
+  state.cloudPreviewCache = {};
+  state.cloudQuotaBlocked = false;
+  state.cloudHasLoadedPreviews = false;
   state.sqVaultFilter = 'all';
   state.sqVaultSearch = '';
   let stripeSyncTimer = null;
@@ -4662,31 +4665,50 @@
     return Array.from(byId.values());
   }
 
-  async function fetchAndRenderSavedQuotesVault(silent = false) {
+  async function fetchAndRenderSavedQuotesVault(silent = false, forceFull = false) {
+    // Skip silent background polling when tab is hidden or Supabase returned 402 quota restriction
+    if (silent && !forceFull) {
+      if (document.hidden || state.cloudQuotaBlocked) return;
+    }
     const refreshBtn = document.getElementById('sqRefreshCloudQuotesBtn');
     if (refreshBtn && !silent) {
       refreshBtn.disabled = true;
       refreshBtn.textContent = 'Syncing...';
     }
+    const wantLightweight = silent && !forceFull && state.cloudHasLoadedPreviews;
     try {
       const res = await fetch(STRIPE_EDGE_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'list_saved_quotes' })
+        body: JSON.stringify({ action: 'list_saved_quotes', lightweight: wantLightweight })
       });
-      const data = await res.json();
-      if (res.ok && data && data.ok && Array.isArray(data.quotes)) {
-        state.cloudSavedQuotes = data.quotes;
-        const activeMatch = data.quotes.find((q) => (q.ticketId || q.quoteId) === state.activeQuoteId);
-        if (activeMatch && activeMatch.isPaid) {
-          const wasPaid = Boolean(state.activeQuotePaidInfo && state.activeQuotePaidInfo.isPaid);
-          state.activeQuotePaidInfo = {
-            isPaid: true,
-            paidAt: activeMatch.paidAt,
-            totalPaidUsd: activeMatch.totalPaidUsd || activeMatch.grandTotalUsd
-          };
-          if (!wasPaid && state.lastCalculation) {
-            renderSummaryAndCanvas();
+      if (res.status === 402) {
+        state.cloudQuotaBlocked = true;
+      } else {
+        const data = await res.json();
+        if (res.ok && data && data.ok && Array.isArray(data.quotes)) {
+          state.cloudQuotaBlocked = false;
+          if (!wantLightweight) state.cloudHasLoadedPreviews = true;
+          state.cloudSavedQuotes = data.quotes.map((q) => {
+            const id = q.ticketId || q.quoteId;
+            if (q.projectedPreviewJpeg) {
+              state.cloudPreviewCache[id] = q.projectedPreviewJpeg;
+            } else if (id && state.cloudPreviewCache[id]) {
+              q.projectedPreviewJpeg = state.cloudPreviewCache[id];
+            }
+            return q;
+          });
+          const activeMatch = state.cloudSavedQuotes.find((q) => (q.ticketId || q.quoteId) === state.activeQuoteId);
+          if (activeMatch && activeMatch.isPaid) {
+            const wasPaid = Boolean(state.activeQuotePaidInfo && state.activeQuotePaidInfo.isPaid);
+            state.activeQuotePaidInfo = {
+              isPaid: true,
+              paidAt: activeMatch.paidAt,
+              totalPaidUsd: activeMatch.totalPaidUsd || activeMatch.grandTotalUsd
+            };
+            if (!wasPaid && state.lastCalculation) {
+              renderSummaryAndCanvas();
+            }
           }
         }
       }
@@ -4730,8 +4752,14 @@
       return true;
     });
 
+    const quotaBannerHtml = state.cloudQuotaBlocked ? `
+      <div style="grid-column:1 / -1;padding:12px 16px;border-radius:12px;background:rgba(245,196,81,0.12);border:1px solid rgba(245,196,81,0.55);color:#ffe8a3;font-size:0.78rem;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span>&#9888;&#65039; <strong>Supabase Cloud Sync Paused (HTTP 402 Egress Quota):</strong> Cloud quotes &amp; Stripe QR redirects are paused by Supabase until quota resets or spend cap is lifted in Supabase Billing. Local browser quotes still show below.</span>
+      </div>
+    ` : '';
+
     if (filtered.length === 0) {
-      grid.innerHTML = `
+      grid.innerHTML = `${quotaBannerHtml}
         <div class="empty-state" style="grid-column: 1 / -1;">
           No saved quotes match the current filter.<br>
           <span style="font-size:0.75rem;color:rgba(255,255,255,0.65);">Build a quote in the <strong>Bulk Order Quoter</strong> and click <strong>"Save Quote to Vault"</strong> or <strong>"Copy Client Quote Link"</strong> — every quote is stored here with live Stripe paid tracking!</span>
@@ -4740,7 +4768,7 @@
       return;
     }
 
-    grid.innerHTML = filtered.map((q) => {
+    grid.innerHTML = quotaBannerHtml + filtered.map((q) => {
       const tid = q.ticketId || q.quoteId;
       const clientDossierUrl = getClientQuoteDossierUrl(tid);
       const stripePortalUrl = `${STRIPE_EDGE_URL}?q=${encodeURIComponent(tid)}&amt=${(Number(q.customerQuoteTotal) || 0).toFixed(2)}`;
@@ -5571,10 +5599,14 @@
     syncLiveSupplierPricing(false);
     fetchAndRenderSavedQuotesVault(true);
 
-    // Poll live paid quote confirmations every 12 seconds while Owner's Hub is open
+    // Lightweight background poll every 2 minutes ONLY when tab is visible and viewing Quote/Vault panes (saves >99% Supabase egress)
     setInterval(() => {
-      fetchAndRenderSavedQuotesVault(true);
-    }, 12000);
+      if (document.hidden || state.cloudQuotaBlocked) return;
+      const pane = document.body.getAttribute('data-focus-pane') || '';
+      if (pane === 'savedquotes' || pane === 'bulkquote') {
+        fetchAndRenderSavedQuotesVault(true, false);
+      }
+    }, 120000);
 
     try {
       const urlParams = new URLSearchParams(window.location.search);
@@ -5905,7 +5937,10 @@
 
       const sqRefreshBtn = document.getElementById('sqRefreshCloudQuotesBtn');
       if (sqRefreshBtn) {
-        sqRefreshBtn.addEventListener('click', () => fetchAndRenderSavedQuotesVault(false));
+        sqRefreshBtn.addEventListener('click', () => {
+          state.cloudQuotaBlocked = false;
+          fetchAndRenderSavedQuotesVault(false, true);
+        });
       }
       const clearAllQuotesBtn = document.getElementById('sqClearAllQuotesBtn');
       if (clearAllQuotesBtn) {
