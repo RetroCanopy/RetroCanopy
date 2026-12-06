@@ -249,6 +249,7 @@
   }
 
   const state = {
+    orderMode: 'garments', // 'garments' (Garments + Prints) | 'prints_only' (DTF Transfers Only)
     customer: {
       customerId: '',
       fullName: '',
@@ -287,6 +288,7 @@
       {
         id: 'dtf_1',
         enabled: true,
+        printOnlyQty: 25,
         locationLabel: 'Front Right Breast Pocket',
         adultWidthIn: 4.0,
         adultHeightIn: 4.0,
@@ -309,6 +311,7 @@
       {
         id: 'dtf_2',
         enabled: true,
+        printOnlyQty: 25,
         locationLabel: 'Full Back',
         adultWidthIn: 10.5,
         adultHeightIn: 11.5,
@@ -442,6 +445,7 @@
 
   function buildCurrentProjectSnapshot() {
     return {
+      orderMode: state.orderMode || 'garments',
       customer: JSON.parse(JSON.stringify(state.customer)),
       ssDiscountPct: state.ssDiscountPct,
       rollWidthMode: state.rollWidthMode,
@@ -466,6 +470,7 @@
         return {
           id: p.id,
           enabled: p.enabled,
+          printOnlyQty: Math.max(0, parseInt(p.printOnlyQty, 10) || 0),
           locationLabel: p.locationLabel,
           adultWidthIn: p.adultWidthIn,
           adultHeightIn: p.adultHeightIn,
@@ -2494,7 +2499,7 @@
       ctx.stroke();
 
       const gLabel = row.isPrintOnly
-        ? 'Custom DTF Transfer Only'
+        ? (row.printOnlyLabel || 'Custom DTF Transfer Only')
         : `${row.brand} ${row.styleCode} (#${row.itemNumber}) — ${row.colorName}`;
       ctx.textAlign = 'left';
       ctx.fillStyle = '#ffffff';
@@ -2510,7 +2515,7 @@
       ctx.fillText(String(row.printSpecSummary || 'Blank Garment').slice(0, 40), colX.specs, ry + 34);
 
       const szDisp = row.isPrintOnly
-        ? 'PRINT ONLY'
+        ? (row.printOnlyDimBadge || 'PRINT ONLY')
         : (row.isYouth ? row.sizeName.replace(/^Y/, 'Youth ') : (row.sizeName === 'S' ? 'Adult S' : row.sizeName));
       ctx.textAlign = 'center';
       ctx.fillStyle = row.isPrintOnly ? '#ff9d3b' : '#ffffff';
@@ -2804,130 +2809,193 @@
   // FULL CALCULATION: PRINT ONLY ($0), YOUTH + ADULT, DISCOUNT % OFF & TAX
   // =========================================================================
   function recalculateEverything() {
+    const isPrintsOnlyMode = state.orderMode === 'prints_only';
     let totalAdultShirts = 0;
     let totalYouthShirts = 0;
     let totalPrintOnlyItems = 0;
     let blanksSubtotal = 0;
 
     const rawItems = [];
+    const activePlacements = state.dtfPlacements.filter((p) => p.enabled !== false);
+    const extraSpoilage = Math.max(0, parseInt(state.extraSpoilagePrints, 10) || 0);
+    const itemsToPack = [];
+    const expectedPlacementCounts = [];
 
-    state.garmentLines.forEach((line) => {
-      const cat = SS_CATALOG[line.styleCode] || SS_CATALOG.TT11;
-      const colorHex = getColorHex(line.styleCode, line.colorName);
-      let lineQty = 0;
-      let lineBlankSub = 0;
+    if (isPrintsOnlyMode) {
+      // PRINTS-ONLY MODE: Independent quantity & toggle per specific DTF print design ($0 blanks)
+      activePlacements.forEach((p, pIdx) => {
+        const q = Math.max(0, parseInt(p.printOnlyQty, 10) || 0);
+        const w = Math.max(0.5, Number(p.adultWidthIn) || 4);
+        const h = Math.max(0.5, Number(p.adultHeightIn) || 4);
+        const renderSrc = p.autoTrimTransparent ? (p.trimmedCanvas || p.origCanvas) : (p.origCanvas || p.trimmedCanvas);
 
-      ALL_SIZES.forEach((sz) => {
-        const q = Math.max(0, parseInt(line.quantities[sz], 10) || 0);
-        if (q <= 0) return;
+        if (q > 0) {
+          totalPrintOnlyItems += q;
+          const cntWithSpoilage = q + extraSpoilage;
+          itemsToPack.push({
+            id: p.id + '_printonly',
+            parentPlacementId: p.id,
+            placementIdx: pIdx,
+            sizeGroup: 'PRINT ONLY',
+            shortLoc: p.locationLabel,
+            locationLabel: `${p.locationLabel} (${w}"×${h}")`,
+            widthIn: w,
+            heightIn: h,
+            count: cntWithSpoilage,
+            renderSource: renderSrc
+          });
 
-        const printOnly = isPrintOnlySize(sz);
-        const youth = isYouthSize(sz);
+          rawItems.push({
+            lineId: p.id,
+            placementId: p.id,
+            styleCode: 'DTF-PRINT',
+            parentStyleCode: 'DTF-PRINT',
+            itemNumber: 'PRINT-ONLY',
+            brand: 'RetroCanopy DTF',
+            printOnlyLabel: `DTF Print — ${p.locationLabel || 'Custom Transfer'}`,
+            printOnlyDimBadge: `${w}"×${h}"`,
+            garmentTitle: `Custom DTF Transfer Print (${w}"×${h}") — No Garment Blank`,
+            itemDescription: PRINT_ONLY_DESCRIPTION,
+            specs: `300-DPI Commercial Hot-Peel DTF Transfer (${w}"×${h}")`,
+            productUrl: '',
+            colorName: p.locationLabel || 'DTF Transfer',
+            colorHex: '#ff7a18',
+            sizeName: `${w}"×${h}"`,
+            isYouth: false,
+            isPrintOnly: true,
+            qty: q,
+            printAreaSqIn: +(w * h).toFixed(2),
+            totalAreaSqIn: +(w * h * q).toFixed(2),
+            customPrintSpecSummary: `${p.locationLabel || 'Custom Transfer'} (${w}"×${h}")`,
+            unitBlankCost: 0.00,
+            subBlank: 0.00
+          });
 
-        if (printOnly) totalPrintOnlyItems += q;
-        else if (youth) totalYouthShirts += q;
-        else totalAdultShirts += q;
-
-        const unitBlankCost = printOnly ? 0.00 : getBlankUnitPrice(line.styleCode, line.colorName, sz);
-        const subBlank = +(q * unitBlankCost).toFixed(2);
-
-        lineQty += q;
-        lineBlankSub += subBlank;
-
-        const baseItemDesc = printOnly
-          ? PRINT_ONLY_DESCRIPTION
-          : (youth ? (cat.youthItemDescription || cat.specs) : (cat.itemDescription || cat.specs));
-
-        rawItems.push({
-          lineId: line.id,
-          styleCode: printOnly ? 'DTF-PRINT' : (youth ? cat.youthStyleCode : cat.styleCode),
-          parentStyleCode: line.styleCode,
-          itemNumber: printOnly ? 'PRINT-ONLY' : (youth ? cat.youthItemNumber : cat.itemNumber),
-          brand: printOnly ? 'RetroCanopy DTF' : cat.brand,
-          garmentTitle: printOnly
-            ? 'Custom DTF Transfer Print Only (No Garment Blank — $0.00 Blank)'
-            : (youth ? cat.youthFullName : cat.fullName),
-          itemDescription: baseItemDesc,
-          specs: printOnly ? '300-DPI Commercial Hot-Peel DTF Gangsheet Transfer' : cat.specs,
-          productUrl: youth ? cat.youthProductUrl : cat.productUrl,
-          colorName: printOnly ? 'Transfer Print Only' : line.colorName,
-          colorHex: printOnly ? '#ff7a18' : colorHex,
-          sizeName: sz,
-          isYouth: youth,
-          isPrintOnly: printOnly,
-          qty: q,
-          unitBlankCost,
-          subBlank
-        });
+          expectedPlacementCounts.push({
+            placementId: p.id,
+            locationLabel: p.locationLabel,
+            fileName: p.fileName,
+            hasUploadedLogo: Boolean(renderSrc),
+            expectedCount: cntWithSpoilage
+          });
+        }
       });
+    } else {
+      state.garmentLines.forEach((line) => {
+        const cat = SS_CATALOG[line.styleCode] || SS_CATALOG.TT11;
+        const colorHex = getColorHex(line.styleCode, line.colorName);
+        let lineQty = 0;
+        let lineBlankSub = 0;
 
-      blanksSubtotal += lineBlankSub;
+        ALL_SIZES.forEach((sz) => {
+          const q = Math.max(0, parseInt(line.quantities[sz], 10) || 0);
+          if (q <= 0) return;
 
-      const rowQtyEl = document.getElementById(`bqLineQty_${line.id}`);
-      const rowSubEl = document.getElementById(`bqLineSub_${line.id}`);
-      if (rowQtyEl) rowQtyEl.textContent = `${lineQty} pcs`;
-      if (rowSubEl) rowSubEl.textContent = `Blanks: ${money(lineBlankSub)}`;
-    });
+          const printOnly = isPrintOnlySize(sz);
+          const youth = isYouthSize(sz);
+
+          if (printOnly) totalPrintOnlyItems += q;
+          else if (youth) totalYouthShirts += q;
+          else totalAdultShirts += q;
+
+          const unitBlankCost = printOnly ? 0.00 : getBlankUnitPrice(line.styleCode, line.colorName, sz);
+          const subBlank = +(q * unitBlankCost).toFixed(2);
+
+          lineQty += q;
+          lineBlankSub += subBlank;
+
+          const baseItemDesc = printOnly
+            ? PRINT_ONLY_DESCRIPTION
+            : (youth ? (cat.youthItemDescription || cat.specs) : (cat.itemDescription || cat.specs));
+
+          rawItems.push({
+            lineId: line.id,
+            styleCode: printOnly ? 'DTF-PRINT' : (youth ? cat.youthStyleCode : cat.styleCode),
+            parentStyleCode: line.styleCode,
+            itemNumber: printOnly ? 'PRINT-ONLY' : (youth ? cat.youthItemNumber : cat.itemNumber),
+            brand: printOnly ? 'RetroCanopy DTF' : cat.brand,
+            garmentTitle: printOnly
+              ? 'Custom DTF Transfer Print Only (No Garment Blank — $0.00 Blank)'
+              : (youth ? cat.youthFullName : cat.fullName),
+            itemDescription: baseItemDesc,
+            specs: printOnly ? '300-DPI Commercial Hot-Peel DTF Gangsheet Transfer' : cat.specs,
+            productUrl: youth ? cat.youthProductUrl : cat.productUrl,
+            colorName: printOnly ? 'Transfer Print Only' : line.colorName,
+            colorHex: printOnly ? '#ff7a18' : colorHex,
+            sizeName: sz,
+            isYouth: youth,
+            isPrintOnly: printOnly,
+            qty: q,
+            unitBlankCost,
+            subBlank
+          });
+        });
+
+        blanksSubtotal += lineBlankSub;
+
+        const rowQtyEl = document.getElementById(`bqLineQty_${line.id}`);
+        const rowSubEl = document.getElementById(`bqLineSub_${line.id}`);
+        if (rowQtyEl) rowQtyEl.textContent = `${lineQty} pcs`;
+        if (rowSubEl) rowSubEl.textContent = `Blanks: ${money(lineBlankSub)}`;
+      });
+    }
 
     blanksSubtotal = +blanksSubtotal.toFixed(2);
     const totalPhysicalShirts = totalAdultShirts + totalYouthShirts;
     const totalAdultFormatPrints = totalAdultShirts + totalPrintOnlyItems;
     const totalShirts = totalPhysicalShirts + totalPrintOnlyItems;
 
-    // 2. Pack EVERY Active Placement Logo Across Adult (+ Print Only) & Youth Quantities
-    const activePlacements = state.dtfPlacements.filter((p) => p.enabled !== false);
-    const extraSpoilage = Math.max(0, parseInt(state.extraSpoilagePrints, 10) || 0);
-    const extraYouth = totalYouthShirts > 0 ? Math.min(extraSpoilage, Math.max(1, Math.round(extraSpoilage * (totalYouthShirts / Math.max(1, totalShirts))))) : 0;
-    const extraAdult = totalAdultFormatPrints > 0 ? extraSpoilage : 0;
+    // 2. Pack EVERY Active Placement Logo Across Adult (+ Print Only) & Youth Quantities (Garments Mode)
+    if (!isPrintsOnlyMode) {
+      const extraYouth = totalYouthShirts > 0 ? Math.min(extraSpoilage, Math.max(1, Math.round(extraSpoilage * (totalYouthShirts / Math.max(1, totalShirts))))) : 0;
+      const extraAdult = totalAdultFormatPrints > 0 ? extraSpoilage : 0;
 
-    const itemsToPack = [];
-    const expectedPlacementCounts = [];
+      activePlacements.forEach((p, pIdx) => {
+        const renderSrc = p.autoTrimTransparent ? (p.trimmedCanvas || p.origCanvas) : (p.origCanvas || p.trimmedCanvas);
+        let expectedForThisPlacement = 0;
 
-    activePlacements.forEach((p, pIdx) => {
-      const renderSrc = p.autoTrimTransparent ? (p.trimmedCanvas || p.origCanvas) : (p.origCanvas || p.trimmedCanvas);
-      let expectedForThisPlacement = 0;
+        if (totalAdultFormatPrints > 0) {
+          const cntA = totalAdultFormatPrints + extraAdult;
+          expectedForThisPlacement += cntA;
+          itemsToPack.push({
+            id: p.id + '_adult',
+            parentPlacementId: p.id,
+            placementIdx: pIdx,
+            sizeGroup: 'ADULT',
+            shortLoc: p.locationLabel,
+            locationLabel: `${p.locationLabel} (Adult)`,
+            widthIn: Math.max(0.5, Number(p.adultWidthIn) || 4),
+            heightIn: Math.max(0.5, Number(p.adultHeightIn) || 4),
+            count: cntA,
+            renderSource: renderSrc
+          });
+        }
+        if (totalYouthShirts > 0) {
+          const cntY = totalYouthShirts + extraYouth;
+          expectedForThisPlacement += cntY;
+          itemsToPack.push({
+            id: p.id + '_youth',
+            parentPlacementId: p.id,
+            placementIdx: pIdx,
+            sizeGroup: 'YOUTH',
+            shortLoc: p.locationLabel,
+            locationLabel: `${p.locationLabel} (Youth)`,
+            widthIn: Math.max(0.5, Number(p.youthWidthIn) || 3),
+            heightIn: Math.max(0.5, Number(p.youthHeightIn) || 3),
+            count: cntY,
+            renderSource: renderSrc
+          });
+        }
 
-      if (totalAdultFormatPrints > 0) {
-        const cntA = totalAdultFormatPrints + extraAdult;
-        expectedForThisPlacement += cntA;
-        itemsToPack.push({
-          id: p.id + '_adult',
-          parentPlacementId: p.id,
-          placementIdx: pIdx,
-          sizeGroup: 'ADULT',
-          shortLoc: p.locationLabel,
-          locationLabel: `${p.locationLabel} (Adult)`,
-          widthIn: Math.max(0.5, Number(p.adultWidthIn) || 4),
-          heightIn: Math.max(0.5, Number(p.adultHeightIn) || 4),
-          count: cntA,
-          renderSource: renderSrc
+        expectedPlacementCounts.push({
+          placementId: p.id,
+          locationLabel: p.locationLabel,
+          fileName: p.fileName,
+          hasUploadedLogo: Boolean(renderSrc),
+          expectedCount: expectedForThisPlacement
         });
-      }
-      if (totalYouthShirts > 0) {
-        const cntY = totalYouthShirts + extraYouth;
-        expectedForThisPlacement += cntY;
-        itemsToPack.push({
-          id: p.id + '_youth',
-          parentPlacementId: p.id,
-          placementIdx: pIdx,
-          sizeGroup: 'YOUTH',
-          shortLoc: p.locationLabel,
-          locationLabel: `${p.locationLabel} (Youth)`,
-          widthIn: Math.max(0.5, Number(p.youthWidthIn) || 3),
-          heightIn: Math.max(0.5, Number(p.youthHeightIn) || 3),
-          count: cntY,
-          renderSource: renderSrc
-        });
-      }
-
-      expectedPlacementCounts.push({
-        placementId: p.id,
-        locationLabel: p.locationLabel,
-        fileName: p.fileName,
-        hasUploadedLogo: Boolean(renderSrc),
-        expectedCount: expectedForThisPlacement
       });
-    });
+    }
 
     const rollWidthNum = state.rollWidthMode === '22' ? 22 : 27;
     const packRes = packRectanglesOnRoll(rollWidthNum, Math.max(0, Number(state.gutterIn) || 0.25), itemsToPack);
@@ -2980,21 +3048,37 @@
     const sharedSsShipAndPressPerPhysicalShirt = totalPhysicalShirts > 0
       ? ((ssShippingUsd / totalPhysicalShirts) + pressPerShirt)
       : 0;
+    const totalPrintOnlyAreaSqIn = isPrintsOnlyMode
+      ? rawItems.reduce((sum, it) => sum + (Number(it.totalAreaSqIn) || 0), 0)
+      : 0;
 
     // 4. Build Itemized Line-by-Line Quote Rows
     let subtotalBeforeDiscount = 0;
     const itemizedLines = rawItems.map((item, idx) => {
-      const printSpecSummary = activePlacements.length > 0
-        ? activePlacements.map((p) => {
-            const w = item.isYouth ? p.youthWidthIn : p.adultWidthIn;
-            const h = item.isYouth ? p.youthHeightIn : p.adultHeightIn;
-            return `${p.locationLabel} (${w}"×${h}")`;
-          }).join(' + ')
-        : 'Blank Garment Only';
+      const printSpecSummary = item.customPrintSpecSummary
+        ? item.customPrintSpecSummary
+        : (activePlacements.length > 0
+          ? activePlacements.map((p) => {
+              const w = item.isYouth ? p.youthWidthIn : p.adultWidthIn;
+              const h = item.isYouth ? p.youthHeightIn : p.adultHeightIn;
+              return `${p.locationLabel} (${w}"×${h}")`;
+            }).join(' + ')
+          : 'Blank Garment Only');
 
-      const perItemOverhead = item.isPrintOnly
-        ? (sharedDtfAndDpwShipPerItem + builtInUpcharge)
-        : (sharedDtfAndDpwShipPerItem + sharedSsShipAndPressPerPhysicalShirt + builtInUpcharge);
+      let perItemOverhead;
+      if (isPrintsOnlyMode) {
+        // Allocate DTF sheet + DTF shipping proportionally by print area so larger transfers carry their true film cost
+        const areaShare = totalPrintOnlyAreaSqIn > 0
+          ? ((Number(item.totalAreaSqIn) || 0) / totalPrintOnlyAreaSqIn)
+          : (item.qty / Math.max(1, totalShirts));
+        const allocatedDtfForLine = (sheetSolution.totalDtfCost + dpwShippingUsd) * areaShare;
+        const perPrintFilmCost = item.qty > 0 ? (allocatedDtfForLine / item.qty) : 0;
+        perItemOverhead = perPrintFilmCost + builtInUpcharge;
+      } else {
+        perItemOverhead = item.isPrintOnly
+          ? (sharedDtfAndDpwShipPerItem + builtInUpcharge)
+          : (sharedDtfAndDpwShipPerItem + sharedSsShipAndPressPerPhysicalShirt + builtInUpcharge);
+      }
 
       const unitPriceQuoted = +(item.unitBlankCost + perItemOverhead).toFixed(2);
       const lineTotalQuoted = +(unitPriceQuoted * item.qty).toFixed(2);
@@ -3122,6 +3206,9 @@
       itemOverallGroups,
       itemDescriptions: (() => {
         const descMap = new Map();
+        const allPrintOnlySummary = isPrintsOnlyMode
+          ? itemizedLines.map((r) => `${r.printSpecSummary} ×${r.qty}`).join(' + ')
+          : '';
         itemizedLines.forEach((r) => {
           const dKey = r.isPrintOnly ? 'PRINT_ONLY' : `${r.styleCode}_${r.colorName}`;
           if (!descMap.has(dKey)) {
@@ -3130,9 +3217,9 @@
               itemNumber: r.itemNumber,
               brand: r.brand,
               title: r.garmentTitle,
-              colorName: r.colorName,
+              colorName: isPrintsOnlyMode ? 'DTF Transfers Only' : r.colorName,
               colorHex: r.colorHex,
-              printSpecs: r.printSpecSummary,
+              printSpecs: isPrintsOnlyMode ? allPrintOnlySummary : r.printSpecSummary,
               description: r.itemDescription
             });
           }
@@ -3209,10 +3296,15 @@
     if (calc.totalAdultShirts > 0) qtySummaryParts.push(`${calc.totalAdultShirts}A`);
     if (calc.totalYouthShirts > 0) qtySummaryParts.push(`${calc.totalYouthShirts}Y`);
     if (calc.totalPrintOnlyItems > 0) qtySummaryParts.push(`${calc.totalPrintOnlyItems}P`);
-    setTxt('bqKpiTotalShirts', `${calc.totalShirts}${qtySummaryParts.length ? ` (${qtySummaryParts.join(' / ')})` : ''}`);
+    setTxt(
+      'bqKpiTotalShirts',
+      state.orderMode === 'prints_only'
+        ? `${calc.totalShirts}`
+        : `${calc.totalShirts}${qtySummaryParts.length ? ` (${qtySummaryParts.join(' / ')})` : ''}`
+    );
     setTxt('bqKpiBlanksCost', money(calc.blanksSubtotal));
     setTxt('bqKpiDtfCost', money(calc.sheetSolution.totalDtfCost));
-    setTxt('bqKpiHardCostPerShirt', `${money(calc.avgHardCostPerShirt)} / ea`);
+    setTxt('bqKpiHardCostPerShirt', `${money(calc.avgHardCostPerShirt)} / ${state.orderMode === 'prints_only' ? 'print' : 'ea'}`);
     setTxt('bqKpiQuoteTotal', money(calc.customerQuoteTotal));
     setTxt('bqKpiNetProfit', `${calc.netProfitUsd >= 0 ? '+' : ''}${money(calc.netProfitUsd)}`);
 
@@ -3334,10 +3426,10 @@
         const prev = idx > 0 ? calc.itemizedLines[idx - 1] : null;
         const needsOrangeRule = prev && (getTierKey(prev) !== getTierKey(row) || prev.lineId !== row.lineId);
         const garmentLabel = row.isPrintOnly
-          ? 'Custom DTF Transfer Only'
+          ? (row.printOnlyLabel || 'Custom DTF Transfer Only')
           : `${row.brand} ${row.styleCode} (#${row.itemNumber}) — ${row.colorName}`;
         const sizeDisplay = row.isPrintOnly
-          ? 'PRINT ONLY'
+          ? (row.printOnlyDimBadge || 'PRINT ONLY')
           : (row.isYouth ? row.sizeName.replace(/^Y/, 'Youth ') : (row.sizeName === 'S' ? 'Adult S' : row.sizeName));
 
         return `
@@ -3979,40 +4071,54 @@
     if (!container) return;
 
     const presets = DTF_PLACEMENT_PRESETS;
+    const isPrintsOnly = state.orderMode === 'prints_only';
 
     container.innerHTML = state.dtfPlacements.map((p, idx) => {
       const previewUrl = p.autoTrimTransparent && p.trimmedDataUrl ? p.trimmedDataUrl : p.dataUrl;
+      const pQty = Math.max(0, parseInt(p.printOnlyQty, 10) || 0);
+      const areaEach = +((Number(p.adultWidthIn) || 0) * (Number(p.adultHeightIn) || 0)).toFixed(1);
+      const areaTotal = +(areaEach * pQty).toFixed(0);
       const metaInfo = p.fileName
-        ? `<div style="font-size:0.71rem;color:#22f59b;margin-top:4px;">&#10003; <strong>${esc(p.fileName)}</strong> &bull; Active on Garment Mockup &amp; Gangsheets (Adult <strong>${p.adultWidthIn}"&times;${p.adultHeightIn}"</strong> | Youth <strong>${p.youthWidthIn}"&times;${p.youthHeightIn}"</strong>)</div>`
-        : `<div style="font-size:0.71rem;color:rgba(255,255,255,0.65);margin-top:4px;">Upload your transparent <code>.PNG</code> or <code>.SVG</code> file — auto-sized to <strong>${p.adultWidthIn}"&times;${p.adultHeightIn}"</strong> (Adult) &amp; <strong>${p.youthWidthIn}"&times;${p.youthHeightIn}"</strong> (Youth).</div>`;
+        ? (isPrintsOnly
+            ? `<div style="font-size:0.71rem;color:#22f59b;margin-top:4px;">&#10003; <strong>${esc(p.fileName)}</strong> &bull; Ready on Gangsheets (<strong>${p.adultWidthIn}"&times;${p.adultHeightIn}"</strong> &bull; <strong>${pQty}</strong> print${pQty === 1 ? '' : 's'})</div>`
+            : `<div style="font-size:0.71rem;color:#22f59b;margin-top:4px;">&#10003; <strong>${esc(p.fileName)}</strong> &bull; Active on Garment Mockup &amp; Gangsheets (Adult <strong>${p.adultWidthIn}"&times;${p.adultHeightIn}"</strong> | Youth <strong>${p.youthWidthIn}"&times;${p.youthHeightIn}"</strong>)</div>`)
+        : (isPrintsOnly
+            ? `<div style="font-size:0.71rem;color:rgba(255,255,255,0.65);margin-top:4px;">Upload your transparent <code>.PNG</code> or <code>.SVG</code> file &mdash; packs <strong>${pQty}</strong> transfer${pQty === 1 ? '' : 's'} at <strong>${p.adultWidthIn}"&times;${p.adultHeightIn}"</strong> onto your gangsheet.</div>`
+            : `<div style="font-size:0.71rem;color:rgba(255,255,255,0.65);margin-top:4px;">Upload your transparent <code>.PNG</code> or <code>.SVG</code> file — auto-sized to <strong>${p.adultWidthIn}"&times;${p.adultHeightIn}"</strong> (Adult) &amp; <strong>${p.youthWidthIn}"&times;${p.youthHeightIn}"</strong> (Youth).</div>`);
 
       const presetButtons = presets.map((pr) => {
         const isCurrent = (p.locationLabel || '').toLowerCase() === pr.loc.toLowerCase();
         const activeStyle = isCurrent
           ? 'background:rgba(255,136,32,0.28);border-color:#ff9e3d;color:#ffffff;box-shadow:0 0 12px rgba(255,122,20,0.35);'
           : '';
-        return `<button type="button" class="bq-preset-chip" style="${activeStyle}" data-dtf-preset="${p.id}" data-ploc="${esc(pr.loc)}" data-aw="${pr.aw}" data-ah="${pr.ah}" data-yw="${pr.yw}" data-yh="${pr.yh}">${pr.label}</button>`;
+        const chipLabel = isPrintsOnly ? `${pr.loc} (${pr.aw}"×${pr.ah}")` : pr.label;
+        return `<button type="button" class="bq-preset-chip" style="${activeStyle}" data-dtf-preset="${p.id}" data-ploc="${esc(pr.loc)}" data-aw="${pr.aw}" data-ah="${pr.ah}" data-yw="${pr.yw}" data-yh="${pr.yh}">${chipLabel}</button>`;
       }).join('');
 
       const selectOptions = presets.map((pr) => {
         const sel = (p.locationLabel || '').toLowerCase() === pr.loc.toLowerCase() ? 'selected' : '';
-        return `<option value="${esc(pr.loc)}" ${sel}>${esc(pr.loc)} (${pr.aw}"×${pr.ah}" | Youth ${pr.yw}"×${pr.yh}")</option>`;
+        const optLabel = isPrintsOnly ? `${pr.loc} (${pr.aw}"×${pr.ah}")` : `${pr.loc} (${pr.aw}"×${pr.ah}" | Youth ${pr.yw}"×${pr.yh}")`;
+        return `<option value="${esc(pr.loc)}" ${sel}>${esc(optLabel)}</option>`;
       }).join('');
       const hasPresetMatch = presets.some((pr) => pr.loc.toLowerCase() === (p.locationLabel || '').toLowerCase());
+
+      const quickQtyChips = [0, 10, 25, 50, 100].map((qv) => `
+        <button type="button" class="bq-qty-quick-chip ${pQty === qv ? 'is-active' : ''}" data-dtf-qty-quick="${p.id}" data-qty-val="${qv}">${qv === 0 ? '0 (Skip)' : qv}</button>
+      `).join('');
 
       return `
         <div class="bq-dtf-card" style="${p.enabled === false ? 'opacity:0.52;' : ''}">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
             <div style="display:flex;align-items:center;gap:10px;flex:1;flex-wrap:wrap;">
-              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:0.76rem;font-weight:700;color:#22f59b;">
-                <input type="checkbox" data-dtf-enabled="${p.id}" ${p.enabled !== false ? 'checked' : ''}>
-                Include Placement #${idx + 1}
+              <label class="bq-print-toggle-pill ${p.enabled === false ? 'is-off' : ''}">
+                <input type="checkbox" data-dtf-enabled="${p.id}" ${p.enabled !== false ? 'checked' : ''} style="accent-color:#22f59b;">
+                ${p.enabled !== false ? (isPrintsOnly ? `ON &bull; Print #${idx + 1}` : `Include Placement #${idx + 1}`) : (isPrintsOnly ? `OFF &bull; Print #${idx + 1}` : `Excluded #${idx + 1}`)}
               </label>
-              <select class="bq-select" data-dtf-preset-select="${p.id}" style="min-width:250px;font-weight:700;color:#ffd099;" title="Choose Shirt Print Placement Option">
+              <select class="bq-select" data-dtf-preset-select="${p.id}" style="min-width:230px;font-weight:700;color:#ffd099;" title="Choose Print Size Preset">
                 ${selectOptions}
-                ${!hasPresetMatch ? `<option value="__custom__" selected>Custom: ${esc(p.locationLabel)}</option>` : `<option value="__custom__">Custom Placement Label...</option>`}
+                ${!hasPresetMatch ? `<option value="__custom__" selected>Custom: ${esc(p.locationLabel)}</option>` : `<option value="__custom__">Custom Print Label...</option>`}
               </select>
-              <input type="text" class="bq-input" data-dtf-label="${p.id}" value="${esc(p.locationLabel)}" placeholder="Placement Location" style="min-width:210px;font-weight:700;color:#ffb36b;">
+              <input type="text" class="bq-input" data-dtf-label="${p.id}" value="${esc(p.locationLabel)}" placeholder="Print Name / Placement" style="min-width:200px;font-weight:700;color:#ffb36b;">
             </div>
             ${state.dtfPlacements.length > 1 ? `<button type="button" class="mini-btn" data-remove-dtf="${p.id}" style="padding:4px 9px;color:#ff85b3;">&times; Delete</button>` : ''}
           </div>
@@ -4026,15 +4132,39 @@
                 : `<div style="text-align:center;padding:12px;">
                      <div style="font-size:1.45rem;margin-bottom:3px;">&#128228;</div>
                      <div style="font-size:0.76rem;font-weight:700;color:#ffb36b;">Upload ${esc(p.locationLabel)} Logo</div>
-                     <div style="font-size:0.67rem;color:rgba(255,255,255,0.62);margin-top:2px;">Appears on Shirt Mockup + All Gangsheets</div>
+                     <div style="font-size:0.67rem;color:rgba(255,255,255,0.62);margin-top:2px;">${isPrintsOnly ? 'Packs Directly onto Live Gangsheets' : 'Appears on Shirt Mockup + All Gangsheets'}</div>
                    </div>`
               }
             </label>
 
             <div style="display:flex;flex-direction:column;gap:8px;justify-content:space-between;">
+              <!-- PRINTS-ONLY PER-DESIGN QUANTITY STEPPER & QUICK-SELECT BAR -->
+              <div class="bq-print-qty-dock bq-prints-only-control">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <div>
+                    <div class="bq-field-lbl" style="color:#ffe8a3;margin-bottom:3px;">How Many of This Print?</div>
+                    <div class="bq-print-qty-stepper">
+                      <button type="button" class="bq-qty-step-btn" data-dtf-qty-dec="${p.id}" title="Decrease print quantity">&minus;</button>
+                      <input type="number" min="0" max="5000" step="1" class="bq-input" data-dtf-qty="${p.id}" value="${pQty}" style="width:78px;text-align:center;font-weight:900;color:#ffe8a3;font-size:0.9rem;border-color:rgba(232,184,82,0.55);">
+                      <button type="button" class="bq-qty-step-btn" data-dtf-qty-inc="${p.id}" title="Increase print quantity">+</button>
+                    </div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:4px;">
+                    <div class="bq-field-lbl" style="margin-bottom:0;">Quick Qty:</div>
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                      ${quickQtyChips}
+                    </div>
+                  </div>
+                </div>
+                <div style="text-align:right;font-size:0.71rem;color:rgba(255,232,163,0.78);">
+                  <div><strong style="color:#ffffff;">${areaEach}</strong> sq in / print</div>
+                  <div><strong style="color:#22f59b;">${areaTotal.toLocaleString()}</strong> sq in total film</div>
+                </div>
+              </div>
+
               <div style="display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;">
                 <div style="background:rgba(255,122,24,0.1);border:1px solid rgba(255,140,42,0.42);border-radius:10px;padding:7px 10px;">
-                  <div class="bq-field-lbl" style="color:#ffb36b;">Adult / Print-Only Size (Inches)</div>
+                  <div class="bq-field-lbl" style="color:#ffb36b;">${isPrintsOnly ? 'Print Dimensions (Inches)' : 'Adult / Print-Only Size (Inches)'}</div>
                   <div style="display:flex;align-items:center;gap:6px;">
                     <input type="number" min="0.5" max="26.5" step="0.1" class="bq-input" data-dtf-aw="${p.id}" value="${p.adultWidthIn}" style="width:82px;font-weight:700;color:#ffb36b;">
                     <span>&times;</span>
@@ -4043,7 +4173,7 @@
                   </div>
                 </div>
 
-                <div style="background:rgba(44,230,255,0.08);border:1px solid rgba(44,230,255,0.35);border-radius:10px;padding:7px 10px;">
+                <div class="bq-garment-only" style="background:rgba(44,230,255,0.08);border:1px solid rgba(44,230,255,0.35);border-radius:10px;padding:7px 10px;">
                   <div class="bq-field-lbl" style="color:#2ce6ff;">Youth Print Size (YXS–YXL Inches)</div>
                   <div style="display:flex;align-items:center;gap:6px;">
                     <input type="number" min="0.5" max="26.5" step="0.1" class="bq-input" data-dtf-yw="${p.id}" value="${p.youthWidthIn}" style="width:82px;font-weight:700;color:#2ce6ff;">
@@ -4471,6 +4601,7 @@
     state.isCurrentTicketSavedInVault = true;
 
     if (snap.customer) state.customer = JSON.parse(JSON.stringify(snap.customer));
+    state.orderMode = snap.orderMode === 'prints_only' ? 'prints_only' : 'garments';
     state.ssDiscountPct = snap.ssDiscountPct || 0;
     state.rollWidthMode = snap.rollWidthMode || '27';
     state.includeAutoBuilder15 = snap.includeAutoBuilder15 !== false;
@@ -4497,6 +4628,7 @@
     if (Array.isArray(snap.dtfPlacements) && snap.dtfPlacements.length > 0) {
       state.dtfPlacements = snap.dtfPlacements.map((dp) => ({
         ...dp,
+        printOnlyQty: dp.printOnlyQty != null ? Math.max(0, parseInt(dp.printOnlyQty, 10) || 0) : 25,
         dataUrl: dp.thumbDataUrl || '',
         trimmedDataUrl: dp.thumbDataUrl || '',
         origCanvas: null,
@@ -4726,10 +4858,10 @@
       const needsOrangeRule = prev && (getTierKey(prev) !== getTierKey(row) || prev.lineId !== row.lineId);
       const topBorderCss = needsOrangeRule ? 'border-top: 1.5px solid #ff8824;' : '';
       const garmentLabel = row.isPrintOnly
-        ? 'Custom DTF Transfer Only ($0 Blank)'
+        ? (row.printOnlyLabel || 'Custom DTF Transfer Only ($0 Blank)')
         : `${row.brand} ${row.styleCode} — ${row.colorName}`;
       const sizeDisplay = row.isPrintOnly
-        ? 'PRINT ONLY'
+        ? (row.printOnlyDimBadge || 'PRINT ONLY')
         : (row.isYouth ? row.sizeName.replace(/^Y/, 'Youth ') : (row.sizeName === 'S' ? 'Adult S' : row.sizeName));
 
       return `
@@ -5265,6 +5397,7 @@
         state.dtfPlacements.push({
           id: 'dtf_' + (dtfCounter++),
           enabled: true,
+          printOnlyQty: 10,
           locationLabel: nextPreset.loc,
           adultWidthIn: nextPreset.aw,
           adultHeightIn: nextPreset.ah,
@@ -5572,6 +5705,54 @@
         return;
       }
 
+      const modeBtn = e.target.closest('[data-bq-order-mode]');
+      if (modeBtn) {
+        const nextMode = modeBtn.getAttribute('data-bq-order-mode') === 'prints_only' ? 'prints_only' : 'garments';
+        if (state.orderMode !== nextMode) {
+          state.orderMode = nextMode;
+          syncOrderModeUi();
+          renderDtfPlacementsList();
+          recalculateEverything();
+        }
+        return;
+      }
+
+      const qtyDecBtn = e.target.closest('[data-dtf-qty-dec]');
+      if (qtyDecBtn) {
+        const p = state.dtfPlacements.find((x) => x.id === qtyDecBtn.getAttribute('data-dtf-qty-dec'));
+        if (p) {
+          p.printOnlyQty = Math.max(0, (parseInt(p.printOnlyQty, 10) || 0) - 1);
+          renderDtfPlacementsList();
+          recalculateEverything();
+        }
+        return;
+      }
+
+      const qtyIncBtn = e.target.closest('[data-dtf-qty-inc]');
+      if (qtyIncBtn) {
+        const p = state.dtfPlacements.find((x) => x.id === qtyIncBtn.getAttribute('data-dtf-qty-inc'));
+        if (p) {
+          p.printOnlyQty = Math.min(5000, (parseInt(p.printOnlyQty, 10) || 0) + 1);
+          p.enabled = true;
+          renderDtfPlacementsList();
+          recalculateEverything();
+        }
+        return;
+      }
+
+      const qtyQuickBtn = e.target.closest('[data-dtf-qty-quick]');
+      if (qtyQuickBtn) {
+        const p = state.dtfPlacements.find((x) => x.id === qtyQuickBtn.getAttribute('data-dtf-qty-quick'));
+        const qv = Math.max(0, parseInt(qtyQuickBtn.getAttribute('data-qty-val'), 10) || 0);
+        if (p) {
+          p.printOnlyQty = qv;
+          if (qv > 0) p.enabled = true;
+          renderDtfPlacementsList();
+          recalculateEverything();
+        }
+        return;
+      }
+
       const rmDtfBtn = e.target.closest('[data-remove-dtf]');
       if (rmDtfBtn) {
         const id = rmDtfBtn.getAttribute('data-remove-dtf');
@@ -5677,7 +5858,13 @@
         recalculateEverything();
       }
 
-      if (t.hasAttribute('data-dtf-label')) {
+      if (t.hasAttribute('data-dtf-qty')) {
+        const p = state.dtfPlacements.find((x) => x.id === t.getAttribute('data-dtf-qty'));
+        if (p) {
+          p.printOnlyQty = Math.min(5000, Math.max(0, parseInt(t.value, 10) || 0));
+          recalculateEverything();
+        }
+      } else if (t.hasAttribute('data-dtf-label')) {
         const p = state.dtfPlacements.find((x) => x.id === t.getAttribute('data-dtf-label'));
         if (p) { p.locationLabel = t.value; recalculateEverything(); }
       } else if (t.hasAttribute('data-dtf-aw')) {
@@ -5805,6 +5992,55 @@
     });
   }
 
+  function syncOrderModeUi() {
+    const isPrintsOnly = state.orderMode === 'prints_only';
+    const root = document.getElementById('bulkQuoteStudioSection');
+    if (root) root.classList.toggle('is-prints-only', isPrintsOnly);
+
+    const gBtn = document.getElementById('bqModeGarmentsBtn');
+    const pBtn = document.getElementById('bqModePrintsOnlyBtn');
+    if (gBtn) {
+      gBtn.classList.toggle('active', !isPrintsOnly);
+      gBtn.setAttribute('aria-pressed', !isPrintsOnly ? 'true' : 'false');
+    }
+    if (pBtn) {
+      pBtn.classList.toggle('active', isPrintsOnly);
+      pBtn.setAttribute('aria-pressed', isPrintsOnly ? 'true' : 'false');
+    }
+
+    const hint = document.getElementById('bqModeHintPill');
+    if (hint) {
+      hint.textContent = isPrintsOnly
+        ? 'Prints Only Mode — Set Exact Qty Per Print Design (No Garment Blanks)'
+        : 'Full Apparel Mode — S&S Blanks + DTF Transfers';
+    }
+
+    const kpiLbl = document.getElementById('bqKpiTotalShirtsLabel');
+    if (kpiLbl) kpiLbl.textContent = isPrintsOnly ? 'Total Prints' : 'Total Shirts';
+
+    const dtfBadge = document.getElementById('bqDtfStepBadge');
+    if (dtfBadge) dtfBadge.textContent = isPrintsOnly ? 'STEP 1' : 'STEP 2';
+
+    const dtfTitle = document.getElementById('bqDtfStepTitle');
+    if (dtfTitle) {
+      dtfTitle.textContent = isPrintsOnly
+        ? 'Upload DTF Print File(s), Toggle Active & Set Quantity Per Print'
+        : 'Upload Project DTF File(s) & Placement Sizes (Adult + Auto-Scaled Youth)';
+    }
+
+    const dtfSub = document.getElementById('bqDtfStepSubtitle');
+    if (dtfSub) {
+      dtfSub.innerHTML = isPrintsOnly
+        ? 'Toggle each print <strong>ON / OFF</strong> and choose <strong>exactly how many</strong> of each print design you need &mdash; packs straight onto your DigitalPrintWorx gangsheet with <strong>$0.00 garment blanks</strong>.'
+        : 'Pre-set to <strong>Front Right Breast Pocket: 4&quot;&times;4&quot;</strong> (Youth <strong>3&quot;&times;3&quot;</strong>) &amp; <strong>Full Back: 10.5&quot;&times;11.5&quot;</strong> (Youth <strong>8&quot;&times;9&quot;</strong>). Both Adult &amp; Youth transfers pack onto your gangsheet automatically!';
+    }
+
+    const upchargeLbl = document.getElementById('bqBuiltInUpchargeLabel');
+    if (upchargeLbl) {
+      upchargeLbl.textContent = isPrintsOnly ? 'Built-In Upcharge ($/Print)' : 'Built-In Base Upcharge ($/Item)';
+    }
+  }
+
   function syncTopControlsFromState() {
     const setV = (id, v) => {
       const el = document.getElementById(id);
@@ -5826,6 +6062,7 @@
     const pdfChk = document.getElementById('bqIncludeColorsPdfCheck');
     if (pdfChk) pdfChk.checked = Boolean(state.includeAvailableColorsOnPdf);
     syncTaxToggleUi();
+    syncOrderModeUi();
   }
 
   if (document.readyState === 'loading') {

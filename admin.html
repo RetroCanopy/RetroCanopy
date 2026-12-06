@@ -3195,6 +3195,162 @@
         border-radius: 14px !important;
       }
     }
+
+    /* ======================================================================= */
+    /* PRINTS-ONLY (DTF TRANSFERS ONLY) QUOTE MODE — MATCHING OBSIDIAN & GOLD  */
+    /* ======================================================================= */
+    .bq-mode-switcher-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 10px 0 4px;
+    }
+    .bq-mode-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #050609;
+      border: 1px solid rgba(232, 184, 82, 0.42);
+      border-radius: 11px;
+      padding: 4px;
+    }
+    .bq-mode-tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #ffe6a3;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      padding: 8px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .bq-mode-tab-btn:hover:not(.active) {
+      background: rgba(255, 196, 68, 0.12);
+      border-color: rgba(232, 184, 82, 0.45);
+      color: #ffffff;
+    }
+    .bq-mode-tab-btn.active {
+      background: linear-gradient(180deg, #f4d683 0%, #c89328 55%, #99690e 100%);
+      border-color: #fff1b8;
+      color: #130c02;
+      font-weight: 900;
+      box-shadow: 0 4px 16px rgba(204, 142, 28, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.8);
+    }
+    .bq-mode-hint-pill {
+      font-size: 0.72rem;
+      color: rgba(255, 232, 163, 0.85);
+      background: rgba(232, 184, 82, 0.08);
+      border: 1px solid rgba(232, 184, 82, 0.28);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-weight: 600;
+    }
+
+    /* Hide garment-only controls when Prints Only mode is active */
+    #bulkQuoteStudioSection.is-prints-only .bq-garment-only {
+      display: none !important;
+    }
+    /* Show prints-only per-design qty controls only when Prints Only mode is active */
+    #bulkQuoteStudioSection:not(.is-prints-only) .bq-prints-only-control {
+      display: none !important;
+    }
+
+    .bq-print-qty-dock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(6, 7, 10, 0.88);
+      border: 1px solid rgba(232, 184, 82, 0.42);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 4px;
+    }
+    .bq-print-qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .bq-qty-step-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid rgba(232, 184, 82, 0.55);
+      background: rgba(232, 184, 82, 0.12);
+      color: #ffe8a3;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .bq-qty-step-btn:hover {
+      background: linear-gradient(180deg, #f4d683 0%, #c89328 100%);
+      color: #130c02;
+      border-color: #fff1b8;
+    }
+    .bq-qty-quick-chip {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 184, 82, 0.35);
+      background: rgba(255, 255, 255, 0.04);
+      color: #ffe6a3;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .bq-qty-quick-chip:hover,
+    .bq-qty-quick-chip.is-active {
+      background: rgba(232, 184, 82, 0.24);
+      border-color: #ffd86b;
+      color: #ffffff;
+    }
+    .bq-print-toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(34, 245, 155, 0.45);
+      background: rgba(34, 245, 155, 0.12);
+      color: #22f59b;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+    }
+    .bq-print-toggle-pill.is-off {
+      border-color: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(255, 255, 255, 0.55);
+    }
+    @media (max-width: 768px) {
+      .bq-mode-tabs {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .bq-mode-tab-btn {
+        justify-content: center;
+        padding: 9px 8px;
+        font-size: 9px;
+      }
+    }
   </style>
 </head>
 <body data-layout="tabbed-studio" data-focus-pane="orders">
@@ -3487,8 +3643,11 @@
               <span class="rc-cap-pill">&#127918; Games</span>
               <span class="rc-cap-pill">&#129482; Custom 3D Prints</span>
             </div>
-            <div style="font-size:0.76rem;color:rgba(255,255,255,0.76);margin-top:4px;">
+            <div class="bq-garment-only" style="font-size:0.76rem;color:rgba(255,255,255,0.76);margin-top:4px;">
               S&amp;S Activewear Dri-Fit Adult &amp; Youth Blanks (<strong>TT11 #671D9 / TT11Y #683D9</strong> &amp; <strong>CE10L #267A7 / CE10LY #007A7</strong>) + Real-Time <strong>DigitalPrintWorx.com</strong> Gangsheet Packing
+            </div>
+            <div class="bq-prints-only-control" style="font-size:0.76rem;color:rgba(255,232,163,0.88);margin-top:4px;">
+              <strong>DTF Transfers Only Mode</strong> &mdash; Customer-supplied garments ($0.00 blanks). Set exact quantities per specific print design + Real-Time <strong>DigitalPrintWorx.com</strong> Gangsheet Packing.
             </div>
             <div id="bqLiveSyncStatus" style="font-size:0.72rem;color:#22f59b;margin-top:5px;font-weight:600;">
               &#9679; Connecting to DigitalPrintWorx.com &amp; S&amp;S Activewear...
@@ -3498,10 +3657,10 @@
           <!-- Top Live Executive Quote KPIs -->
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <div class="kpi-pill">
-              <div class="kpi-label">Total Shirts</div>
+              <div class="kpi-label" id="bqKpiTotalShirtsLabel">Total Shirts</div>
               <div class="kpi-val" id="bqKpiTotalShirts">0</div>
             </div>
-            <div class="kpi-pill">
+            <div class="kpi-pill bq-garment-only" id="bqKpiBlanksPill">
               <div class="kpi-label">S&amp;S Blanks</div>
               <div class="kpi-val" id="bqKpiBlanksCost">$0.00</div>
             </div>
@@ -3524,6 +3683,21 @@
           </div>
         </div>
 
+        <!-- QUOTE MODE SWITCHER: GARMENTS + PRINTS vs PRINTS ONLY (NO GARMENTS) -->
+        <div class="bq-mode-switcher-row">
+          <div class="bq-mode-tabs" role="tablist" aria-label="Quote Order Mode">
+            <button type="button" class="bq-mode-tab-btn active" id="bqModeGarmentsBtn" data-bq-order-mode="garments" aria-pressed="true">
+              &#128085; Garments + Prints
+            </button>
+            <button type="button" class="bq-mode-tab-btn" id="bqModePrintsOnlyBtn" data-bq-order-mode="prints_only" aria-pressed="false">
+              &#128424; Prints Only (No Garments)
+            </button>
+          </div>
+          <div class="bq-mode-hint-pill" id="bqModeHintPill">
+            Full Apparel Mode &mdash; S&amp;S Blanks + DTF Transfers
+          </div>
+        </div>
+
         <!-- Live DigitalPrintWorx Sheet Rates Bar + Refresh + Optional S&S API Key Drawer -->
         <div class="bq-subpanel" style="padding:12px 16px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -3534,7 +3708,7 @@
               <button type="button" class="mini-btn" id="bqRefreshLivePricesBtn" style="color:#22f59b;border-color:rgba(34,245,155,0.5) !important;">
                 &#8635; Sync Live Supplier Prices
               </button>
-              <button type="button" class="mini-btn" onclick="const d=document.getElementById('bqSsApiDrawer');d.style.display=d.style.display==='none'?'flex':'none';" style="color:#2ce6ff;">
+              <button type="button" class="mini-btn bq-garment-only" id="bqSsApiToggleBtn" onclick="const d=document.getElementById('bqSsApiDrawer');d.style.display=d.style.display==='none'?'flex':'none';" style="color:#2ce6ff;">
                 &#128273; S&amp;S Wholesale API / Tier Discount
               </button>
             </div>
@@ -3543,7 +3717,7 @@
           <div class="bq-rates-strip" id="bqLiveDpwRatesStrip"></div>
 
           <!-- Collapsible S&S API Credentials & Account Discount Drawer -->
-          <div id="bqSsApiDrawer" style="display:none;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.14);">
+          <div id="bqSsApiDrawer" class="bq-garment-only" style="display:none;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.14);">
             <div>
               <label class="bq-field-lbl">S&amp;S Account Discount % (Optional)</label>
               <input type="number" min="0" max="80" step="0.5" class="bq-input" id="bqSsDiscountInput" value="0" style="width:140px;" title="Apply a blanket % discount off S&S public piece prices if not using API key">
@@ -3621,7 +3795,7 @@
         </div>
 
         <!-- STEP 1: S&S ACTIVEWEAR DRI-FIT SHIRTS (YOUTH + ADULT), OFFICIAL COLORS & SIZES -->
-        <div class="bq-subpanel">
+        <div class="bq-subpanel bq-garment-only" id="bqGarmentsStepPanel">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
             <div class="bq-subpanel-title">
               <span class="bq-step-badge">STEP 1</span>
@@ -3639,14 +3813,14 @@
         </div>
 
         <!-- STEP 2: UPLOAD PROJECT DTF FILE(S) & AUTO PRINT DIMENSIONS -->
-        <div class="bq-subpanel">
+        <div class="bq-subpanel" id="bqDtfStepPanel">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
             <div>
               <div class="bq-subpanel-title">
-                <span class="bq-step-badge">STEP 2</span>
-                <span>Upload Project DTF File(s) &amp; Placement Sizes (Adult + Auto-Scaled Youth)</span>
+                <span class="bq-step-badge" id="bqDtfStepBadge">STEP 2</span>
+                <span id="bqDtfStepTitle">Upload Project DTF File(s) &amp; Placement Sizes (Adult + Auto-Scaled Youth)</span>
               </div>
-              <div style="font-size:0.73rem;color:rgba(255,255,255,0.68);margin-top:3px;">
+              <div id="bqDtfStepSubtitle" style="font-size:0.73rem;color:rgba(255,255,255,0.68);margin-top:3px;">
                 Pre-set to <strong>Front Right Breast Pocket: 4&quot;&times;4&quot;</strong> (Youth <strong>3&quot;&times;3&quot;</strong>) &amp; <strong>Full Back: 10.5&quot;&times;11.5&quot;</strong> (Youth <strong>8&quot;&times;9&quot;</strong>). Both Adult &amp; Youth transfers pack onto your gangsheet automatically!
               </div>
             </div>
@@ -3705,14 +3879,14 @@
           <!-- Row A: Built-In Per-Item Base Cost & Freight Controls -->
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:10px;">
             <div>
-              <label class="bq-field-lbl" title="Baked directly into each item's unit price">Built-In Base Upcharge ($/Item)</label>
+              <label class="bq-field-lbl" id="bqBuiltInUpchargeLabel" title="Baked directly into each item's unit price">Built-In Base Upcharge ($/Item)</label>
               <input type="number" min="0" max="200" step="0.5" class="bq-input" id="bqBuiltInUpchargeInput" value="8.00" style="width:100%;color:#ff9e44;font-weight:800;">
             </div>
-            <div>
+            <div class="bq-garment-only">
               <label class="bq-field-lbl">Pressing / Handling ($/Shirt)</label>
               <input type="number" min="0" max="50" step="0.25" class="bq-input" id="bqPressLaborInput" value="1.50" style="width:100%;">
             </div>
-            <div>
+            <div class="bq-garment-only">
               <label class="bq-field-lbl">S&amp;S Shipping ($ blank=auto)</label>
               <input type="number" min="0" max="500" step="0.5" class="bq-input" id="bqSsShippingInput" placeholder="Auto ($0 if $200+ or Print Only)" style="width:100%;">
             </div>
@@ -6376,6 +6550,6 @@
     })();
   </script>
   <script src="official_ticket_dossier.js?v=292"></script>
-  <script src="bulk_quote_tool.js?v=294"></script>
+  <script src="bulk_quote_tool.js?v=295"></script>
 </body>
 </html>
