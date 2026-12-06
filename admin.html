@@ -3878,9 +3878,17 @@
 
           <!-- Row A: Built-In Per-Item Base Cost & Freight Controls -->
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:10px;">
-            <div>
+            <div class="bq-garment-only">
               <label class="bq-field-lbl" id="bqBuiltInUpchargeLabel" title="Baked directly into each item's unit price">Built-In Base Upcharge ($/Item)</label>
               <input type="number" min="0" max="200" step="0.5" class="bq-input" id="bqBuiltInUpchargeInput" value="8.00" style="width:100%;color:#ff9e44;font-weight:800;">
+            </div>
+            <div class="bq-prints-only-control">
+              <label class="bq-field-lbl" title="Multiplies each print's true area-weighted DTF film & shipping cost so small and large prints scale accurately">Print Markup (&times; Film Cost)</label>
+              <input type="number" min="1" max="15" step="0.25" class="bq-input" id="bqPrintMarkupInput" value="2.50" style="width:100%;color:#ffe8a3;font-weight:800;">
+            </div>
+            <div class="bq-prints-only-control">
+              <label class="bq-field-lbl" title="Optional flat per-print fee (e.g. cutting or pressing onto customer garments)">Handling / Press Fee ($/Print)</label>
+              <input type="number" min="0" max="50" step="0.25" class="bq-input" id="bqPrintHandlingInput" value="0.00" style="width:100%;color:#ffb36b;font-weight:700;">
             </div>
             <div class="bq-garment-only">
               <label class="bq-field-lbl">Pressing / Handling ($/Shirt)</label>
@@ -6550,6 +6558,6 @@
     })();
   </script>
   <script src="official_ticket_dossier.js?v=292"></script>
-  <script src="bulk_quote_tool.js?v=295"></script>
+  <script src="bulk_quote_tool.js?v=297"></script>
 </body>
 </html>

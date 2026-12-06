@@ -265,8 +265,12 @@
     includeAutoBuilder15: true,
     gutterIn: 0.25,
     extraSpoilagePrints: 1,
+    garmentSpoilagePrints: 1,
+    printsOnlySpoilagePrints: 0,
     pressLaborPerShirt: 1.50,
     builtInUpchargePerShirt: 8.00,
+    printOnlyMarkup: 2.50,
+    printOnlyHandlingFee: 0.00,
     ssShippingOverride: '',
     dpwShippingUsd: 9.95,
     discountPct: 0,
@@ -452,8 +456,12 @@
       includeAutoBuilder15: state.includeAutoBuilder15,
       gutterIn: state.gutterIn,
       extraSpoilagePrints: state.extraSpoilagePrints,
+      garmentSpoilagePrints: state.garmentSpoilagePrints,
+      printsOnlySpoilagePrints: state.printsOnlySpoilagePrints,
       pressLaborPerShirt: state.pressLaborPerShirt,
       builtInUpchargePerShirt: state.builtInUpchargePerShirt,
+      printOnlyMarkup: state.printOnlyMarkup,
+      printOnlyHandlingFee: state.printOnlyHandlingFee,
       ssShippingOverride: state.ssShippingOverride,
       dpwShippingUsd: state.dpwShippingUsd,
       discountPct: state.discountPct,
@@ -977,6 +985,8 @@
       if (prefs && typeof prefs === 'object') {
         if (prefs.pressLaborPerShirt != null) state.pressLaborPerShirt = Number(prefs.pressLaborPerShirt);
         if (prefs.builtInUpchargePerShirt != null) state.builtInUpchargePerShirt = Number(prefs.builtInUpchargePerShirt);
+        if (prefs.printOnlyMarkup != null) state.printOnlyMarkup = Math.max(1, Number(prefs.printOnlyMarkup) || 2.5);
+        if (prefs.printOnlyHandlingFee != null) state.printOnlyHandlingFee = Math.max(0, Number(prefs.printOnlyHandlingFee) || 0);
         if (prefs.dpwShippingUsd != null) state.dpwShippingUsd = Number(prefs.dpwShippingUsd);
         if (prefs.ssDiscountPct != null) state.ssDiscountPct = Number(prefs.ssDiscountPct);
         if (prefs.taxRatePct != null) state.taxRatePct = Number(prefs.taxRatePct);
@@ -990,6 +1000,8 @@
       localStorage.setItem(OWNER_RATES_PREF_KEY, JSON.stringify({
         pressLaborPerShirt: state.pressLaborPerShirt,
         builtInUpchargePerShirt: state.builtInUpchargePerShirt,
+        printOnlyMarkup: state.printOnlyMarkup,
+        printOnlyHandlingFee: state.printOnlyHandlingFee,
         dpwShippingUsd: state.dpwShippingUsd,
         ssDiscountPct: state.ssDiscountPct,
         taxRatePct: state.taxRatePct,
@@ -1095,6 +1107,149 @@
   // =========================================================================
   // 2D SHELF GANGSHEET PACKER (GUARANTEES EVERY PLACEMENT LOGO IS PACKED)
   // =========================================================================
+  function packIntoSingleSheetMaxRects(sheetWidthIn, sheetLengthIn, edgeMargin, gutterIn, instances) {
+    const usableW = Math.max(4, sheetWidthIn - edgeMargin * 2);
+    const usableH = Math.max(4, sheetLengthIn - edgeMargin * 2);
+    const binW = usableW + gutterIn;
+    const binH = usableH + gutterIn;
+
+    let freeRects = [{ x: 0, y: 0, w: binW, h: binH }];
+    const placed = [];
+    const unplaced = [];
+
+    for (let idx = 0; idx < instances.length; idx++) {
+      const inst = instances[idx];
+      const w0 = Math.min(usableW, Math.max(0.5, inst.origW));
+      const h0 = Math.min(usableH, Math.max(0.5, inst.origH));
+
+      const orientations = [
+        { bw: w0, bh: h0, rot: false }
+      ];
+      if (Math.abs(w0 - h0) > 0.05 && inst.origH <= usableW + 1e-6 && inst.origW <= usableH + 1e-6) {
+        orientations.push({ bw: inst.origH, bh: inst.origW, rot: true });
+      }
+
+      let bestNode = null;
+      let bestTopY = Infinity;
+      let bestShortFit = Infinity;
+      let bestLeftX = Infinity;
+
+      for (let f = 0; f < freeRects.length; f++) {
+        const fr = freeRects[f];
+        for (let o = 0; o < orientations.length; o++) {
+          const ori = orientations[o];
+          const rw = ori.bw + gutterIn;
+          const rh = ori.bh + gutterIn;
+          if (rw <= fr.w + 1e-6 && rh <= fr.h + 1e-6) {
+            const topY = fr.y;
+            const leftoverH = Math.abs(fr.w - rw);
+            const leftoverV = Math.abs(fr.h - rh);
+            const shortFit = Math.min(leftoverH, leftoverV);
+            const isBetter =
+              (topY < bestTopY - 0.01) ||
+              (Math.abs(topY - bestTopY) <= 0.01 && shortFit < bestShortFit - 0.01) ||
+              (Math.abs(topY - bestTopY) <= 0.01 && Math.abs(shortFit - bestShortFit) <= 0.01 && fr.x < bestLeftX - 0.01);
+            if (isBetter) {
+              bestTopY = topY;
+              bestShortFit = shortFit;
+              bestLeftX = fr.x;
+              bestNode = {
+                x: fr.x,
+                y: fr.y,
+                rw,
+                rh,
+                bw: ori.bw,
+                bh: ori.bh,
+                rot: ori.rot
+              };
+            }
+          }
+        }
+      }
+
+      if (!bestNode) {
+        unplaced.push(inst);
+        continue;
+      }
+
+      placed.push({
+        ...inst,
+        x: +(edgeMargin + bestNode.x).toFixed(4),
+        y: +(edgeMargin + bestNode.y).toFixed(4),
+        localY: +(edgeMargin + bestNode.y).toFixed(4),
+        w: bestNode.bw,
+        h: bestNode.bh,
+        rotated: bestNode.rot
+      });
+
+      // Split any intersecting free rectangles (MaxRects)
+      const nextFree = [];
+      const px = bestNode.x;
+      const py = bestNode.y;
+      const pr = bestNode.x + bestNode.rw;
+      const pb = bestNode.y + bestNode.rh;
+
+      for (let f = 0; f < freeRects.length; f++) {
+        const fr = freeRects[f];
+        const frR = fr.x + fr.w;
+        const frB = fr.y + fr.h;
+        if (px >= frR - 1e-6 || pr <= fr.x + 1e-6 || py >= frB - 1e-6 || pb <= fr.y + 1e-6) {
+          nextFree.push(fr);
+          continue;
+        }
+        if (px > fr.x + 1e-6) {
+          nextFree.push({ x: fr.x, y: fr.y, w: px - fr.x, h: fr.h });
+        }
+        if (pr < frR - 1e-6) {
+          nextFree.push({ x: pr, y: fr.y, w: frR - pr, h: fr.h });
+        }
+        if (py > fr.y + 1e-6) {
+          nextFree.push({ x: fr.x, y: fr.y, w: fr.w, h: py - fr.y });
+        }
+        if (pb < frB - 1e-6) {
+          nextFree.push({ x: fr.x, y: pb, w: fr.w, h: frB - pb });
+        }
+      }
+
+      // Prune rectangles fully contained inside another free rectangle
+      const pruned = [];
+      for (let i = 0; i < nextFree.length; i++) {
+        const a = nextFree[i];
+        if (a.w < 0.25 || a.h < 0.25) continue;
+        let contained = false;
+        for (let j = 0; j < nextFree.length; j++) {
+          if (i === j) continue;
+          const b = nextFree[j];
+          if (
+            a.x >= b.x - 1e-6 &&
+            a.y >= b.y - 1e-6 &&
+            a.x + a.w <= b.x + b.w + 1e-6 &&
+            a.y + a.h <= b.y + b.h + 1e-6
+          ) {
+            if (j < i || a.w < b.w - 1e-6 || a.h < b.h - 1e-6) {
+              contained = true;
+              break;
+            }
+          }
+        }
+        if (!contained) pruned.push(a);
+      }
+      freeRects = pruned;
+    }
+
+    let maxBottom = edgeMargin;
+    placed.forEach((b) => {
+      const bot = b.localY + b.h + edgeMargin;
+      if (bot > maxBottom) maxBottom = bot;
+    });
+
+    return {
+      placed,
+      unplaced,
+      usedLinearIn: placed.length > 0 ? Math.min(sheetLengthIn, maxBottom) : 0
+    };
+  }
+
   function packRectanglesOnRoll(rollWidthIn, gutterIn, itemsToPack) {
     const edgeMargin = 0.25;
     const usableWidth = Math.max(4, rollWidthIn - edgeMargin * 2);
@@ -1105,32 +1260,6 @@
       const w0 = Math.max(0.5, Number(p.widthIn) || 1);
       const h0 = Math.max(0.5, Number(p.heightIn) || 1);
 
-      let bestW = w0;
-      let bestH = h0;
-      let rotated = false;
-
-      const fitsNormal = w0 <= usableWidth;
-      const fitsRot = h0 <= usableWidth;
-
-      if (!fitsNormal && fitsRot) {
-        bestW = h0;
-        bestH = w0;
-        rotated = true;
-      } else if (fitsNormal && fitsRot) {
-        const colsNormal = Math.max(1, Math.floor((usableWidth + gutterIn) / (w0 + gutterIn)));
-        const linearPerItemNormal = (h0 + gutterIn) / colsNormal;
-        const colsRot = Math.max(1, Math.floor((usableWidth + gutterIn) / (h0 + gutterIn)));
-        const linearPerItemRot = (w0 + gutterIn) / colsRot;
-        if (linearPerItemRot < linearPerItemNormal - 0.001) {
-          bestW = h0;
-          bestH = w0;
-          rotated = true;
-        }
-      }
-
-      const clampedW = Math.min(usableWidth, bestW);
-      const clampedH = bestH;
-
       for (let i = 0; i < p.count; i++) {
         instances.push({
           placementId: p.parentPlacementId,
@@ -1139,76 +1268,52 @@
           sizeGroup: p.sizeGroup,
           label: p.locationLabel,
           shortLoc: p.shortLoc,
-          w: clampedW,
-          h: clampedH,
+          w: w0,
+          h: h0,
           origW: w0,
           origH: h0,
-          rotated,
+          rotated: false,
           renderSource: p.renderSource
         });
       }
     });
 
-    instances.sort((a, b) => b.h - a.h || b.w - a.w);
-
-    const shelves = [];
-    instances.forEach((inst) => {
-      let placed = false;
-      for (let s = 0; s < shelves.length; s++) {
-        const shelf = shelves[s];
-        const nextX = shelf.boxes.length === 0 ? 0 : shelf.usedX + gutterIn;
-        if (nextX + inst.w <= usableWidth + 1e-6 && inst.h <= shelf.height + 1e-6) {
-          shelf.boxes.push({
-            ...inst,
-            x: edgeMargin + nextX,
-            y: shelf.y
-          });
-          shelf.usedX = nextX + inst.w;
-          placed = true;
-          break;
-        }
-      }
-
-      if (!placed) {
-        const newY = shelves.length === 0
-          ? edgeMargin
-          : shelves[shelves.length - 1].y + shelves[shelves.length - 1].height + gutterIn;
-        shelves.push({
-          y: newY,
-          height: inst.h,
-          usedX: inst.w,
-          boxes: [{
-            ...inst,
-            x: edgeMargin,
-            y: newY
-          }]
-        });
-      }
-    });
-
-    const totalLinearIn = shelves.length === 0
-      ? 0
-      : shelves[shelves.length - 1].y + shelves[shelves.length - 1].height + edgeMargin;
-
-    const allBoxes = shelves.flatMap((s) => s.boxes);
+    // Pack onto a single virtual continuous roll (length 10000") to measure continuous linear film
+    const sorted = instances.slice().sort((a, b) =>
+      Math.max(b.origW, b.origH) - Math.max(a.origW, a.origH) ||
+      (b.origW * b.origH) - (a.origW * a.origH)
+    );
+    const continuous = packIntoSingleSheetMaxRects(rollWidthIn, 10000, edgeMargin, gutterIn, sorted);
+    const allBoxes = continuous.placed;
+    const totalLinearIn = continuous.usedLinearIn;
     const totalInkAreaSqIn = allBoxes.reduce((acc, b) => acc + b.w * b.h, 0);
 
     return {
       rollWidthIn,
       usableWidth,
+      gutterIn,
       totalLinearIn,
-      shelves,
+      shelves: [],
+      instances,
       boxes: allBoxes,
       totalInkAreaSqIn
     };
   }
 
-  function solveOptimalGangSheets(shelves, rollWidthMode, includeAutoBuilder15) {
-    if (!shelves || shelves.length === 0) {
+  function solveOptimalGangSheets(packOrShelves, rollWidthMode, includeAutoBuilder15) {
+    const instances = Array.isArray(packOrShelves)
+      ? packOrShelves.flatMap((sh) => sh.boxes || [])
+      : (packOrShelves && Array.isArray(packOrShelves.instances) ? packOrShelves.instances : []);
+    const gutter = (!Array.isArray(packOrShelves) && packOrShelves && packOrShelves.gutterIn != null)
+      ? Math.max(0, Number(packOrShelves.gutterIn) || 0)
+      : Math.max(0, Number(state.gutterIn) || 0.25);
+
+    if (!instances || instances.length === 0) {
       return {
         chosenSheets: [],
         totalDtfCost: 0,
         totalCapacityLinearIn: 0,
+        totalUsedLinearIn: 0,
         utilizationPct: 0,
         freeRemainingLinearIn: 0,
         sheetAssignments: []
@@ -1223,66 +1328,111 @@
     });
 
     if (candidates.length === 0) candidates = [dpwSheets[4]];
-
-    const N = shelves.length;
+    const byCostAsc = candidates.slice().sort((a, b) => a.priceUsd - b.priceUsd || a.lengthIn - b.lengthIn);
+    const largestSheet = candidates.slice().sort((a, b) => b.lengthIn - a.lengthIn)[0];
     const edgeMargin = 0.25;
-    const gutter = Number(state.gutterIn) || 0.25;
 
-    const dp = new Array(N + 1).fill(Infinity);
-    const choice = new Array(N + 1).fill(null);
-    dp[0] = 0;
+    function packStrategy(orderedInstances) {
+      const assignments = [];
+      let remaining = orderedInstances.slice();
+      let safety = 0;
 
-    for (let i = 0; i < N; i++) {
-      if (dp[i] === Infinity) continue;
-
-      for (const sheet of candidates) {
-        const usableLen = sheet.lengthIn - edgeMargin * 2;
-        let usedLen = 0;
-        let j = i;
-
-        while (j < N) {
-          const addLen = (j === i ? 0 : gutter) + shelves[j].height;
-          if (usedLen + addLen <= usableLen + 1e-6 || (j === i && shelves[j].height > usableLen)) {
-            usedLen += addLen;
-            j++;
-            const candCost = dp[i] + sheet.priceUsd;
-            if (candCost < dp[j] - 1e-6) {
-              dp[j] = candCost;
-              choice[j] = { prevIdx: i, sheet, usedLen };
-            }
-            if (j - 1 === i && shelves[i].height > usableLen) break;
-          } else {
+      while (remaining.length > 0 && safety < 40) {
+        safety++;
+        // 1. Check if ALL remaining fit on a single candidate sheet (pick cheapest!)
+        let singleBest = null;
+        for (let c = 0; c < byCostAsc.length; c++) {
+          const sh = byCostAsc[c];
+          const res = packIntoSingleSheetMaxRects(sh.widthIn, sh.lengthIn, edgeMargin, gutter, remaining);
+          if (res.unplaced.length === 0) {
+            singleBest = { sheet: sh, usedLinearIn: res.usedLinearIn, boxes: res.placed };
             break;
           }
         }
-      }
-    }
+        if (singleBest) {
+          assignments.push(singleBest);
+          remaining = [];
+          break;
+        }
 
-    const sheetAssignments = [];
-    let cur = N;
-    while (cur > 0 && choice[cur]) {
-      const step = choice[cur];
-      const sliceShelves = shelves.slice(step.prevIdx, cur);
-      let localY = edgeMargin;
-      const localBoxes = [];
-      sliceShelves.forEach((sh, idx) => {
-        if (idx > 0) localY += gutter;
-        sh.boxes.forEach((b) => {
-          localBoxes.push({
-            ...b,
-            localY
+        // 2. Otherwise compare filling largestSheet vs any 2-sheet pair if remaining fits in <= 2 sheets
+        const fullRes = packIntoSingleSheetMaxRects(largestSheet.widthIn, largestSheet.lengthIn, edgeMargin, gutter, remaining);
+        if (fullRes.placed.length === 0) {
+          // Fallback for oversized item taller than largest sheet
+          const forced = remaining.shift();
+          assignments.push({
+            sheet: largestSheet,
+            usedLinearIn: largestSheet.lengthIn,
+            boxes: [{ ...forced, x: edgeMargin, y: edgeMargin, localY: edgeMargin }]
           });
-        });
-        localY += sh.height;
-      });
+          continue;
+        }
 
-      sheetAssignments.unshift({
-        sheet: step.sheet,
-        usedLinearIn: Math.min(step.sheet.lengthIn, localY + edgeMargin),
-        boxes: localBoxes
-      });
-      cur = step.prevIdx;
+        // Check if remaining can fit in 2 cheaper sheets (e.g. 27x60 + 27x36 vs 27x96 + 27x15)
+        let bestPair = null;
+        let bestPairCost = Infinity;
+        if (fullRes.unplaced.length > 0) {
+          for (let i = 0; i < byCostAsc.length; i++) {
+            const s1 = byCostAsc[i];
+            const r1 = packIntoSingleSheetMaxRects(s1.widthIn, s1.lengthIn, edgeMargin, gutter, remaining);
+            if (r1.placed.length === 0) continue;
+            if (r1.unplaced.length === 0) continue;
+            for (let j = 0; j < byCostAsc.length; j++) {
+              const s2 = byCostAsc[j];
+              const pairCost = s1.priceUsd + s2.priceUsd;
+              if (pairCost >= bestPairCost - 1e-6) continue;
+              const r2 = packIntoSingleSheetMaxRects(s2.widthIn, s2.lengthIn, edgeMargin, gutter, r1.unplaced);
+              if (r2.unplaced.length === 0) {
+                bestPairCost = pairCost;
+                bestPair = [
+                  { sheet: s1, usedLinearIn: r1.usedLinearIn, boxes: r1.placed },
+                  { sheet: s2, usedLinearIn: r2.usedLinearIn, boxes: r2.placed }
+                ];
+              }
+            }
+          }
+        }
+
+        if (bestPair) {
+          assignments.push(bestPair[0], bestPair[1]);
+          remaining = [];
+          break;
+        }
+
+        assignments.push({
+          sheet: largestSheet,
+          usedLinearIn: fullRes.usedLinearIn,
+          boxes: fullRes.placed
+        });
+        remaining = fullRes.unplaced;
+      }
+
+      const cost = +assignments.reduce((s, a) => s + a.sheet.priceUsd, 0).toFixed(2);
+      const usedLin = assignments.reduce((s, a) => s + a.usedLinearIn, 0);
+      return { assignments, cost, usedLin };
     }
+
+    // Try 3 sort heuristics and pick the cheapest (then tightest linear fill)
+    const strategies = [
+      instances.slice().sort((a, b) => Math.max(b.origW, b.origH) - Math.max(a.origW, a.origH) || (b.origW * b.origH) - (a.origW * a.origH)),
+      instances.slice().sort((a, b) => (b.origW * b.origH) - (a.origW * a.origH) || Math.max(b.origW, b.origH) - Math.max(a.origW, a.origH)),
+      instances.slice().sort((a, b) => Math.min(b.origW, b.origH) - Math.min(a.origW, a.origH) || (b.origW * b.origH) - (a.origW * a.origH))
+    ];
+
+    let bestSol = null;
+    strategies.forEach((ord) => {
+      const sol = packStrategy(ord);
+      if (
+        !bestSol ||
+        sol.cost < bestSol.cost - 1e-6 ||
+        (Math.abs(sol.cost - bestSol.cost) <= 1e-6 && sol.assignments.length < bestSol.assignments.length) ||
+        (Math.abs(sol.cost - bestSol.cost) <= 1e-6 && sol.assignments.length === bestSol.assignments.length && sol.usedLin < bestSol.usedLin)
+      ) {
+        bestSol = sol;
+      }
+    });
+
+    const sheetAssignments = bestSol ? bestSol.assignments : [];
 
     const groupedMap = new Map();
     sheetAssignments.forEach((sa) => {
@@ -1297,8 +1447,10 @@
     const totalCapacityLinearIn = sheetAssignments.reduce((s, x) => s + x.sheet.lengthIn, 0);
     const totalUsedLinearIn = sheetAssignments.reduce((s, x) => s + x.usedLinearIn, 0);
     const freeRemainingLinearIn = Math.max(0, totalCapacityLinearIn - totalUsedLinearIn);
-    const utilizationPct = totalCapacityLinearIn > 0
-      ? Math.min(100, (totalUsedLinearIn / totalCapacityLinearIn) * 100)
+    const totalSheetArea = sheetAssignments.reduce((s, x) => s + (x.sheet.widthIn * x.sheet.lengthIn), 0);
+    const totalPackedInkArea = sheetAssignments.reduce((s, x) => s + x.boxes.reduce((bAcc, b) => bAcc + (b.w * b.h), 0), 0);
+    const utilizationPct = totalSheetArea > 0
+      ? Math.min(100, (totalPackedInkArea / totalSheetArea) * 100)
       : 0;
 
     return {
@@ -1780,8 +1932,20 @@
   }
 
   function renderProjectedFinishedItemDataUrl(calc) {
+    const firstPhysicalRow = calc.itemizedLines.find((r) => !r.isPrintOnly);
+    const activePlacements = calc.activePlacements || [];
+    const isPrintOnlyPreview = !firstPhysicalRow && calc.totalPrintOnlyItems > 0;
+    const isPrintsOnlyMode = state.orderMode === 'prints_only';
+    const previewPrintList = isPrintOnlyPreview
+      ? (isPrintsOnlyMode ? activePlacements.filter((p) => (parseInt(p.printOnlyQty, 10) || 0) > 0) : activePlacements)
+      : [];
+    const previewCount = Math.min(15, Math.max(1, previewPrintList.length || activePlacements.length));
+    const previewRows = !isPrintOnlyPreview
+      ? 1
+      : (previewCount <= 3 ? 1 : (previewCount <= 10 ? 2 : 3));
+
     const W = 960;
-    const H = 456;
+    const H = previewRows >= 3 ? 680 : (previewRows === 2 ? 580 : 456);
     const c = document.createElement('canvas');
     c.width = W;
     c.height = H;
@@ -1831,34 +1995,132 @@
     ctx.lineTo(W - 32, floorY);
     ctx.stroke();
 
-    const firstPhysicalRow = calc.itemizedLines.find((r) => !r.isPrintOnly);
-    const activePlacements = calc.activePlacements || [];
     const anyCustomerArtUploaded = activePlacements.some((p) => Boolean(p.renderCanvas));
     const fallbackLogo = blankMockupAssets.officialLogoTrimmed || blankMockupAssets.officialLogo;
 
-    if (!firstPhysicalRow && calc.totalPrintOnlyItems > 0) {
+    if (isPrintOnlyPreview) {
+      const isPrintsOnly = isPrintsOnlyMode;
+      const list = previewPrintList.length > 0 ? previewPrintList : activePlacements;
+
       ctx.fillStyle = '#ffd099';
-      ctx.font = '800 14.5px Outfit, Segoe UI, sans-serif';
+      ctx.font = '800 14px Outfit, Segoe UI, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('CUSTOM 300-DPI DTF TRANSFERS ONLY ($0.00 BLANK GARMENT)', W / 2, 32);
+      ctx.fillText(
+        `CUSTOM 300-DPI DTF TRANSFERS ONLY ($0.00 BLANK GARMENT) • ${calc.totalPrintOnlyItems} TOTAL PRINT${calc.totalPrintOnlyItems === 1 ? '' : 'S'}`,
+        W / 2,
+        29
+      );
 
-      const count = Math.max(1, activePlacements.length);
-      const cardW = Math.min(370, Math.floor((W - 88 - (count - 1) * 24) / count));
-      const cardH = 348;
-      const startX = Math.round((W - (count * cardW + (count - 1) * 24)) / 2);
+      const maxTiles = 15;
+      const visibleList = list.slice(0, maxTiles);
+      const count = Math.max(1, visibleList.length);
 
-      activePlacements.forEach((p, idx) => {
-        const x = startX + idx * (cardW + 24);
-        const y = 50;
-        drawLiquidGlassPanel(ctx, x, y, cardW, cardH, 16, { orangeBorder: true, moltenGlow: false });
+      let cols = count;
+      if (count <= 3) cols = count;
+      else if (count === 4) cols = 2;
+      else if (count <= 6) cols = 3;
+      else if (count <= 8) cols = 4;
+      else if (count <= 10) cols = 5;
+      else if (count <= 12) cols = 4;
+      else cols = 5;
+      const rows = Math.ceil(count / cols);
+
+      const padX = 28;
+      const topY = 44;
+      const botPad = list.length > maxTiles ? 30 : 18;
+      const gapX = cols >= 5 ? 12 : 16;
+      const gapY = rows >= 3 ? 10 : 14;
+      const availW = W - padX * 2;
+      const availH = H - topY - botPad;
+
+      const maxCardW = count === 1 ? 420 : (count === 2 ? 390 : (cols === 3 ? 288 : 260));
+      const cardW = Math.min(maxCardW, Math.floor((availW - (cols - 1) * gapX) / cols));
+      const cardH = Math.floor((availH - (rows - 1) * gapY) / rows);
+
+      const fitTruncText = (str, maxW) => {
+        let s = String(str || '');
+        if (ctx.measureText(s).width <= maxW) return s;
+        while (s.length > 3 && ctx.measureText(s + '…').width > maxW) {
+          s = s.slice(0, -1);
+        }
+        return s + '…';
+      };
+
+      visibleList.forEach((p, idx) => {
+        const row = Math.floor(idx / cols);
+        const col = idx % cols;
+        const itemsInThisRow = row === rows - 1 ? (count - row * cols) : cols;
+        const rowTotalW = itemsInThisRow * cardW + (itemsInThisRow - 1) * gapX;
+        const rowStartX = Math.round((W - rowTotalW) / 2);
+
+        const x = rowStartX + col * (cardW + gapX);
+        const y = topY + row * (cardH + gapY);
+
+        drawLiquidGlassPanel(ctx, x, y, cardW, cardH, rows >= 3 ? 11 : 14, { orangeBorder: true, moltenGlow: false });
+
+        // Crisp dark inner art window so transparent logos pop clearly
+        const artPadX = rows >= 3 ? 8 : 12;
+        const artTop = rows >= 3 ? 8 : 12;
+        const footerH = rows >= 3 ? 34 : 42;
+        const artW = Math.max(24, cardW - artPadX * 2);
+        const artH = Math.max(24, cardH - artTop - footerH);
+
+        ctx.save();
+        drawRoundedRectPath(ctx, x + artPadX, y + artTop, artW, artH, 8);
+        ctx.fillStyle = 'rgba(7, 6, 12, 0.72)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.clip();
+
         const src = p.renderCanvas || fallbackLogo;
         if (src) {
-          drawContainSource(ctx, src, x + 28, y + 24, cardW - 56, cardH - 74);
+          drawContainSource(ctx, src, x + artPadX + 6, y + artTop + 6, artW - 12, artH - 12);
         }
+        ctx.restore();
+
+        // Top-right gold/amber quantity pill badge in Prints Only mode
+        if (isPrintsOnly) {
+          const pQty = Math.max(0, parseInt(p.printOnlyQty, 10) || 0);
+          const badgeTxt = `×${pQty}`;
+          ctx.font = '800 11px Orbitron, Segoe UI, sans-serif';
+          const bw = Math.max(32, Math.ceil(ctx.measureText(badgeTxt).width) + 14);
+          const bh = 20;
+          const bx = x + cardW - bw - 8;
+          const by = y + 8;
+          ctx.save();
+          drawRoundedRectPath(ctx, bx, by, bw, bh, 999);
+          ctx.fillStyle = 'rgba(255, 136, 28, 0.92)';
+          ctx.fill();
+          ctx.strokeStyle = '#ffe8a3';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.fillStyle = '#0e0803';
+          ctx.textAlign = 'center';
+          ctx.fillText(badgeTxt, bx + bw / 2, by + 14);
+          ctx.restore();
+        }
+
+        // Clean auto-truncated title + dimension readout (never overlaps!)
+        const dispTitle = getPrintDisplayName(p, idx);
+        const dimLine = `${p.adultWidthIn}" × ${p.adultHeightIn}"`;
+        ctx.textAlign = 'center';
         ctx.fillStyle = '#ffffff';
-        ctx.font = '700 13px Outfit, Segoe UI, sans-serif';
-        ctx.fillText(`${p.locationLabel} (${p.adultWidthIn}" × ${p.adultHeightIn}" Actual Size)`, x + cardW / 2, y + cardH - 18);
+        ctx.font = rows >= 3 ? '700 10.5px Outfit, Segoe UI, sans-serif' : '700 12px Outfit, Segoe UI, sans-serif';
+        ctx.fillText(fitTruncText(dispTitle, cardW - 14), x + cardW / 2, y + cardH - (rows >= 3 ? 19 : 23));
+
+        ctx.fillStyle = '#ffb36b';
+        ctx.font = rows >= 3 ? '700 10px Orbitron, Segoe UI, sans-serif' : '700 11px Orbitron, Segoe UI, sans-serif';
+        ctx.fillText(dimLine, x + cardW / 2, y + cardH - (rows >= 3 ? 6 : 8));
       });
+
+      if (list.length > maxTiles) {
+        ctx.fillStyle = '#ffe8a3';
+        ctx.font = '700 11.5px Outfit, Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`+ ${list.length - maxTiles} additional DTF print designs itemized below`, W / 2, H - 10);
+      }
 
       try { calc.projectedPreviewJpeg = c.toDataURL('image/jpeg', 0.90); } catch (_) {}
       return c.toDataURL('image/png');
@@ -2805,6 +3067,33 @@
     };
   }
 
+  function cleanArtFileLabel(fileName) {
+    if (!fileName) return '';
+    return String(fileName)
+      .replace(/\.[^/.]+$/, '')
+      .replace(/[_-]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 28);
+  }
+
+  function getPrintDisplayName(p, idx) {
+    const base = String(p?.locationLabel || `Print #${(idx || 0) + 1}`).trim();
+    const artName = cleanArtFileLabel(p?.fileName);
+    const sameBaseCount = (state.dtfPlacements || []).filter(
+      (x) => String(x.locationLabel || '').trim().toLowerCase() === base.toLowerCase()
+    ).length;
+    if (artName) {
+      if (sameBaseCount > 1) return artName;
+      if (state.orderMode === 'prints_only') return `${artName} (${base})`;
+    }
+    if (sameBaseCount > 1) {
+      const num = (state.dtfPlacements || []).findIndex((x) => x.id === p.id) + 1;
+      return `${base} #${num || ((idx || 0) + 1)}`;
+    }
+    return base;
+  }
+
   // =========================================================================
   // FULL CALCULATION: PRINT ONLY ($0), YOUTH + ADULT, DISCOUNT % OFF & TAX
   // =========================================================================
@@ -2828,6 +3117,7 @@
         const w = Math.max(0.5, Number(p.adultWidthIn) || 4);
         const h = Math.max(0.5, Number(p.adultHeightIn) || 4);
         const renderSrc = p.autoTrimTransparent ? (p.trimmedCanvas || p.origCanvas) : (p.origCanvas || p.trimmedCanvas);
+        const dispName = getPrintDisplayName(p, pIdx);
 
         if (q > 0) {
           totalPrintOnlyItems += q;
@@ -2837,8 +3127,8 @@
             parentPlacementId: p.id,
             placementIdx: pIdx,
             sizeGroup: 'PRINT ONLY',
-            shortLoc: p.locationLabel,
-            locationLabel: `${p.locationLabel} (${w}"×${h}")`,
+            shortLoc: dispName,
+            locationLabel: `${dispName} (${w}"×${h}")`,
             widthIn: w,
             heightIn: h,
             count: cntWithSpoilage,
@@ -2852,13 +3142,13 @@
             parentStyleCode: 'DTF-PRINT',
             itemNumber: 'PRINT-ONLY',
             brand: 'RetroCanopy DTF',
-            printOnlyLabel: `DTF Print — ${p.locationLabel || 'Custom Transfer'}`,
+            printOnlyLabel: `DTF Print — ${dispName}`,
             printOnlyDimBadge: `${w}"×${h}"`,
             garmentTitle: `Custom DTF Transfer Print (${w}"×${h}") — No Garment Blank`,
             itemDescription: PRINT_ONLY_DESCRIPTION,
             specs: `300-DPI Commercial Hot-Peel DTF Transfer (${w}"×${h}")`,
             productUrl: '',
-            colorName: p.locationLabel || 'DTF Transfer',
+            colorName: dispName,
             colorHex: '#ff7a18',
             sizeName: `${w}"×${h}"`,
             isYouth: false,
@@ -2866,14 +3156,14 @@
             qty: q,
             printAreaSqIn: +(w * h).toFixed(2),
             totalAreaSqIn: +(w * h * q).toFixed(2),
-            customPrintSpecSummary: `${p.locationLabel || 'Custom Transfer'} (${w}"×${h}")`,
+            customPrintSpecSummary: `${dispName} (${w}"×${h}")`,
             unitBlankCost: 0.00,
             subBlank: 0.00
           });
 
           expectedPlacementCounts.push({
             placementId: p.id,
-            locationLabel: p.locationLabel,
+            locationLabel: dispName,
             fileName: p.fileName,
             hasUploadedLogo: Boolean(renderSrc),
             expectedCount: cntWithSpoilage
@@ -2999,7 +3289,7 @@
 
     const rollWidthNum = state.rollWidthMode === '22' ? 22 : 27;
     const packRes = packRectanglesOnRoll(rollWidthNum, Math.max(0, Number(state.gutterIn) || 0.25), itemsToPack);
-    const sheetSolution = solveOptimalGangSheets(packRes.shelves, state.rollWidthMode, state.includeAutoBuilder15);
+    const sheetSolution = solveOptimalGangSheets(packRes, state.rollWidthMode, state.includeAutoBuilder15);
 
     // Count actual packed boxes per placement across all sheets to verify 100% presence
     const packedCountByPlacement = {};
@@ -3067,13 +3357,15 @@
 
       let perItemOverhead;
       if (isPrintsOnlyMode) {
-        // Allocate DTF sheet + DTF shipping proportionally by print area so larger transfers carry their true film cost
+        // Allocate DTF sheet + DTF shipping proportionally by print area, then apply Print Markup (x Film Cost) + optional per-print handling
         const areaShare = totalPrintOnlyAreaSqIn > 0
           ? ((Number(item.totalAreaSqIn) || 0) / totalPrintOnlyAreaSqIn)
           : (item.qty / Math.max(1, totalShirts));
         const allocatedDtfForLine = (sheetSolution.totalDtfCost + dpwShippingUsd) * areaShare;
         const perPrintFilmCost = item.qty > 0 ? (allocatedDtfForLine / item.qty) : 0;
-        perItemOverhead = perPrintFilmCost + builtInUpcharge;
+        const printMarkup = Math.max(1, Number(state.printOnlyMarkup) || 2.5);
+        const printHandling = Math.max(0, Number(state.printOnlyHandlingFee) || 0);
+        perItemOverhead = (perPrintFilmCost * printMarkup) + printHandling;
       } else {
         perItemOverhead = item.isPrintOnly
           ? (sharedDtfAndDpwShipPerItem + builtInUpcharge)
@@ -3409,13 +3701,16 @@
       // Group summary mini-rows under the 2x2 KPI tiles
       const miniGroupLines = calc.itemOverallGroups.map((g) => {
         const avgUsed = calc.discountPct > 0 ? g.avgPerItemAfterDiscount : g.avgPerItemPreDiscount;
+        const labelHtml = (g.isPrintOnly && state.orderMode === 'prints_only')
+          ? `<span style="line-height:1.25;"><strong style="white-space:nowrap;">DTF</strong> &mdash; ${esc(g.colorName)} <span style="color:rgba(255,214,176,0.75);white-space:nowrap;">(${esc(g.sizeBreakdownStr.replace(/×\d+$/, ''))})</span></span>`
+          : `<strong>${esc(g.brand)} ${esc(g.styleBadge)}</strong> (${esc(g.colorName)})`;
         return `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.72rem;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);">
             <span style="display:inline-flex;align-items:center;gap:6px;color:#f1f5f9;">
-              <i style="width:10px;height:10px;border-radius:50%;background:${esc(g.colorHex)};border:1px solid rgba(255,255,255,0.5);display:inline-block;"></i>
-              <strong>${esc(g.brand)} ${esc(g.styleBadge)}</strong> (${esc(g.colorName)})
+              <i style="width:10px;height:10px;border-radius:50%;background:${esc(g.colorHex)};border:1px solid rgba(255,255,255,0.5);display:inline-block;flex-shrink:0;"></i>
+              ${labelHtml}
             </span>
-            <span style="color:#ffb36b;font-weight:700;">${g.totalQty} pcs &bull; ${money(avgUsed)}/ea</span>
+            <span style="color:#ffb36b;font-weight:700;white-space:nowrap;">${g.totalQty} pcs &bull; ${money(avgUsed)}/ea</span>
           </div>
         `;
       }).join('');
@@ -3722,7 +4017,9 @@
     gallery.innerHTML = sheets.map((sa, sIdx) => {
       const byLoc = {};
       sa.boxes.forEach((b) => {
-        const key = `${b.shortLoc} (${b.sizeGroup === 'YOUTH' ? 'Youth' : 'Adult'})`;
+        const key = b.sizeGroup === 'PRINT ONLY'
+          ? `${b.shortLoc} (${b.origW}"×${b.origH}")`
+          : `${b.shortLoc} (${b.sizeGroup === 'YOUTH' ? 'Youth' : 'Adult'})`;
         byLoc[key] = (byLoc[key] || 0) + 1;
       });
       const summaryStr = Object.entries(byLoc).map(([k, cnt]) => `${cnt}&times; ${esc(k)}`).join(' &bull; ');
@@ -4606,9 +4903,13 @@
     state.rollWidthMode = snap.rollWidthMode || '27';
     state.includeAutoBuilder15 = snap.includeAutoBuilder15 !== false;
     state.gutterIn = snap.gutterIn != null ? snap.gutterIn : 0.25;
-    state.extraSpoilagePrints = snap.extraSpoilagePrints != null ? snap.extraSpoilagePrints : 1;
+    state.extraSpoilagePrints = snap.extraSpoilagePrints != null ? snap.extraSpoilagePrints : (state.orderMode === 'prints_only' ? 0 : 1);
+    state.garmentSpoilagePrints = snap.garmentSpoilagePrints != null ? snap.garmentSpoilagePrints : 1;
+    state.printsOnlySpoilagePrints = snap.printsOnlySpoilagePrints != null ? snap.printsOnlySpoilagePrints : 0;
     state.pressLaborPerShirt = snap.pressLaborPerShirt != null ? snap.pressLaborPerShirt : 1.50;
     state.builtInUpchargePerShirt = snap.builtInUpchargePerShirt != null ? snap.builtInUpchargePerShirt : 8.00;
+    state.printOnlyMarkup = snap.printOnlyMarkup != null ? Math.max(1, Number(snap.printOnlyMarkup) || 2.5) : state.printOnlyMarkup;
+    state.printOnlyHandlingFee = snap.printOnlyHandlingFee != null ? Math.max(0, Number(snap.printOnlyHandlingFee) || 0) : state.printOnlyHandlingFee;
     state.ssShippingOverride = snap.ssShippingOverride || '';
     state.dpwShippingUsd = snap.dpwShippingUsd != null ? snap.dpwShippingUsd : 9.95;
     state.discountPct = snap.discountPct || 0;
@@ -5709,7 +6010,17 @@
       if (modeBtn) {
         const nextMode = modeBtn.getAttribute('data-bq-order-mode') === 'prints_only' ? 'prints_only' : 'garments';
         if (state.orderMode !== nextMode) {
+          if (state.orderMode === 'prints_only') {
+            state.printsOnlySpoilagePrints = Math.max(0, parseInt(state.extraSpoilagePrints, 10) || 0);
+          } else {
+            state.garmentSpoilagePrints = Math.max(0, parseInt(state.extraSpoilagePrints, 10) || 0);
+          }
           state.orderMode = nextMode;
+          state.extraSpoilagePrints = nextMode === 'prints_only'
+            ? (state.printsOnlySpoilagePrints != null ? state.printsOnlySpoilagePrints : 0)
+            : (state.garmentSpoilagePrints != null ? state.garmentSpoilagePrints : 1);
+          const extraInp = document.getElementById('bqExtraPrintsInput');
+          if (extraInp) extraInp.value = state.extraSpoilagePrints;
           syncOrderModeUi();
           renderDtfPlacementsList();
           recalculateEverything();
@@ -5830,6 +6141,8 @@
         recalculateEverything();
       } else if (t.id === 'bqExtraPrintsInput') {
         state.extraSpoilagePrints = Math.max(0, parseInt(t.value, 10) || 0);
+        if (state.orderMode === 'prints_only') state.printsOnlySpoilagePrints = state.extraSpoilagePrints;
+        else state.garmentSpoilagePrints = state.extraSpoilagePrints;
         recalculateEverything();
       } else if (t.id === 'bqPressLaborInput') {
         state.pressLaborPerShirt = Math.max(0, parseFloat(t.value) || 0);
@@ -5837,6 +6150,14 @@
         recalculateEverything();
       } else if (t.id === 'bqBuiltInUpchargeInput') {
         state.builtInUpchargePerShirt = Math.max(0, parseFloat(t.value) || 0);
+        saveOwnerRatePrefs();
+        recalculateEverything();
+      } else if (t.id === 'bqPrintMarkupInput') {
+        state.printOnlyMarkup = Math.min(15, Math.max(1, parseFloat(t.value) || 1));
+        saveOwnerRatePrefs();
+        recalculateEverything();
+      } else if (t.id === 'bqPrintHandlingInput') {
+        state.printOnlyHandlingFee = Math.max(0, parseFloat(t.value) || 0);
         saveOwnerRatePrefs();
         recalculateEverything();
       } else if (t.id === 'bqSsShippingInput') {
@@ -6052,6 +6373,8 @@
     setV('bqExtraPrintsInput', state.extraSpoilagePrints);
     setV('bqPressLaborInput', state.pressLaborPerShirt);
     setV('bqBuiltInUpchargeInput', state.builtInUpchargePerShirt);
+    setV('bqPrintMarkupInput', Number(state.printOnlyMarkup || 2.5).toFixed(2));
+    setV('bqPrintHandlingInput', Number(state.printOnlyHandlingFee || 0).toFixed(2));
     setV('bqSsShippingInput', state.ssShippingOverride);
     setV('bqDpwShippingInput', state.dpwShippingUsd);
     setV('bqDiscountPctInput', state.discountPct || 0);
