@@ -2964,7 +2964,9 @@
       btn.disabled = true;
       btn.innerHTML = '&#9203; Rendering Glossy .JPG...';
     }
-    syncQuoteToStripeCloudNow(calc);
+    state.isCurrentTicketSavedInVault = true;
+    unmarkQuoteIdDeleted(state.activeQuoteId);
+    syncQuoteToStripeCloudNow(calc, { isExplicitSave: true });
     const blob = await renderFullGlossyQuoteJpgBlob();
     const tid = state.activeQuoteId || getOrInitActiveQuoteId();
     const cleanProj = (state.customer.projectName || state.customer.companyOrTeam || 'Quote').replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -3804,7 +3806,7 @@
             <div class="c1-quote-meta-right">
               <div class="c1-quote-title">${isPaidNow ? 'PAID PROJECT RECEIPT' : 'OFFICIAL QUOTE'}</div>
               <div class="c1-quote-sub" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:4px;">
-                <a href="${esc(clientQuoteUrl)}" target="_blank" rel="noopener noreferrer" title="Click to open the Concept #1 Sent Client Quote Dossier for this Project Ticket" style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:rgba(255,138,38,0.2);border:1px solid #ff9436;color:#ffd099;font-family:'Orbitron',sans-serif;font-size:0.7rem;font-weight:800;text-decoration:none;">
+                <a href="${esc(clientQuoteUrl)}" data-sync-open-active-ticket="1" target="_blank" rel="noopener noreferrer" title="Click to sync &amp; open the Concept #1 Sent Client Quote Dossier for this Project Ticket" style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:rgba(255,138,38,0.2);border:1px solid #ff9436;color:#ffd099;font-family:'Orbitron',sans-serif;font-size:0.7rem;font-weight:800;text-decoration:none;">
                   &#127915; TICKET #${esc(quoteId)} &nearr;
                 </a>
                 <span>&bull; Issued ${esc(issueDate)}</span>
@@ -4824,13 +4826,18 @@
       return;
     }
 
+    const cloudIdSet = new Set((state.cloudSavedQuotes || []).map((cq) => cq.ticketId || cq.quoteId));
+
     grid.innerHTML = quotaBannerHtml + filtered.map((q) => {
       const tid = q.ticketId || q.quoteId;
+      const isLocalOnly = !state.cloudQuotaBlocked && state.cloudHasLoadedPreviews && !cloudIdSet.has(tid);
       const clientDossierUrl = getClientQuoteDossierUrl(tid);
       const stripePortalUrl = `${STRIPE_EDGE_URL}?q=${encodeURIComponent(tid)}&amt=${(Number(q.customerQuoteTotal) || 0).toFixed(2)}`;
       const statusBadge = q.isPaid
         ? `<span style="padding:4px 10px;border-radius:999px;background:rgba(34,245,155,0.2);border:1px solid #22f59b;color:#6bffc3;font-family:'Orbitron',sans-serif;font-size:0.66rem;font-weight:900;">&#10003; PAID &amp; CONFIRMED</span>`
-        : `<span style="padding:4px 10px;border-radius:999px;background:rgba(255,148,54,0.18);border:1px solid rgba(255,148,54,0.68);color:#ffd099;font-family:'Orbitron',sans-serif;font-size:0.66rem;font-weight:800;">&#9203; SENT / AWAITING PAYMENT</span>`;
+        : (isLocalOnly
+            ? `<span style="padding:4px 10px;border-radius:999px;background:rgba(245,196,81,0.18);border:1px solid rgba(245,196,81,0.72);color:#ffe8a3;font-family:'Orbitron',sans-serif;font-size:0.64rem;font-weight:800;">&#9729;&#65039; LOCAL ONLY &bull; SYNC NEEDED</span>`
+            : `<span style="padding:4px 10px;border-radius:999px;background:rgba(255,148,54,0.18);border:1px solid rgba(255,148,54,0.68);color:#ffd099;font-family:'Orbitron',sans-serif;font-size:0.66rem;font-weight:800;">&#9203; SENT / AWAITING PAYMENT</span>`);
 
       const thumbHtml = q.projectedPreviewJpeg
         ? `<a href="${esc(clientDossierUrl)}" target="_blank" style="display:block;background:#121118;border-radius:12px;border:1px solid rgba(255,148,54,0.35);padding:6px;margin-bottom:8px;">
@@ -5222,7 +5229,9 @@
     }
 
     // Immediately sync the quote to Supabase so the QR code opens Live Stripe Checkout for the exact penny amount
-    syncQuoteToStripeCloudNow(calc);
+    state.isCurrentTicketSavedInVault = true;
+    unmarkQuoteIdDeleted(state.activeQuoteId);
+    syncQuoteToStripeCloudNow(calc, { isExplicitSave: true });
 
     const logoUrl = getAssetUrl('assets/logo.png');
     const projectedMockupUrl = calc.projectedMockupUrl || renderProjectedFinishedItemDataUrl(calc);
@@ -6055,7 +6064,23 @@
     if (printQBtn) printQBtn.addEventListener('click', printCustomerQuoteSheet);
 
     // Delegated Clicks
-    root.addEventListener('click', (e) => {
+    root.addEventListener('click', async (e) => {
+      const syncTicketLink = e.target.closest('[data-sync-open-active-ticket]');
+      if (syncTicketLink) {
+        e.preventDefault();
+        const calc = state.lastCalculation;
+        if (calc && calc.totalShirts > 0) {
+          const prevTxt = syncTicketLink.innerHTML;
+          syncTicketLink.innerHTML = '&#9203; Syncing Ticket...';
+          state.isCurrentTicketSavedInVault = true;
+          unmarkQuoteIdDeleted(state.activeQuoteId);
+          await saveCurrentQuote();
+          syncTicketLink.innerHTML = prevTxt;
+        }
+        window.open(getClientQuoteDossierUrl(state.activeQuoteId), '_blank', 'noopener');
+        return;
+      }
+
       const singleDlBtn = e.target.closest('[data-download-single-sheet]');
       if (singleDlBtn) {
         const idx = parseInt(singleDlBtn.getAttribute('data-download-single-sheet'), 10);
