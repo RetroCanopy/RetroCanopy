@@ -1723,7 +1723,18 @@
         } catch (err) {
           dynamicEl.innerHTML = `
             <h2 style="font-family:'Orbitron',sans-serif;font-size:1.05rem;color:#ff9e6b;">Unable to Load Ticket #${esc(ticketId)}</h2>
-            <p style="font-size:0.85rem;color:rgba(255,255,255,0.74);margin-top:8px;">${esc(err.message || String(err))}</p>
+            <p style="font-size:0.85rem;color:rgba(255,255,255,0.78);margin-top:8px;">${esc(err.message || String(err))}</p>
+            <p style="font-size:0.78rem;color:rgba(255,232,163,0.78);margin-top:10px;line-height:1.5;">
+              This ticket hasn&rsquo;t been saved to the cloud yet (it may have been created while offline or before clicking <strong>Save Quote to Vault</strong>).
+            </p>
+            <div style="margin-top:16px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+              <a href="admin.html?tab=savedquotes" style="display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:999px;background:linear-gradient(135deg,#f4d683,#c89328);color:#130c02;font-family:'Orbitron',sans-serif;font-size:0.74rem;font-weight:900;text-decoration:none;">
+                Open Saved Quotes Vault
+              </a>
+              <a href="admin.html?tab=bulkquote" style="display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,148,54,0.55);color:#ffd099;font-family:'Orbitron',sans-serif;font-size:0.74rem;font-weight:700;text-decoration:none;">
+                Open Bulk Order Quoter
+              </a>
+            </div>
           `;
         }
       }

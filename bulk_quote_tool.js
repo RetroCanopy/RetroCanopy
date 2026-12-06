@@ -436,7 +436,7 @@
     try {
       const iw = src.naturalWidth || src.width || 1;
       const ih = src.naturalHeight || src.height || 1;
-      const maxDim = 240;
+      const maxDim = 140;
       const sc = Math.min(1, maxDim / Math.max(iw, ih));
       const tw = Math.max(1, Math.round(iw * sc));
       const th = Math.max(1, Math.round(ih * sc));
@@ -444,6 +444,8 @@
       cv.width = tw;
       cv.height = th;
       cv.getContext('2d').drawImage(src, 0, 0, tw, th);
+      const webp = cv.toDataURL('image/webp', 0.78);
+      if (webp && webp.startsWith('data:image/webp')) return webp;
       return cv.toDataURL('image/png');
     } catch (_) {
       return p.thumbDataUrl || '';
@@ -852,15 +854,35 @@
       netProfitUsd: calc.netProfitUsd,
       totalShirts: calc.totalShirts
     };
-    try {
+    const attemptSave = async (bodyObj) => {
       const res = await fetch(STRIPE_EDGE_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(bodyObj)
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      return { res, data };
+    };
+
+    try {
+      let { res, data } = await attemptSave(payload);
+      // If oversized payload failed (e.g. many large artwork thumbs), automatically retry with slim snapshot
+      if (!res.ok || !data.ok) {
+        const slimSnap = payload.projectSnapshot ? JSON.parse(JSON.stringify(payload.projectSnapshot)) : null;
+        if (slimSnap && Array.isArray(slimSnap.dtfPlacements)) {
+          slimSnap.dtfPlacements.forEach((dp) => { dp.thumbDataUrl = ''; });
+        }
+        const retryRes = await attemptSave({
+          ...payload,
+          projectedPreviewJpeg: String(payload.projectedPreviewJpeg || '').slice(0, 120000),
+          projectSnapshot: slimSnap
+        });
+        res = retryRes.res;
+        data = retryRes.data;
+      }
       if (res.ok && data.ok) {
         state.stripeSyncStatus = 'synced';
+        state.cloudQuotaBlocked = false;
         if (data.alreadyPaid) {
           state.activeQuotePaidInfo = {
             isPaid: true,
@@ -876,7 +898,7 @@
           dotEl.style.color = '#22f59b';
         }
         if (opts.isExplicitSave) {
-          fetchAndRenderSavedQuotesVault(true);
+          fetchAndRenderSavedQuotesVault(true, true);
         }
         return data;
       }
@@ -4884,7 +4906,7 @@
             <button type="button" class="mini-btn" data-vault-open-ticket="${esc(tid)}" style="flex:1;padding:6px 10px;font-size:0.71rem;color:#ffd099;border-color:rgba(255,148,54,0.7) !important;font-weight:700;">
               &#128194; Open Project
             </button>
-            <a href="${esc(clientDossierUrl)}" target="_blank" rel="noopener noreferrer" class="mini-btn" style="padding:6px 10px;font-size:0.71rem;color:#6bffc3;text-decoration:none;border-color:rgba(34,245,155,0.5) !important;">
+            <a href="${esc(clientDossierUrl)}" data-vault-sent-quote="${esc(tid)}" data-local-only="${isLocalOnly ? '1' : '0'}" target="_blank" rel="noopener noreferrer" class="mini-btn" style="padding:6px 10px;font-size:0.71rem;color:#6bffc3;text-decoration:none;border-color:rgba(34,245,155,0.5) !important;">
               &#128065;&#65039; Sent Quote &nearr;
             </a>
             <button type="button" class="mini-btn" data-vault-email-quote="${esc(tid)}" style="padding:6px 10px;font-size:0.71rem;color:#ffd099;border-color:rgba(255,148,54,0.6) !important;" title="Email Concept #1 Official Quote (with Stripe QR Code) from JosephCole@retrocanopy.com">
@@ -4969,11 +4991,13 @@
 
     const saveBtn = document.getElementById('bqSaveQuoteBtn');
     const prevLbl = saveBtn ? saveBtn.innerHTML : '';
-    if (saveBtn) saveBtn.innerHTML = '&#9203; Saving to Vault...';
-    await syncQuoteToStripeCloudNow(calc, { isExplicitSave: true });
+    if (saveBtn) saveBtn.innerHTML = '&#9203; Saving to Cloud...';
+    const cloudRes = await syncQuoteToStripeCloudNow(calc, { isExplicitSave: true });
     if (saveBtn) {
-      saveBtn.innerHTML = `&#10003; Saved #${esc(tid)}!`;
-      setTimeout(() => { saveBtn.innerHTML = prevLbl; }, 2200);
+      saveBtn.innerHTML = (cloudRes && cloudRes.ok)
+        ? `&#10003; Saved to Cloud #${esc(tid)}!`
+        : `&#9888;&#65039; Saved Locally Only (#${esc(tid)})`;
+      setTimeout(() => { saveBtn.innerHTML = prevLbl; }, 2600);
     }
     renderSavedQuotesList();
     renderSavedQuotesVaultGrid();
@@ -5959,6 +5983,22 @@
         const openTktBtn = ev.target.closest('[data-vault-open-ticket]');
         if (openTktBtn) {
           await openTicketInStudio(openTktBtn.getAttribute('data-vault-open-ticket'));
+          return;
+        }
+
+        const sentQuoteLink = ev.target.closest('[data-vault-sent-quote]');
+        if (sentQuoteLink && sentQuoteLink.getAttribute('data-local-only') === '1') {
+          ev.preventDefault();
+          const tid = sentQuoteLink.getAttribute('data-vault-sent-quote');
+          const localFound = getSavedQuotes().find((q) => (q.quoteId || q.ticketId) === tid);
+          if (localFound && localFound.snapshot) {
+            const origHtml = sentQuoteLink.innerHTML;
+            sentQuoteLink.innerHTML = '&#9203; Syncing...';
+            applyProjectSnapshotToStudio(tid, localFound.snapshot, null);
+            await syncQuoteToStripeCloudNow(state.lastCalculation, { isExplicitSave: true });
+            sentQuoteLink.innerHTML = origHtml;
+          }
+          window.open(getClientQuoteDossierUrl(tid), '_blank', 'noopener');
           return;
         }
 
