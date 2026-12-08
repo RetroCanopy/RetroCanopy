@@ -270,6 +270,7 @@
     pressLaborPerShirt: 1.50,
     builtInUpchargePerShirt: 8.00,
     printOnlyMarkup: 2.50,
+    printOnlyMinPrice: 4.00,
     printOnlyHandlingFee: 0.00,
     ssShippingOverride: '',
     dpwShippingUsd: 9.95,
@@ -293,6 +294,7 @@
         id: 'dtf_1',
         enabled: true,
         printOnlyQty: 25,
+        customClientPrice: '',
         locationLabel: 'Front Right Breast Pocket',
         adultWidthIn: 4.0,
         adultHeightIn: 4.0,
@@ -316,6 +318,7 @@
         id: 'dtf_2',
         enabled: true,
         printOnlyQty: 25,
+        customClientPrice: '',
         locationLabel: 'Full Back',
         adultWidthIn: 10.5,
         adultHeightIn: 11.5,
@@ -466,6 +469,7 @@
       pressLaborPerShirt: state.pressLaborPerShirt,
       builtInUpchargePerShirt: state.builtInUpchargePerShirt,
       printOnlyMarkup: state.printOnlyMarkup,
+      printOnlyMinPrice: state.printOnlyMinPrice,
       printOnlyHandlingFee: state.printOnlyHandlingFee,
       ssShippingOverride: state.ssShippingOverride,
       dpwShippingUsd: state.dpwShippingUsd,
@@ -484,6 +488,7 @@
           id: p.id,
           enabled: p.enabled,
           printOnlyQty: Math.max(0, parseInt(p.printOnlyQty, 10) || 0),
+          customClientPrice: p.customClientPrice !== undefined && p.customClientPrice !== null ? String(p.customClientPrice) : '',
           locationLabel: p.locationLabel,
           adultWidthIn: p.adultWidthIn,
           adultHeightIn: p.adultHeightIn,
@@ -1011,6 +1016,7 @@
         if (prefs.pressLaborPerShirt != null) state.pressLaborPerShirt = Number(prefs.pressLaborPerShirt);
         if (prefs.builtInUpchargePerShirt != null) state.builtInUpchargePerShirt = Number(prefs.builtInUpchargePerShirt);
         if (prefs.printOnlyMarkup != null) state.printOnlyMarkup = Math.max(1, Number(prefs.printOnlyMarkup) || 2.5);
+        if (prefs.printOnlyMinPrice != null) state.printOnlyMinPrice = Math.max(0, Number(prefs.printOnlyMinPrice) || 0);
         if (prefs.printOnlyHandlingFee != null) state.printOnlyHandlingFee = Math.max(0, Number(prefs.printOnlyHandlingFee) || 0);
         if (prefs.dpwShippingUsd != null) state.dpwShippingUsd = Number(prefs.dpwShippingUsd);
         if (prefs.ssDiscountPct != null) state.ssDiscountPct = Number(prefs.ssDiscountPct);
@@ -1026,6 +1032,7 @@
         pressLaborPerShirt: state.pressLaborPerShirt,
         builtInUpchargePerShirt: state.builtInUpchargePerShirt,
         printOnlyMarkup: state.printOnlyMarkup,
+        printOnlyMinPrice: state.printOnlyMinPrice,
         printOnlyHandlingFee: state.printOnlyHandlingFee,
         dpwShippingUsd: state.dpwShippingUsd,
         ssDiscountPct: state.ssDiscountPct,
@@ -3184,6 +3191,7 @@
             printAreaSqIn: +(w * h).toFixed(2),
             totalAreaSqIn: +(w * h * q).toFixed(2),
             customPrintSpecSummary: `${dispName} (${w}"×${h}")`,
+            customClientPriceRaw: p.customClientPrice !== undefined && p.customClientPrice !== null ? String(p.customClientPrice).trim() : '',
             unitBlankCost: 0.00,
             subBlank: 0.00
           });
@@ -3371,6 +3379,7 @@
 
     // 4. Build Itemized Line-by-Line Quote Rows
     let subtotalBeforeDiscount = 0;
+    const printPricingById = {};
     const itemizedLines = rawItems.map((item, idx) => {
       const printSpecSummary = item.customPrintSpecSummary
         ? item.customPrintSpecSummary
@@ -3383,16 +3392,27 @@
           : 'Blank Garment Only');
 
       let perItemOverhead;
+      let filmCostPerPrint = 0;
+      let autoRetailPrice = 0;
+      let isCustomPrice = false;
       if (isPrintsOnlyMode) {
-        // Allocate DTF sheet + DTF shipping proportionally by print area, then apply Print Markup (x Film Cost) + optional per-print handling
+        // Allocate DTF sheet + DTF shipping proportionally by print area, apply Print Markup + Min Client Retail Price, or honor owner's exact Client Price override
         const areaShare = totalPrintOnlyAreaSqIn > 0
           ? ((Number(item.totalAreaSqIn) || 0) / totalPrintOnlyAreaSqIn)
           : (item.qty / Math.max(1, totalShirts));
         const allocatedDtfForLine = (sheetSolution.totalDtfCost + dpwShippingUsd) * areaShare;
-        const perPrintFilmCost = item.qty > 0 ? (allocatedDtfForLine / item.qty) : 0;
+        filmCostPerPrint = item.qty > 0 ? (allocatedDtfForLine / item.qty) : 0;
         const printMarkup = Math.max(1, Number(state.printOnlyMarkup) || 2.5);
         const printHandling = Math.max(0, Number(state.printOnlyHandlingFee) || 0);
-        perItemOverhead = (perPrintFilmCost * printMarkup) + printHandling;
+        const minClientPrice = Math.max(0, Number(state.printOnlyMinPrice) || 0);
+        autoRetailPrice = +Math.max(minClientPrice, (filmCostPerPrint * printMarkup) + printHandling).toFixed(2);
+        const rawOverride = item.customClientPriceRaw != null ? String(item.customClientPriceRaw).trim() : '';
+        if (rawOverride !== '' && !Number.isNaN(Number(rawOverride))) {
+          perItemOverhead = Math.max(0, Number(rawOverride));
+          isCustomPrice = true;
+        } else {
+          perItemOverhead = autoRetailPrice;
+        }
       } else {
         perItemOverhead = item.isPrintOnly
           ? (sharedDtfAndDpwShipPerItem + builtInUpcharge)
@@ -3403,6 +3423,17 @@
       const lineTotalQuoted = +(unitPriceQuoted * item.qty).toFixed(2);
       subtotalBeforeDiscount += lineTotalQuoted;
 
+      if (isPrintsOnlyMode && item.placementId) {
+        printPricingById[item.placementId] = {
+          filmCostPerPrint: +filmCostPerPrint.toFixed(2),
+          autoRetailPrice,
+          clientPrice: unitPriceQuoted,
+          profitPerPrint: +(unitPriceQuoted - filmCostPerPrint).toFixed(2),
+          isCustom: isCustomPrice,
+          qty: item.qty
+        };
+      }
+
       return {
         lineNumber: idx + 1,
         ...item,
@@ -3411,6 +3442,7 @@
         lineTotalQuoted
       };
     });
+    state.lastPrintPricingById = printPricingById;
 
     subtotalBeforeDiscount = +subtotalBeforeDiscount.toFixed(2);
 
@@ -3626,6 +3658,35 @@
     setTxt('bqKpiHardCostPerShirt', `${money(calc.avgHardCostPerShirt)} / ${state.orderMode === 'prints_only' ? 'print' : 'ea'}`);
     setTxt('bqKpiQuoteTotal', money(calc.customerQuoteTotal));
     setTxt('bqKpiNetProfit', `${calc.netProfitUsd >= 0 ? '+' : ''}${money(calc.netProfitUsd)}`);
+
+    // Live-update each print card's Cost -> Client Price -> Profit badge without re-rendering inputs
+    if (state.orderMode === 'prints_only') {
+      const pMap = state.lastPrintPricingById || {};
+      state.dtfPlacements.forEach((p) => {
+        const info = pMap[p.id];
+        const metaEl = document.getElementById(`bqPrintPriceMeta_${p.id}`);
+        const inpEl = document.querySelector(`[data-dtf-client-price="${p.id}"]`);
+        const rstEl = document.querySelector(`[data-dtf-price-reset="${p.id}"]`);
+        const hasCustom = p.customClientPrice !== undefined && p.customClientPrice !== null && String(p.customClientPrice).trim() !== '';
+        if (inpEl && info) {
+          inpEl.placeholder = `Auto (${money(info.autoRetailPrice)})`;
+        }
+        if (rstEl) {
+          rstEl.style.display = hasCustom ? 'inline-flex' : 'none';
+        }
+        if (metaEl) {
+          if (info) {
+            const profColor = info.profitPerPrint >= 0 ? '#22f59b' : '#ff85b3';
+            metaEl.innerHTML = `
+              <div>Our Film Cost: <strong style="color:#94a3b8;">${money(info.filmCostPerPrint)}/ea</strong></div>
+              <div>Client Pays: <strong style="color:#ffe8a3;">${money(info.clientPrice)}/ea</strong> <span style="color:${profColor};font-weight:800;">(${info.profitPerPrint >= 0 ? '+' : ''}${money(info.profitPerPrint)}/ea)</span></div>
+            `;
+          } else {
+            metaEl.innerHTML = `<div style="color:rgba(255,255,255,0.5);">Set Qty &gt; 0 to price</div>`;
+          }
+        }
+      });
+    }
 
     const sheetCount = calc.sheetSolution.sheetAssignments.length;
     setTxt('bqDrawerSummaryBadge', `${sheetCount} Sheet${sheetCount === 1 ? '' : 's'} Needed • ${calc.packRes.boxes.length} Total Transfers`);
@@ -4462,15 +4523,22 @@
             </label>
 
             <div style="display:flex;flex-direction:column;gap:8px;justify-content:space-between;">
-              <!-- PRINTS-ONLY PER-DESIGN QUANTITY STEPPER & QUICK-SELECT BAR -->
+              <!-- PRINTS-ONLY PER-DESIGN QUANTITY STEPPER, CLIENT PRICE & QUICK-SELECT BAR -->
               <div class="bq-print-qty-dock bq-prints-only-control">
-                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;">
                   <div>
                     <div class="bq-field-lbl" style="color:#ffe8a3;margin-bottom:3px;">How Many of This Print?</div>
                     <div class="bq-print-qty-stepper">
                       <button type="button" class="bq-qty-step-btn" data-dtf-qty-dec="${p.id}" title="Decrease print quantity">&minus;</button>
-                      <input type="number" min="0" max="5000" step="1" class="bq-input" data-dtf-qty="${p.id}" value="${pQty}" style="width:78px;text-align:center;font-weight:900;color:#ffe8a3;font-size:0.9rem;border-color:rgba(232,184,82,0.55);">
+                      <input type="number" min="0" max="5000" step="1" class="bq-input" data-dtf-qty="${p.id}" value="${pQty}" style="width:74px;text-align:center;font-weight:900;color:#ffe8a3;font-size:0.9rem;border-color:rgba(232,184,82,0.55);">
                       <button type="button" class="bq-qty-step-btn" data-dtf-qty-inc="${p.id}" title="Increase print quantity">+</button>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="bq-field-lbl" style="color:#22f59b;margin-bottom:3px;">Client Price ($/Print)</div>
+                    <div style="display:inline-flex;align-items:center;gap:5px;">
+                      <input type="number" min="0" max="500" step="0.25" class="bq-input" data-dtf-client-price="${p.id}" value="${esc(p.customClientPrice !== undefined && p.customClientPrice !== null ? String(p.customClientPrice) : '')}" placeholder="${(state.lastPrintPricingById && state.lastPrintPricingById[p.id]) ? `Auto (${money(state.lastPrintPricingById[p.id].autoRetailPrice)})` : 'Auto ($4.00)'}" style="width:118px;font-weight:800;color:#22f59b;border-color:rgba(34,245,155,0.5);" title="Leave blank for Auto retail price, or enter the exact price you want to charge the customer per print">
+                      <button type="button" class="bq-qty-quick-chip" data-dtf-price-reset="${p.id}" style="display:${(p.customClientPrice !== undefined && p.customClientPrice !== null && String(p.customClientPrice).trim() !== '') ? 'inline-flex' : 'none'};color:#ffe8a3;" title="Reset back to Auto retail price">&#8634; Auto</button>
                     </div>
                   </div>
                   <div style="display:flex;flex-direction:column;gap:4px;">
@@ -4480,9 +4548,15 @@
                     </div>
                   </div>
                 </div>
-                <div style="text-align:right;font-size:0.71rem;color:rgba(255,232,163,0.78);">
-                  <div><strong style="color:#ffffff;">${areaEach}</strong> sq in / print</div>
-                  <div><strong style="color:#22f59b;">${areaTotal.toLocaleString()}</strong> sq in total film</div>
+                <div style="text-align:right;font-size:0.71rem;color:rgba(255,232,163,0.78);display:flex;flex-direction:column;gap:2px;">
+                  <div id="bqPrintPriceMeta_${p.id}">
+                    ${(state.lastPrintPricingById && state.lastPrintPricingById[p.id])
+                      ? `<div>Our Film Cost: <strong style="color:#94a3b8;">${money(state.lastPrintPricingById[p.id].filmCostPerPrint)}/ea</strong></div>
+                         <div>Client Pays: <strong style="color:#ffe8a3;">${money(state.lastPrintPricingById[p.id].clientPrice)}/ea</strong> <span style="color:${state.lastPrintPricingById[p.id].profitPerPrint >= 0 ? '#22f59b' : '#ff85b3'};font-weight:800;">(${state.lastPrintPricingById[p.id].profitPerPrint >= 0 ? '+' : ''}${money(state.lastPrintPricingById[p.id].profitPerPrint)}/ea)</span></div>`
+                      : `<div><strong style="color:#ffffff;">${areaEach}</strong> sq in / print</div>`
+                    }
+                  </div>
+                  <div style="font-size:0.66rem;color:rgba(255,255,255,0.58);">${areaEach} sq in/ea &bull; ${areaTotal.toLocaleString()} sq in film</div>
                 </div>
               </div>
 
@@ -5024,6 +5098,7 @@
     state.pressLaborPerShirt = snap.pressLaborPerShirt != null ? snap.pressLaborPerShirt : 1.50;
     state.builtInUpchargePerShirt = snap.builtInUpchargePerShirt != null ? snap.builtInUpchargePerShirt : 8.00;
     state.printOnlyMarkup = snap.printOnlyMarkup != null ? Math.max(1, Number(snap.printOnlyMarkup) || 2.5) : state.printOnlyMarkup;
+    state.printOnlyMinPrice = snap.printOnlyMinPrice != null ? Math.max(0, Number(snap.printOnlyMinPrice) || 0) : state.printOnlyMinPrice;
     state.printOnlyHandlingFee = snap.printOnlyHandlingFee != null ? Math.max(0, Number(snap.printOnlyHandlingFee) || 0) : state.printOnlyHandlingFee;
     state.ssShippingOverride = snap.ssShippingOverride || '';
     state.dpwShippingUsd = snap.dpwShippingUsd != null ? snap.dpwShippingUsd : 9.95;
@@ -5045,6 +5120,7 @@
       state.dtfPlacements = snap.dtfPlacements.map((dp) => ({
         ...dp,
         printOnlyQty: dp.printOnlyQty != null ? Math.max(0, parseInt(dp.printOnlyQty, 10) || 0) : 25,
+        customClientPrice: dp.customClientPrice !== undefined && dp.customClientPrice !== null ? String(dp.customClientPrice) : '',
         dataUrl: dp.thumbDataUrl || '',
         trimmedDataUrl: dp.thumbDataUrl || '',
         origCanvas: null,
@@ -5820,6 +5896,7 @@
           id: 'dtf_' + (dtfCounter++),
           enabled: true,
           printOnlyQty: 10,
+          customClientPrice: '',
           locationLabel: nextPreset.loc,
           adultWidthIn: nextPreset.aw,
           adultHeightIn: nextPreset.ah,
@@ -6220,6 +6297,18 @@
         return;
       }
 
+      const priceResetBtn = e.target.closest('[data-dtf-price-reset]');
+      if (priceResetBtn) {
+        const p = state.dtfPlacements.find((x) => x.id === priceResetBtn.getAttribute('data-dtf-price-reset'));
+        if (p) {
+          p.customClientPrice = '';
+          const inp = document.querySelector(`[data-dtf-client-price="${p.id}"]`);
+          if (inp) inp.value = '';
+          recalculateEverything();
+        }
+        return;
+      }
+
       const rmDtfBtn = e.target.closest('[data-remove-dtf]');
       if (rmDtfBtn) {
         const id = rmDtfBtn.getAttribute('data-remove-dtf');
@@ -6312,6 +6401,10 @@
         state.printOnlyMarkup = Math.min(15, Math.max(1, parseFloat(t.value) || 1));
         saveOwnerRatePrefs();
         recalculateEverything();
+      } else if (t.id === 'bqPrintMinPriceInput') {
+        state.printOnlyMinPrice = Math.max(0, parseFloat(t.value) || 0);
+        saveOwnerRatePrefs();
+        recalculateEverything();
       } else if (t.id === 'bqPrintHandlingInput') {
         state.printOnlyHandlingFee = Math.max(0, parseFloat(t.value) || 0);
         saveOwnerRatePrefs();
@@ -6339,6 +6432,13 @@
         const p = state.dtfPlacements.find((x) => x.id === t.getAttribute('data-dtf-qty'));
         if (p) {
           p.printOnlyQty = Math.min(5000, Math.max(0, parseInt(t.value, 10) || 0));
+          recalculateEverything();
+        }
+      } else if (t.hasAttribute('data-dtf-client-price')) {
+        const p = state.dtfPlacements.find((x) => x.id === t.getAttribute('data-dtf-client-price'));
+        if (p) {
+          const raw = String(t.value || '').trim();
+          p.customClientPrice = raw === '' ? '' : String(Math.max(0, parseFloat(raw) || 0));
           recalculateEverything();
         }
       } else if (t.hasAttribute('data-dtf-label')) {
@@ -6530,6 +6630,7 @@
     setV('bqPressLaborInput', state.pressLaborPerShirt);
     setV('bqBuiltInUpchargeInput', state.builtInUpchargePerShirt);
     setV('bqPrintMarkupInput', Number(state.printOnlyMarkup || 2.5).toFixed(2));
+    setV('bqPrintMinPriceInput', Number(state.printOnlyMinPrice != null ? state.printOnlyMinPrice : 4.0).toFixed(2));
     setV('bqPrintHandlingInput', Number(state.printOnlyHandlingFee || 0).toFixed(2));
     setV('bqSsShippingInput', state.ssShippingOverride);
     setV('bqDpwShippingInput', state.dpwShippingUsd);

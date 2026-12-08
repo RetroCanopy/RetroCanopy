@@ -3887,6 +3887,10 @@
               <input type="number" min="1" max="15" step="0.25" class="bq-input" id="bqPrintMarkupInput" value="2.50" style="width:100%;color:#ffe8a3;font-weight:800;">
             </div>
             <div class="bq-prints-only-control">
+              <label class="bq-field-lbl" title="Minimum customer retail price per print so small transfers never look like wholesale cost">Min Client Price ($/Print)</label>
+              <input type="number" min="0" max="100" step="0.50" class="bq-input" id="bqPrintMinPriceInput" value="4.00" style="width:100%;color:#22f59b;font-weight:800;">
+            </div>
+            <div class="bq-prints-only-control">
               <label class="bq-field-lbl" title="Optional flat per-print fee (e.g. cutting or pressing onto customer garments)">Handling / Press Fee ($/Print)</label>
               <input type="number" min="0" max="50" step="0.25" class="bq-input" id="bqPrintHandlingInput" value="0.00" style="width:100%;color:#ffb36b;font-weight:700;">
             </div>
@@ -6575,6 +6579,6 @@
     })();
   </script>
   <script src="official_ticket_dossier.js?v=292"></script>
-  <script src="bulk_quote_tool.js?v=301"></script>
+  <script src="bulk_quote_tool.js?v=302"></script>
 </body>
 </html>
