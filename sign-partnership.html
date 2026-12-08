@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>RetroCanopy × Nerdy Misfits — Official Electronic Signature Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0c2340;
+      --ink-muted: #33557a;
+      --sapphire: #1d4ed8;
+      --sky: #0284c7;
+      --ice: #f1f8ff;
+      --glass-bg: rgba(255, 255, 255, 0.82);
+      --glass-border: rgba(255, 255, 255, 0.96);
+      --glass-outline: rgba(37, 99, 235, 0.22);
+      --ok: #047857;
+      --ok-bg: rgba(209, 250, 229, 0.84);
+      --warn: #b45309;
+      --warn-bg: rgba(254, 243, 199, 0.88);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14.5px;
+      line-height: 1.52;
+      color: var(--ink);
+      background: #f1f8ff;
+      min-height: 100vh;
+    }
+
+    .glacial-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.30) 0%, transparent 40%),
+        radial-gradient(circle at 88% 14%, rgba(59, 130, 246, 0.25) 0%, transparent 40%),
+        radial-gradient(circle at 16% 80%, rgba(14, 165, 233, 0.20) 0%, transparent 42%),
+        radial-gradient(circle at 84% 82%, rgba(37, 99, 235, 0.18) 0%, transparent 42%),
+        linear-gradient(165deg, #f4faff 0%, #eaf4ff 52%, #f1f8ff 100%);
+    }
+
+    /* Sticky Glass Action Bar */
+    .sticky-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(241, 248, 255, 0.86);
+      backdrop-filter: blur(20px) saturate(185%);
+      -webkit-backdrop-filter: blur(20px) saturate(185%);
+      border-bottom: 1px solid rgba(37, 99, 235, 0.20);
+      box-shadow: 0 8px 24px rgba(12, 74, 110, 0.08);
+      padding: 10px 14px;
+    }
+
+    .sticky-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      background: rgba(219, 234, 254, 0.92);
+      color: #1e40af;
+      border: 1px solid rgba(37, 99, 235, 0.32);
+    }
+    .status-pill.executed {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: rgba(4, 120, 87, 0.35);
+    }
+    .status-pill.partial {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: rgba(180, 83, 9, 0.35);
+    }
+
+    .party-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .party-tab {
+      border: 1.3px solid rgba(29, 78, 216, 0.28);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 12.2px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .party-tab.active {
+      background: linear-gradient(135deg, #0284c7, #1d4ed8);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(29, 78, 216, 0.28);
+    }
+    .party-tab.signed-done {
+      border-color: rgba(4, 120, 87, 0.45);
+      color: var(--ok);
+      background: rgba(209, 250, 229, 0.65);
+    }
+    .party-tab.signed-done.active {
+      background: linear-gradient(135deg, #059669, #047857);
+      color: #ffffff;
+    }
+
+    .progress-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      border: 1px solid rgba(29, 78, 216, 0.32);
+      background: rgba(255, 255, 255, 0.92);
+      color: #1d4ed8;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .mini-btn:hover { background: #eff6ff; }
+    .mini-btn.primary {
+      background: linear-gradient(135deg, #0284c7, #1d4ed8);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* Main Container */
+    .shell {
+      position: relative;
+      z-index: 2;
+      max-width: 880px;
+      margin: 18px auto 48px auto;
+      padding: 0 14px;
+    }
+
+    /* Lock / Loading Screen */
+    .gate-card {
+      max-width: 520px;
+      margin: 64px auto;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(180%);
+      border: 1.5px solid var(--glass-border);
+      outline: 1px solid var(--glass-outline);
+      box-shadow: 0 18px 46px rgba(12, 74, 110, 0.14);
+      border-radius: 20px;
+      padding: 28px 24px;
+      text-align: center;
+    }
+    .gate-logos {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .gate-logos img {
+      height: 48px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    /* Vault Executed Banner */
+    .vault-banner {
+      background: linear-gradient(135deg, rgba(236, 253, 245, 0.94), rgba(219, 234, 254, 0.88));
+      border: 1.5px solid rgba(5, 150, 105, 0.48);
+      box-shadow: 0 14px 32px rgba(4, 120, 87, 0.14);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .vault-banner.show { display: block; }
+    .vault-title {
+      font-size: 16.5px;
+      font-weight: 900;
+      color: #065f46;
+      margin: 0 0 6px 0;
+    }
+    .vault-meta {
+      font-size: 12.5px;
+      color: #1e3a5f;
+      margin: 0 0 12px 0;
+      word-break: break-all;
+    }
+    .vault-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #059669, #047857);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 14px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(4, 120, 87, 0.28);
+    }
+    .btn-download:hover { filter: brightness(1.06); }
+
+    /* Partial Signed Banner */
+    .partial-banner {
+      background: linear-gradient(135deg, rgba(254, 243, 199, 0.90), rgba(219, 234, 254, 0.85));
+      border: 1.5px solid rgba(217, 119, 6, 0.42);
+      border-radius: 15px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .partial-banner.show { display: block; }
+
+    /* Dual Logo Header */
+    .dual-logo-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .logo-glass-pill {
+      flex: 1;
+      height: 76px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(219, 234, 254, 0.65));
+      border: 1.4px solid var(--glass-border);
+      outline: 1px solid var(--glass-outline);
+      box-shadow: 0 10px 24px rgba(12, 74, 110, 0.10);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+    }
+    .logo-glass-pill img {
+      max-height: 56px;
+      max-width: 100%;
+      object-fit: contain;
+    }
+    .partner-x {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .partner-x-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0284c7, #1d4ed8, #0ea5e9);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28);
+    }
+    .partner-x-lbl {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #1e40af;
+    }
+
+    /* Glass Cards */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(175%);
+      -webkit-backdrop-filter: blur(18px) saturate(175%);
+      border: 1.3px solid var(--glass-border);
+      outline: 1px solid var(--glass-outline);
+      box-shadow: 0 10px 26px rgba(12, 74, 110, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .doc-header {
+      overflow: hidden;
+    }
+    .doc-header::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #0284c7, #1d4ed8, #0ea5e9);
+    }
+    .doc-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      color: #1d4ed8;
+      margin-bottom: 4px;
+    }
+    .doc-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--ink);
+      margin: 0 0 8px 0;
+      line-height: 1.22;
+    }
+
+    /* Form Inputs */
+    .inline-input {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: #0c2340;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1.2px solid rgba(30, 58, 138, 0.36);
+      border-bottom: 2px solid #1d4ed8;
+      border-radius: 7px;
+      padding: 5px 9px;
+      outline: none;
+      transition: box-shadow 0.15s ease;
+    }
+    .inline-input:focus {
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.20);
+      border-color: #1d4ed8;
+    }
+    .inline-input:disabled {
+      background: rgba(241, 245, 249, 0.85);
+      border-color: rgba(100, 116, 139, 0.30);
+      color: #1e3a5f;
+    }
+
+    .parties-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .party-card h3 {
+      margin: 0 0 10px 0;
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #1d4ed8;
+      border-bottom: 1px solid rgba(37, 99, 235, 0.22);
+      padding-bottom: 5px;
+    }
+
+    .form-field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 8px;
+    }
+    .form-field-row label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+    .static-val {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      padding: 2px 0;
+    }
+
+    /* Summary Table */
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+      min-width: 600px;
+    }
+    .summary-table th {
+      background: linear-gradient(90deg, rgba(12, 35, 64, 0.94), rgba(29, 78, 216, 0.92));
+      color: #fff;
+      text-align: left;
+      padding: 8px 10px;
+      font-weight: 700;
+    }
+    .summary-table th:first-child { border-top-left-radius: 8px; }
+    .summary-table th:last-child { border-top-right-radius: 8px; }
+    .summary-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid rgba(37, 99, 235, 0.16);
+      vertical-align: top;
+    }
+    .summary-table tr:nth-child(even) td { background: rgba(224, 242, 254, 0.42); }
+    .summary-table tr.app-row td { background: rgba(191, 219, 254, 0.58); }
+
+    h2 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      border-bottom: 1.5px solid rgba(29, 78, 216, 0.28);
+      padding-bottom: 5px;
+      margin: 0 0 10px 0;
+    }
+    h3.subsec {
+      font-size: 13.8px;
+      font-weight: 700;
+      color: #1d4ed8;
+      margin: 12px 0 5px 0;
+    }
+    p { margin: 0 0 8px 0; }
+    ul { margin: 4px 0 10px 0; padding-left: 20px; }
+    li { margin-bottom: 5px; }
+
+    .survive-callout {
+      background: linear-gradient(135deg, rgba(219, 234, 254, 0.85), rgba(224, 242, 254, 0.78));
+      border: 1.2px solid rgba(29, 78, 216, 0.42);
+      border-left: 4px solid #1d4ed8;
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin: 10px 0 4px 0;
+    }
+    .arb-callout {
+      background: rgba(224, 242, 254, 0.72);
+      border: 1px solid rgba(29, 78, 216, 0.34);
+      border-left: 4px solid #1d4ed8;
+      border-radius: 10px;
+      padding: 10px 13px;
+      margin: 8px 0 10px 0;
+      font-size: 13.2px;
+    }
+    .waiver-box {
+      background: rgba(219, 234, 254, 0.86);
+      border: 1.5px solid rgba(29, 78, 216, 0.52);
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin: 10px 0 4px 0;
+      font-size: 12.6px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Interactive Per-Section Initials Strip */
+    .sec-initials {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(29, 78, 216, 0.32);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sec-init-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #1e40af;
+    }
+    .init-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .init-slot {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .init-party {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .init-btn {
+      width: 96px;
+      height: 36px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1.4px dashed rgba(29, 78, 216, 0.48);
+      border-bottom: 2px solid #1d4ed8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #1d4ed8;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+    .init-btn:hover:not(:disabled) {
+      background: #eff6ff;
+      transform: translateY(-1px);
+    }
+    .init-btn.filled {
+      border-style: solid;
+      border-color: rgba(5, 150, 105, 0.55);
+      border-bottom-color: #047857;
+      background: rgba(236, 253, 245, 0.85);
+    }
+    .init-btn.locked-other {
+      cursor: default;
+      opacity: 0.78;
+      border-color: rgba(148, 163, 184, 0.45);
+      border-bottom-color: #64748b;
+      color: #64748b;
+      background: rgba(248, 250, 252, 0.85);
+    }
+    .init-btn.locked-other.filled {
+      opacity: 1;
+      border-color: rgba(5, 150, 105, 0.45);
+      background: rgba(236, 253, 245, 0.75);
+    }
+    .init-btn img {
+      max-height: 28px;
+      max-width: 82px;
+      object-fit: contain;
+    }
+    .init-check {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #059669;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Section 10 Signature Grid */
+    .sig-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 14px 0;
+    }
+    .sig-panel {
+      background: rgba(255, 255, 255, 0.90);
+      border: 1.5px solid var(--glass-border);
+      outline: 1px solid rgba(37, 99, 235, 0.26);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 24px rgba(12, 74, 110, 0.09);
+      transition: all 0.2s ease;
+    }
+    .sig-panel.active-signer {
+      outline: 2.5px solid #1d4ed8;
+      box-shadow: 0 12px 30px rgba(29, 78, 216, 0.16);
+    }
+    .sig-panel.locked-panel {
+      opacity: 0.92;
+      background: rgba(248, 250, 252, 0.88);
+    }
+    .sig-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid rgba(29, 78, 216, 0.28);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .sig-head h4 {
+      margin: 0;
+      font-size: 13.5px;
+      text-transform: uppercase;
+      color: #1d4ed8;
+    }
+    .sig-head img { height: 28px; width: auto; }
+
+    .sig-mode-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+    .sig-pad-wrap {
+      position: relative;
+      height: 118px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1.5px dashed rgba(30, 58, 138, 0.35);
+      border-bottom: 2px solid #1e3a8a;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .sig-pad-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .sig-locked-img {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+    .sig-locked-img img {
+      max-width: 94%;
+      max-height: 98px;
+      object-fit: contain;
+    }
+    .sig-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      font-size: 13px;
+      pointer-events: none;
+    }
+
+    /* Consent & Submit Card */
+    .submit-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(219, 234, 254, 0.78));
+      border: 1.5px solid rgba(29, 78, 216, 0.38);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-top: 14px;
+      box-shadow: 0 12px 30px rgba(12, 74, 110, 0.12);
+    }
+    .consent-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .consent-row input {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: #1d4ed8;
+      flex-shrink: 0;
+    }
+    .btn-submit {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 13px;
+      border: none;
+      background: linear-gradient(135deg, #0284c7, #1d4ed8);
+      color: #ffffff;
+      font-size: 15.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(29, 78, 216, 0.32);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-submit:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .error-toast {
+      margin-top: 10px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+    .error-toast.show { display: block; }
+
+    /* Initials Capture Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(12, 35, 64, 0.54);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 18px;
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 24px 60px rgba(12, 35, 64, 0.32);
+      padding: 20px;
+    }
+    .modal-box h3 {
+      margin: 0 0 6px 0;
+      font-size: 16px;
+      color: var(--ink);
+    }
+    .modal-canvas-wrap {
+      height: 110px;
+      border-radius: 12px;
+      background: #f8fbff;
+      border: 1.5px dashed rgba(29, 78, 216, 0.45);
+      margin: 10px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .modal-canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 12px;
+    }
+
+    .final-seal {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(219, 234, 254, 0.72));
+      border: 1.4px solid var(--glass-border);
+      outline: 1px solid var(--glass-outline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .final-seal img { height: 42px; width: auto; object-fit: contain; }
+    .final-seal-text { text-align: center; font-size: 11.8px; color: var(--ink); line-height: 1.45; }
+
+    @media (max-width: 720px) {
+      .parties-grid, .sig-grid { grid-template-columns: 1fr; }
+      .doc-title { font-size: 17px; }
+      .logo-glass-pill { height: 60px; }
+      .logo-glass-pill img { max-height: 44px; }
+      .final-seal { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glacial-bg"></div>
+
+  <!-- Loading / Token Gate -->
+  <div id="gateView" class="shell">
+    <div class="gate-card">
+      <div class="gate-logos">
+        <img src="assets/contracts/retrocanopy_logo.png" alt="RetroCanopy" />
+        <span style="font-size:20px;font-weight:900;color:#1d4ed8;">&times;</span>
+        <img src="assets/contracts/nerdy_misfits_logo_transparent.png" alt="Nerdy Misfits" />
+      </div>
+      <h2 id="gateTitle" style="border:none;text-align:center;margin-bottom:8px;">Loading Partnership Agreement&hellip;</h2>
+      <p id="gateMsg" style="color:#33557a;font-size:13.5px;">Verifying your secure QR access token with the RetroCanopy Contract Vault.</p>
+    </div>
+  </div>
+
+  <!-- Main Signing App (shown only after valid token verification) -->
+  <div id="appView" style="display:none;">
+    <div class="sticky-bar">
+      <div class="sticky-inner">
+        <div class="brand-mini">
+          <span id="contractCodeBadge">RC-NM-2026-001</span>
+          <span id="statusPill" class="status-pill">Draft</span>
+        </div>
+
+        <div id="partyTabs" class="party-tabs">
+          <button type="button" class="party-tab" id="tabPartyA" onclick="selectParty('party_a')">Signing as RetroCanopy</button>
+          <button type="button" class="party-tab" id="tabPartyB" onclick="selectParty('party_b')">Signing as Nerdy Misfits</button>
+        </div>
+
+        <div id="progressControls" class="progress-controls">
+          <span id="initCounter" style="font-size:12px;font-weight:800;color:#1e40af;">Initials: 0 / 10</span>
+          <button type="button" class="mini-btn" id="btnStampAll" onclick="stampAllRemaining()">Initial All Sections</button>
+          <button type="button" class="mini-btn primary" onclick="scrollToSignature()">Jump to Sign &darr;</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="shell">
+      <!-- Executed Vault Banner -->
+      <div id="vaultBanner" class="vault-banner">
+        <h3 class="vault-title">&#10004; Agreement Fully Executed &amp; Permanently Stored in Vault</h3>
+        <p class="vault-meta" id="vaultMetaText"></p>
+        <div class="vault-actions">
+          <a id="btnDownloadPdf" href="#" target="_blank" rel="noopener" class="btn-download">&#128196; Download Official Signed PDF (7 Pages)</a>
+          <button type="button" class="mini-btn" onclick="refreshPdfLink()">Refresh Secure Download Link</button>
+        </div>
+      </div>
+
+      <!-- Partial Signed Banner -->
+      <div id="partialBanner" class="partial-banner">
+        <strong id="partialTitle" style="color:#92400e;">1 of 2 Parties Signed!</strong>
+        <p id="partialDesc" style="margin:4px 0 8px 0;font-size:13px;color:#1e3a5f;"></p>
+        <button type="button" class="mini-btn primary" id="btnSwitchOther" onclick="switchToRemainingParty()">Hand Device to Other Party to Sign Now &rarr;</button>
+      </div>
+
+      <!-- Dual Logos -->
+      <div class="dual-logo-banner">
+        <div class="logo-glass-pill">
+          <img src="assets/contracts/retrocanopy_logo.png" alt="RetroCanopy Logo" />
+        </div>
+        <div class="partner-x">
+          <div class="partner-x-circle">&times;</div>
+          <div class="partner-x-lbl">PARTNERS</div>
+        </div>
+        <div class="logo-glass-pill">
+          <img src="assets/contracts/nerdy_misfits_logo_transparent.png" alt="Nerdy Misfits Logo" />
+        </div>
+      </div>
+
+      <!-- Title Card -->
+      <div class="glass-card doc-header">
+        <div class="doc-kicker">Electronic Commercial Agreement &bull; Digital Services, Mobile Apps &amp; Mutual Revenue Share</div>
+        <h1 class="doc-title">STRATEGIC PARTNERSHIP, SERVICES &amp; REVENUE-SHARING AGREEMENT</h1>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13.8px;">
+          <span>Between <strong>RetroCanopy</strong> and <strong>Nerdy Misfits</strong></span>
+          <span>|</span>
+          <label for="f_effectiveDate" style="font-weight:700;">Effective Date:</label>
+          <input id="f_effectiveDate" type="text" class="inline-input" style="width:175px;" placeholder="e.g. December 8, 2026" />
+        </div>
+      </div>
+
+      <!-- Parties Grid -->
+      <div class="parties-grid">
+        <div class="glass-card party-card" style="margin-bottom:0;">
+          <h3>Party A: RetroCanopy</h3>
+          <div class="form-field-row"><label>Business Name</label><div class="static-val">RetroCanopy</div></div>
+          <div class="form-field-row"><label>Representative</label><div class="static-val">Joseph Cole</div></div>
+          <div class="form-field-row"><label>Email &amp; Website</label><div class="static-val">JosephCole@retrocanopy.com &bull; retrocanopy.com</div></div>
+          <div class="form-field-row">
+            <label for="f_partyAAddress">Street Address</label>
+            <input id="f_partyAAddress" type="text" class="inline-input" placeholder="Street Address" />
+          </div>
+          <div class="form-field-row">
+            <label for="f_partyACityStateZip">City, State, ZIP</label>
+            <input id="f_partyACityStateZip" type="text" class="inline-input" placeholder="City, State, ZIP" />
+          </div>
+        </div>
+
+        <div class="glass-card party-card" style="margin-bottom:0;">
+          <h3>Party B: Nerdy Misfits</h3>
+          <div class="form-field-row"><label>Business Name</label><div class="static-val">Nerdy Misfits</div></div>
+          <div class="form-field-row">
+            <label for="f_partyBRepresentative">Representative / Owner Name</label>
+            <input id="f_partyBRepresentative" type="text" class="inline-input" placeholder="Full Legal Name" />
+          </div>
+          <div class="form-field-row"><label>Email &amp; Website</label><div class="static-val">nerdymisfitsnp@gmail.com &bull; Nerdy Misfits Official Website</div></div>
+          <div class="form-field-row">
+            <label for="f_partyBAddress">Street Address</label>
+            <input id="f_partyBAddress" type="text" class="inline-input" placeholder="Street Address" />
+          </div>
+          <div class="form-field-row">
+            <label for="f_partyBCityStateZip">City, State, ZIP</label>
+            <input id="f_partyBCityStateZip" type="text" class="inline-input" placeholder="City, State, ZIP" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Schedule -->
+      <div class="glass-card" id="sec_summary">
+        <h2>Summary Schedule of Key Terms</h2>
+        <div class="table-scroll">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th style="width:24%;">Service / Revenue Stream</th>
+                <th style="width:27%;">Rate / Commitment</th>
+                <th style="width:27%;">Reporting / Survival</th>
+                <th style="width:22%;">Payment Due Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Website Operations &amp; Web Games</strong></td>
+                <td><strong>$150.00 / month</strong> flat fee (NM &rarr; RC)</td>
+                <td>Ongoing website operations &amp; included web game development</td>
+                <td><strong>1st day</strong> of every month</td>
+              </tr>
+              <tr>
+                <td><strong>Custom Merch Printing Referrals</strong></td>
+                <td><strong>10% of Net Profit</strong> (RC &rarr; NM)</td>
+                <td>Referred customer pays in full &amp; receives completed order</td>
+                <td><strong>Immediately</strong> upon payment &amp; receipt</td>
+              </tr>
+              <tr>
+                <td><strong>Social Media Video Production</strong></td>
+                <td><strong>3 videos per week</strong> for <strong>YouTube &amp; TikTok</strong></td>
+                <td>Produced &amp; published/delivered by RetroCanopy</td>
+                <td>Compensated via revenue shares below</td>
+              </tr>
+              <tr>
+                <td><strong>Social Media Video-Link Conversions</strong></td>
+                <td><strong>10% of Qualifying Transactions</strong> (NM &rarr; RC)</td>
+                <td>Reported on <strong>1st</strong>; <strong>survives termination</strong> for RC-generated video links (Sec. 6.4)</td>
+                <td><strong>On or before 15th</strong> of following month</td>
+              </tr>
+              <tr>
+                <td><strong>Video Platform Monetization</strong></td>
+                <td><strong>30% of Monetization Payouts</strong> (NM &rarr; RC)</td>
+                <td>Reported on <strong>1st</strong>; <strong>survives termination</strong> for RC-produced videos (Sec. 6.4)</td>
+                <td><strong>On or before 15th</strong> of following month</td>
+              </tr>
+              <tr class="app-row">
+                <td><strong>Mobile Apps (RetroCanopy Developer License)</strong></td>
+                <td><strong>20% of All App Revenue</strong> (80% NM / 20% RC)</td>
+                <td>Apple App Store &amp; Google Play; <strong>survives termination</strong> while active (Sec. 6.4)</td>
+                <td><strong>On or before 15th</strong> of following month</td>
+              </tr>
+              <tr>
+                <td><strong>IP Ownership &amp; Designer Credit</strong></td>
+                <td>Videos, socials, images, website &amp; brand assets owned by <strong>NM</strong></td>
+                <td>RC retains developer license, <strong>designer badge</strong> &amp; <strong>catalogue rights</strong></td>
+                <td>Ongoing / Surviving</td>
+              </tr>
+              <tr>
+                <td><strong>Term, Annual Review &amp; Handover</strong></td>
+                <td><strong>1-Year Fixed Term</strong> (No automatic renewal)</td>
+                <td>Void moving forward if not re-signed; <strong>Sec. 6.4 revenue rights survive</strong></td>
+                <td>NM files, API keys &amp; logins returned (7 bus. days)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="sec-initials" data-sec="summary" data-label="Summary Schedule"></div>
+      </div>
+
+      <!-- Section 1 -->
+      <div class="glass-card" id="sec_s1">
+        <h2>1. Nature of Relationship</h2>
+        <p><strong>1.1 Independent Commercial Partners.</strong> Although the Parties refer to their collaboration as a partnership, the legal relationship created by this Agreement is strictly that of independent contractors and commercial strategic partners. Nothing herein creates a legal general partnership, joint venture, franchise, agency, fiduciary relationship, or employer-employee relationship.</p>
+        <p><strong>1.2 No Shared Liability.</strong> Neither Party has authority to bind, obligate, or incur debts on behalf of the other Party without prior written consent. Each Party remains solely responsible for its own taxes, business licenses, insurance, payroll, and operating liabilities.</p>
+        <div class="sec-initials" data-sec="s1" data-label="Section 1"></div>
+      </div>
+
+      <!-- Section 2 -->
+      <div class="glass-card" id="sec_s2">
+        <h2>2. Scope of Services &amp; Deliverables</h2>
+        <h3 class="subsec">2.1 Website Operations, Maintenance &amp; Web Game Development</h3>
+        <ul>
+          <li><strong>(a) Website Management:</strong> Hosting administration, routine updates, bug fixes, security maintenance, catalog updates, and general technical operations for the Nerdy Misfits website (the <strong>&ldquo;Website&rdquo;</strong>).</li>
+          <li><strong>(b) Web Game Development (Included):</strong> Designing, building, updating, and integrating browser-based web games for the Website as part of the $150.00/month retainer at no additional monthly retainer charge, subject to a mutually agreed roadmap and reasonable technical scope.</li>
+          <li><strong>(c) Pass-Through Costs:</strong> Direct third-party domain renewals, paid subscriptions, payment processing fees, or paid ad spend requested by Nerdy Misfits remain Nerdy Misfits&rsquo; responsibility.</li>
+        </ul>
+        <h3 class="subsec">2.2 Social Media Video Production (YouTube &amp; TikTok)</h3>
+        <ul>
+          <li><strong>(a) Weekly Commitment:</strong> RetroCanopy commits to developing, editing, and producing a minimum of <strong>three (3) videos per week</strong> formatted for Nerdy Misfits&rsquo; <strong>YouTube</strong> and <strong>TikTok</strong> channels (and any other platforms mutually agreed in writing).</li>
+          <li><strong>(b) Standards &amp; Continuity:</strong> Content shall follow brand guidelines, copyright rules, and platform Terms of Service. Temporary delays caused by illness, emergencies, platform outages, or agreed holidays shall be communicated promptly and reasonably made up in subsequent weeks.</li>
+        </ul>
+        <h3 class="subsec">2.3 Custom Merchandise Printing Referrals</h3>
+        <p>Nerdy Misfits may refer customers to RetroCanopy for custom merchandise printing (such as custom apparel, DTF printing, or promotional items). RetroCanopy agrees to fulfill accepted orders professionally and track all referred orders accurately.</p>
+        <h3 class="subsec">2.4 Mobile Application Development &amp; Publishing (RetroCanopy Developer License)</h3>
+        <ul>
+          <li><strong>(a) App Development &amp; Publishing:</strong> RetroCanopy may design, develop, package, and publish one or more mobile applications or mobile games for Nerdy Misfits on the <strong>Apple App Store</strong> and/or <strong>Google Play Store</strong> under the <strong>RetroCanopy developer license</strong> (each, a <strong>&ldquo;Published App&rdquo;</strong>) based on mutually agreed concepts and scopes.</li>
+          <li><strong>(b) Developer License &amp; Pass-Through Costs:</strong> RetroCanopy retains sole ownership and control of RetroCanopy&rsquo;s Apple Developer and Google Play developer accounts/licenses. Direct third-party app backend/API costs requested by Nerdy Misfits are pass-through costs paid by Nerdy Misfits (or reimbursed to RetroCanopy if pre-approved in writing).</li>
+        </ul>
+        <div class="sec-initials" data-sec="s2" data-label="Section 2"></div>
+      </div>
+
+      <!-- Section 3 -->
+      <div class="glass-card" id="sec_s3">
+        <h2>3. Compensation &amp; Revenue Sharing</h2>
+        <p><strong>3.1 Website &amp; Web Games Monthly Flat Fee ($150.00).</strong> Nerdy Misfits shall pay RetroCanopy a flat monthly fee of <strong>One Hundred Fifty Dollars ($150.00 USD)</strong> for Website operations, maintenance, and included web game development.</p>
+        <p><strong>3.2 Custom Merchandise Printing Referrals (10% of Net Profit).</strong> For every custom merchandise printing order placed by a customer referred by Nerdy Misfits to RetroCanopy, RetroCanopy shall pay Nerdy Misfits <strong>ten percent (10%) of the Net Profit</strong>. <em>&ldquo;Net Profit&rdquo;</em> means gross customer funds collected minus verifiable direct order costs (blank goods/materials, printing consumables, shipping/freight, collected sales tax, payment processing fees, and refunds/chargebacks), accompanied by a brief profit breakdown.</p>
+        <p><strong>3.3 Social Media Customer Conversion Revenue Share (10% of Transactions).</strong> RetroCanopy shall receive <strong>ten percent (10%) of all completed transactions</strong> from customers acquired or retained through Nerdy Misfits&rsquo; social media platforms and links generated by RetroCanopy in social videos (net collected sales excluding sales tax, shipping, and refunds/chargebacks), verified via UTM links, video description/pinned links, TikTok Shop, YouTube Shopping, promo codes, checkout attribution logs, or documented social inquiries. Surviving rights after termination are governed by Section 6.4.</p>
+        <p><strong>3.4 Video Platform Monetization Revenue Share (30% of Payouts).</strong> To keep vested interest in channel performance, RetroCanopy shall receive <strong>thirty percent (30%) of all direct video monetization payouts</strong> generated by Nerdy Misfits&rsquo; <strong>YouTube</strong> and <strong>TikTok</strong> videos (YouTube Partner Program ad/Shorts revenue, TikTok Creator Rewards, platform video bonuses), with Nerdy Misfits retaining <strong>70%</strong>, calculated on actual funds released by the platforms. Surviving rights after termination are governed by Section 6.4.</p>
+        <p><strong>3.5 Mobile App Revenue Share &mdash; RetroCanopy Developer License (20% of All Revenue).</strong> For every <strong>Published App</strong> created and published by RetroCanopy under the <strong>RetroCanopy developer license</strong> on the <strong>Apple App Store</strong> and/or <strong>Google Play Store</strong>, RetroCanopy shall receive <strong>twenty percent (20%) of all revenue generated by the Published App</strong>, and Nerdy Misfits shall retain <strong>eighty percent (80%)</strong>. Covered revenue includes paid app downloads, in-app purchases (IAPs), subscriptions, in-app advertising payouts (e.g., AdMob, AppLovin, Unity Ads), and direct in-app storefront/merchandise sales, calculated on net proceeds received after mandatory Apple/Google store commissions, applicable taxes, and verified refunds or chargebacks. This 20% app revenue right expressly survives termination as set forth in Section 6.4.</p>
+        <div class="sec-initials" data-sec="s3" data-label="Section 3"></div>
+      </div>
+
+      <!-- Section 4 -->
+      <div class="glass-card" id="sec_s4">
+        <h2>4. Monthly Reporting, Verification &amp; Payment Schedule</h2>
+        <p><strong>4.1 Monthly Website Retainer ($150.00).</strong> Paid by Nerdy Misfits to RetroCanopy on the <strong>1st day of every calendar month</strong>.</p>
+        <p><strong>4.2 Monthly Social Media &amp; Mobile App Reports (1st) and Variable Payouts (By the 15th).</strong></p>
+        <ul>
+          <li><strong>(a) Report Delivery on the 1st:</strong> On the <strong>1st day of each following month</strong>, RetroCanopy shall deliver and show to Nerdy Misfits a written Monthly Performance &amp; Revenue Report covering the prior calendar month, with verifiable dashboard/payout documentation for: (i) YouTube &amp; TikTok video monetization (30%), (ii) social media customer conversions &amp; video-link sales (10%), and (iii) Apple App Store, Google Play Store &amp; in-app revenue for any Published App(s) (20% RC / 80% NM).</li>
+          <li><strong>(b) Payout by the 15th:</strong> After the report is presented, the paying Party shall remit all owed variable revenue-share amounts <strong>on or before the 15th day of that same month</strong> (for Published Apps whose store proceeds settle into RetroCanopy&rsquo;s developer account, RetroCanopy shall retain its 20% share and remit Nerdy Misfits&rsquo; 80% share with the monthly store statement by the 15th; for payouts received by Nerdy Misfits, Nerdy Misfits shall remit RetroCanopy&rsquo;s share by the 15th). Any disputed line item shall be flagged in writing while undisputed sums are paid on time by the 15th.</li>
+        </ul>
+        <p><strong>4.3 Custom Merchandise Referral Payouts (Immediate).</strong> RetroCanopy shall pay Nerdy Misfits its <strong>10% Net Profit</strong> share <strong>immediately once the referred customer has both (i) paid in full (cleared funds) and (ii) received their order</strong> (electronic transfer initiated within 1&ndash;3 business days of verified delivery and cleared payment).</p>
+        <p><strong>4.4 Traceable Payments &amp; Audit Records.</strong> Payments shall be made via ACH, Zelle, PayPal, Stripe, or business check. Both Parties shall maintain records for the term plus two (2) years (and throughout any active surviving revenue period under Section 6.4) and provide reasonable verification extracts upon seven (7) days&rsquo; written notice.</p>
+        <div class="sec-initials" data-sec="s4" data-label="Section 4"></div>
+      </div>
+
+      <!-- Section 5 -->
+      <div class="glass-card" id="sec_s5">
+        <h2>5. Intellectual Property, Ownership &amp; Portfolio Rights</h2>
+        <p><strong>5.1 Ownership by Nerdy Misfits.</strong> All <strong>videos</strong>, <strong>social media accounts</strong> (YouTube, TikTok, and related channels), <strong>pictures, images, character art, logos</strong>, the <strong>Nerdy Misfits Website</strong>, and Nerdy Misfits brand-specific artwork shall remain the sole and exclusive property of <strong>Nerdy Misfits</strong>.</p>
+        <p><strong>5.2 RetroCanopy Developer License &amp; Background IP.</strong> RetroCanopy retains sole ownership of its Apple Developer and Google Play developer licenses/accounts and all pre-existing generic libraries, game templates, mobile app frameworks, and tools created independently of Nerdy Misfits (<strong>&ldquo;Background IP&rdquo;</strong>). RetroCanopy grants Nerdy Misfits a <strong>perpetual, irrevocable, royalty-free license</strong> to run and maintain embedded Background IP solely within the Nerdy Misfits Website.</p>
+        <p><strong>5.3 RetroCanopy Designer Badge &amp; Catalogue Rights.</strong> RetroCanopy reserves: (a) the right to keep its <em>&ldquo;Site Built by RetroCanopy&rdquo;</em> / <em>&ldquo;Built by RetroCanopy&rdquo;</em> designer credit badge and link to <code>https://retrocanopy.com</code> on the Website and in any Published App&rsquo;s credits screen while substantially built by RetroCanopy; and (b) the perpetual, royalty-free right to keep Nerdy Misfits (website, games, Published Apps, video clips, and logos) in the <strong>RetroCanopy catalogue and portfolio</strong> as an example of RetroCanopy&rsquo;s work.</p>
+        <div class="sec-initials" data-sec="s5" data-label="Section 5"></div>
+      </div>
+
+      <!-- Section 6 -->
+      <div class="glass-card" id="sec_s6">
+        <h2>6. Term, Annual Revisit, Handover &amp; Surviving Post-Termination Revenue</h2>
+        <p><strong>6.1 One-Year Fixed Term &amp; Mandatory Re-Signing.</strong> This Agreement runs for a fixed <strong>one (1) year</strong> term from the Effective Date and <strong>does NOT automatically renew</strong>. At least thirty (30) days before each anniversary, the Parties shall revisit this Agreement for rewrite or renewal. <strong>If not mutually re-signed in writing on or before the 1-year expiration date, this Agreement automatically expires and becomes null and void moving forward</strong>, except for surviving provisions stated in Section 6.4 and Section 9.</p>
+        <p><strong>6.2 Early Termination for Cause.</strong> Either Party may terminate early upon a material breach that remains uncured fifteen (15) calendar days after written notice detailing the breach.</p>
+        <p><strong>6.3 Mandatory Return of Nerdy Misfits Files, API Keys &amp; Logins.</strong> Upon expiration without re-signing or upon termination: (a) within <strong>seven (7) business days</strong>, RetroCanopy shall return and transfer all Nerdy Misfits-owned Website files, web game source files, video/media files, brand artwork, Nerdy Misfits API keys, and all Nerdy Misfits logins (while RetroCanopy retains its own Apple Developer and Google Play developer accounts/licenses); (b) upon written confirmation of receipt, RetroCanopy shall revoke its administrative access to Nerdy Misfits&rsquo; accounts and delete stored private credentials; and (c) within fifteen (15) days, both Parties shall complete final accounting for all balances accrued through the final active date.</p>
+        <div class="survive-callout">
+          <strong>6.4 Post-Termination Surviving Revenue Rights (RetroCanopy Developer-License Apps &amp; Generated Social Video Links).</strong> Notwithstanding expiration or termination of this Agreement for any reason, <strong>RetroCanopy expressly reserves the continuing, surviving right to receive</strong>:
+          <ul style="margin:6px 0 2px 0;">
+            <li><strong>(a) 20% of All Revenue from RetroCanopy Developer-License Apps:</strong> RetroCanopy shall continue to receive <strong>twenty percent (20%) of all net revenue</strong> generated by any mobile application or mobile game created and published by RetroCanopy under the <strong>RetroCanopy developer license</strong> (Apple App Store and/or Google Play Store) for as long as such Published App(s) remain active and generating revenue (with Nerdy Misfits continuing to receive its <strong>80%</strong> share on the monthly reporting/15th payout schedule in Section 4.2).</li>
+            <li><strong>(b) Ongoing Revenue from RetroCanopy-Generated Social Video Links:</strong> RetroCanopy shall continue to receive its agreed revenue shares from all revenue generated through <strong>links generated by RetroCanopy on social platforms in video form</strong> (including video descriptions, pinned links, TikTok Shop / YouTube Shopping links, and tracking/referral links placed in RetroCanopy-produced videos, as well as direct platform monetization payouts from those existing RetroCanopy-produced videos) for as long as those videos and links remain live and generating revenue. Neither Party shall strip or bypass RetroCanopy&rsquo;s attribution links on live RetroCanopy-produced videos solely to avoid paying earned surviving revenue shares, and monthly reporting (1st) and payout (by the 15th) shall continue while surviving revenue is generated.</li>
+          </ul>
+        </div>
+        <div class="sec-initials" data-sec="s6" data-label="Section 6"></div>
+      </div>
+
+      <!-- Section 7 -->
+      <div class="glass-card" id="sec_s7">
+        <h2>7. Confidentiality, Account Security &amp; Liability</h2>
+        <p><strong>7.1 Confidentiality &amp; Security.</strong> Both Parties shall keep non-public business data, customer lists, financial reports, signing keys, API keys, and logins strictly confidential and safeguard all credentials using reasonable security measures.</p>
+        <p><strong>7.2 Platform Disclaimers &amp; Liability Cap.</strong> YouTube, TikTok, Apple, and Google independently control algorithms, store reviews, and payout rates; RetroCanopy commits to diligent creative and engineering execution without guaranteeing minimum views or earnings. Neither Party is liable for indirect or consequential damages. Except for unpaid owed compensation (including surviving Section 6.4 revenue shares), willful misconduct, gross negligence, or breach of confidentiality, IP, or Section 6.3 handover duties, aggregate liability is capped at total amounts paid or payable between the Parties in the preceding twelve (12) months.</p>
+        <div class="sec-initials" data-sec="s7" data-label="Section 7"></div>
+      </div>
+
+      <!-- Section 8 -->
+      <div class="glass-card" id="sec_s8">
+        <h2>8. Dispute Resolution &amp; Mutual Binding Arbitration Agreement</h2>
+        <div class="arb-callout">
+          <strong>Mutual Protection:</strong> Structured symmetrically to protect both RetroCanopy and Nerdy Misfits equally through fast, neutral, private, and affordable resolution without abusive court costs.
+        </div>
+        <p><strong>8.1 Step 1 &mdash; 15-Day Good-Faith Negotiation &amp; Optional Mediation.</strong> Before filing arbitration or any legal action, the complaining Party must email a written <em>Notice of Dispute</em>, and both Parties shall negotiate in good faith for at least fifteen (15) calendar days (with optional 50/50 split mediation if mutually desired).</p>
+        <p><strong>8.2 Step 2 &mdash; Final &amp; Binding Arbitration.</strong> Any unresolved claim or dispute arising out of or relating to this Agreement shall be settled exclusively by <strong>final and binding arbitration</strong> administered by the <strong>American Arbitration Association (&ldquo;AAA&rdquo;)</strong> under its Commercial Arbitration Rules (including <strong>Expedited Procedures</strong> for claims under $100,000), or another mutually agreed neutral arbitration body, before a <strong>single neutral arbitrator</strong> mutually chosen by the Parties.</p>
+        <ul>
+          <li><strong>(a) Equal 50/50 Cost Split:</strong> Arbitration filing, administrative, and arbitrator fees shall be split <strong>50/50</strong>. Each Party pays its own attorneys&rsquo; fees unless the arbitrator awards reasonable attorneys&rsquo; fees and costs to the prevailing Party upon finding bad faith, willful withholding of undisputed owed payouts, or willful refusal to return files, keys, or logins under Section 6.3.</li>
+          <li><strong>(b) Venue, Remote Option &amp; Enforcement:</strong> Venued in <input id="f_arbitrationVenue" type="text" class="inline-input" style="width:195px;" placeholder="County &amp; State (e.g. Sarasota County, FL)" />, with <strong>either Party entitled to elect video-conference hearings</strong>. Written reasoned awards are confidential and enforceable in any competent court under the <strong>Federal Arbitration Act (9 U.S.C. &sect; 1 et seq.)</strong>.</li>
+          <li><strong>(c) Balanced Court Carve-Outs:</strong> Either Party may still use court strictly for (i) <strong>Small Claims Court</strong> monetary claims within statutory limits, or (ii) <strong>emergency temporary injunctive relief</strong> to stop immediate irreparable harm (such as account lockout, withholding/misuse of API keys/logins, or IP infringement) pending arbitration.</li>
+        </ul>
+        <div class="waiver-box">
+          8.3 MUTUAL WAIVER OF JURY TRIAL &amp; CLASS ACTIONS: BY SIGNING THIS AGREEMENT, BOTH RETROCANOPY AND NERDY MISFITS KNOWINGLY AND VOLUNTARILY WAIVE THEIR RIGHT TO A JURY TRIAL AND AGREE THAT ANY CLAIMS SHALL BE BROUGHT SOLELY IN EACH PARTY&rsquo;S INDIVIDUAL CAPACITY AND NOT AS PART OF ANY CLASS, COLLECTIVE, OR REPRESENTATIVE ACTION.
+        </div>
+        <div class="sec-initials" data-sec="s8" data-label="Section 8"></div>
+      </div>
+
+      <!-- Section 9 -->
+      <div class="glass-card" id="sec_s9">
+        <h2>9. General Provisions</h2>
+        <p>
+          Governed by the laws of the State of <input id="f_governingState" type="text" class="inline-input" style="width:140px;" placeholder="State (e.g. Florida)" /> (except Section 8, governed by the Federal Arbitration Act). This Agreement is the complete understanding between the Parties; amendments require written signatures from both Parties. If any clause is unenforceable, all remaining clauses remain valid. Sections <strong>4.4, 5.1&ndash;5.3, 6.3, 6.4 (Surviving Post-Termination App &amp; Video-Link Revenue Rights), 7, and 8</strong> survive expiration or termination. Official notices and Monthly Reports may be sent by email. Counterparts and electronic/PDF signatures are legally binding originals.
+        </p>
+        <div class="sec-initials" data-sec="s9" data-label="Section 9"></div>
+      </div>
+
+      <!-- Section 10 Execution -->
+      <div class="glass-card" id="sec_execution">
+        <h2>10. Execution &amp; Electronic Partner Signatures</h2>
+        <p>
+          <strong>IN WITNESS WHEREOF</strong>, the Parties confirm that they have read, initialed each section, understood, and voluntarily agreed to all terms of this Strategic Partnership, Services, Mobile Apps &amp; Revenue-Sharing Agreement—including the $150/month Website &amp; Web Games retainer, 10% Custom Merch referral profit share, 3 videos/week social content schedule, 10% social video-link conversions, 30% video monetization, 20% Apple App Store &amp; Google Play Store app revenue share under RetroCanopy&rsquo;s developer license, IP ownership &amp; RetroCanopy designer credit/catalogue rights, mandatory 1-year re-signing/asset handover, <strong>surviving post-termination revenue rights under Section 6.4 (20% RetroCanopy developer-license apps &amp; RetroCanopy-generated social video links)</strong>, and Mutual Binding Arbitration Agreement—as of the Effective Date written on Page 1.
+        </p>
+
+        <div class="sig-grid">
+          <!-- Party A Signature Panel -->
+          <div class="sig-panel" id="sigPanelA">
+            <div class="sig-head">
+              <h4>For RetroCanopy</h4>
+              <img src="assets/contracts/retrocanopy_logo.png" alt="RetroCanopy" />
+            </div>
+            <div id="sigControlsA" class="sig-mode-row">
+              <span style="font-size:12px;font-weight:700;color:#33557a;">Draw or Type Signature</span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="mini-btn" onclick="openTypeSig('party_a')">Type Cursive</button>
+                <button type="button" class="mini-btn" onclick="clearSigCanvas('party_a')">Clear</button>
+              </div>
+            </div>
+            <div class="sig-pad-wrap" id="sigWrapA">
+              <canvas id="sigCanvasA"></canvas>
+              <div class="sig-placeholder" id="sigPlaceholderA">Sign here with finger or mouse</div>
+            </div>
+            <div class="form-field-row">
+              <label for="s_nameA">Printed Name</label>
+              <input id="s_nameA" type="text" class="inline-input" value="Joseph Cole" />
+            </div>
+            <div class="form-field-row">
+              <label for="s_titleA">Title</label>
+              <input id="s_titleA" type="text" class="inline-input" placeholder="e.g. Owner / Founder" />
+            </div>
+            <div class="form-field-row">
+              <label>Email</label>
+              <div class="static-val">JosephCole@retrocanopy.com</div>
+            </div>
+            <div class="form-field-row">
+              <label for="s_dateA">Date Signed</label>
+              <input id="s_dateA" type="text" class="inline-input" />
+            </div>
+          </div>
+
+          <!-- Party B Signature Panel -->
+          <div class="sig-panel" id="sigPanelB">
+            <div class="sig-head">
+              <h4>For Nerdy Misfits</h4>
+              <img src="assets/contracts/nerdy_misfits_logo_transparent.png" alt="Nerdy Misfits" />
+            </div>
+            <div id="sigControlsB" class="sig-mode-row">
+              <span style="font-size:12px;font-weight:700;color:#33557a;">Draw or Type Signature</span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="mini-btn" onclick="openTypeSig('party_b')">Type Cursive</button>
+                <button type="button" class="mini-btn" onclick="clearSigCanvas('party_b')">Clear</button>
+              </div>
+            </div>
+            <div class="sig-pad-wrap" id="sigWrapB">
+              <canvas id="sigCanvasB"></canvas>
+              <div class="sig-placeholder" id="sigPlaceholderB">Sign here with finger or mouse</div>
+            </div>
+            <div class="form-field-row">
+              <label for="s_nameB">Printed Name</label>
+              <input id="s_nameB" type="text" class="inline-input" placeholder="Full Legal Name" />
+            </div>
+            <div class="form-field-row">
+              <label for="s_titleB">Title</label>
+              <input id="s_titleB" type="text" class="inline-input" placeholder="e.g. Owner / Representative" />
+            </div>
+            <div class="form-field-row">
+              <label>Email</label>
+              <div class="static-val">nerdymisfitsnp@gmail.com</div>
+            </div>
+            <div class="form-field-row">
+              <label for="s_dateB">Date Signed</label>
+              <input id="s_dateB" type="text" class="inline-input" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Consent & Submit -->
+        <div id="submitCard" class="submit-card">
+          <label class="consent-row">
+            <input type="checkbox" id="esignConsent" />
+            <span>
+              <strong>Electronic Signature Consent (ESIGN Act &amp; UETA):</strong> I confirm I have reviewed this Agreement, initialed all 10 sections, and agree that my electronic initials and signature are legally binding equivalents to handwritten ink signatures. Once both Parties sign, this Agreement will be sealed with a SHA-256 audit certificate and permanently stored as a PDF in the RetroCanopy Contract Vault.
+            </span>
+          </label>
+          <button type="button" id="btnSubmitSign" class="btn-submit" onclick="submitPartySignature()">
+            Sign &amp; Save Electronic Signature
+          </button>
+          <div id="errorToast" class="error-toast"></div>
+        </div>
+      </div>
+
+      <!-- Official Seal -->
+      <div class="final-seal">
+        <img src="assets/contracts/retrocanopy_logo.png" alt="RetroCanopy Seal" />
+        <div class="final-seal-text">
+          <strong>OFFICIAL ELECTRONIC STRATEGIC PARTNERSHIP AGREEMENT</strong><br />
+          RetroCanopy &times; Nerdy Misfits &bull; Website &bull; Web Games &bull; Social Media &bull; Custom Merch &bull; Mobile Apps<br />
+          Glacial Sapphire Vault Edition &bull; ESIGN Act Compliant &bull; Auto-Archived Upon Dual Execution
+        </div>
+        <img src="assets/contracts/nerdy_misfits_logo_transparent.png" alt="Nerdy Misfits Seal" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Initials Capture Modal -->
+  <div id="initialsModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 id="modalTitle">Create Your Electronic Initials</h3>
+      <p style="font-size:12.5px;color:#33557a;margin:0 0 8px 0;">Draw your initials below (or type 2&ndash;3 letters) once, then tap each section&rsquo;s box to confirm and stamp.</p>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
+        <input id="typedInitialsInput" type="text" maxlength="4" class="inline-input" style="width:110px;text-transform:uppercase;" placeholder="e.g. JC" oninput="renderTypedInitials()" />
+        <button type="button" class="mini-btn" onclick="clearModalCanvas()">Clear Pad</button>
+      </div>
+      <div class="modal-canvas-wrap">
+        <canvas id="modalInitialsCanvas"></canvas>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="mini-btn" onclick="closeInitialsModal()">Cancel</button>
+        <button type="button" class="mini-btn primary" onclick="saveCapturedInitials()">Save &amp; Apply Initials</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const EDGE_URL = 'https://axavvrqyzpwsczpiwmua.supabase.co/functions/v1/partnership-esign';
+    const SECTION_KEYS = ['summary', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9'];
+
+    const params = new URLSearchParams(window.location.search);
+    const TOKEN = (params.get('c') || '').trim();
+
+    let contractData = null;
+    let activeParty = 'party_a'; // 'party_a' | 'party_b'
+    let capturedInitialsPng = { party_a: null, party_b: null };
+    let draftInitials = { party_a: {}, party_b: {} };
+    let pendingInitialSection = null;
+    let sigPads = {};
+    let modalPad = null;
+
+    function todayFormatted() {
+      const d = new Date();
+      return d.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
+    }
+    function todayLong() {
+      const d = new Date();
+      return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    }
+
+    function setupCanvasPad(canvas, onStrokeChange) {
+      const ctx = canvas.getContext('2d');
+      let drawing = false;
+      let hasInk = false;
+      let lastX = 0, lastY = 0;
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(window.devicePixelRatio || 2, 3);
+        const snapshot = hasInk ? canvas.toDataURL('image/png') : null;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#0c2340';
+        ctx.lineWidth = 2.6;
+        if (snapshot) {
+          const img = new Image();
+          img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
+          img.src = snapshot;
+        }
+      }
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+      }
+
+      function start(e) {
+        if (canvas.dataset.locked === '1') return;
+        e.preventDefault();
+        drawing = true;
+        const p = getPos(e);
+        lastX = p.x; lastY = p.y;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 1.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#0c2340';
+        ctx.fill();
+        hasInk = true;
+        if (onStrokeChange) onStrokeChange(true);
+      }
+
+      function move(e) {
+        if (!drawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+        lastX = p.x; lastY = p.y;
+      }
+
+      function end() { drawing = false; }
+
+      canvas.addEventListener('pointerdown', start);
+      canvas.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', end);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      canvas.addEventListener('touchend', end);
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      return {
+        resize,
+        clear() {
+          const rect = canvas.getBoundingClientRect();
+          ctx.clearRect(0, 0, rect.width || canvas.width, rect.height || canvas.height);
+          hasInk = false;
+          if (onStrokeChange) onStrokeChange(false);
+        },
+        hasInk() { return hasInk; },
+        drawCursiveText(txt) {
+          const rect = canvas.getBoundingClientRect();
+          const w = rect.width || 300;
+          const h = rect.height || 100;
+          ctx.clearRect(0, 0, w, h);
+          const clean = (txt || '').trim();
+          if (!clean) {
+            hasInk = false;
+            if (onStrokeChange) onStrokeChange(false);
+            return;
+          }
+          const fontSize = Math.min(h * 0.62, Math.max(24, (w * 0.84) / Math.max(2, clean.length * 0.48)));
+          ctx.font = `700 ${fontSize}px 'Caveat', 'Segoe Script', cursive`;
+          ctx.fillStyle = '#0c2340';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(clean, w / 2, h / 2 + 2);
+          hasInk = true;
+          if (onStrokeChange) onStrokeChange(true);
+        },
+        toDataURL() {
+          return hasInk ? canvas.toDataURL('image/png') : null;
+        }
+      };
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('errorToast');
+      if (!msg) {
+        el.classList.remove('show');
+        el.textContent = '';
+      } else {
+        el.textContent = msg;
+        el.classList.add('show');
+      }
+    }
+
+    async function loadContract() {
+      if (!TOKEN) {
+        document.getElementById('gateTitle').textContent = 'Private Partner Contract';
+        document.getElementById('gateMsg').innerHTML =
+          'This electronic signature portal requires an official QR access code.<br /><br />Please scan the <strong>RetroCanopy &times; Nerdy Misfits QR Signing Card</strong> with your phone camera to open your agreement.';
+        return;
+      }
+
+      try {
+        const res = await fetch(`${EDGE_URL}?token=${encodeURIComponent(TOKEN)}`);
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          document.getElementById('gateTitle').textContent = 'Invalid or Expired QR Link';
+          document.getElementById('gateMsg').textContent = data.error || 'Could not verify contract token.';
+          return;
+        }
+        contractData = data.contract;
+        document.getElementById('gateView').style.display = 'none';
+        document.getElementById('appView').style.display = 'block';
+
+        // Pick default active party based on who still needs to sign
+        if (contractData.status === 'executed') {
+          activeParty = 'party_a';
+        } else if (contractData.party_a.signed && !contractData.party_b.signed) {
+          activeParty = 'party_b';
+        } else {
+          activeParty = 'party_a';
+        }
+
+        initPadsOnce();
+        hydrateUI();
+      } catch (e) {
+        document.getElementById('gateTitle').textContent = 'Connection Error';
+        document.getElementById('gateMsg').textContent = 'Unable to reach RetroCanopy Contract Vault. Please check your internet connection and reload.';
+      }
+    }
+
+    let padsInitialized = false;
+    function initPadsOnce() {
+      if (padsInitialized) return;
+      padsInitialized = true;
+      sigPads.party_a = setupCanvasPad(document.getElementById('sigCanvasA'), (ink) => {
+        document.getElementById('sigPlaceholderA').style.display = ink ? 'none' : 'flex';
+      });
+      sigPads.party_b = setupCanvasPad(document.getElementById('sigCanvasB'), (ink) => {
+        document.getElementById('sigPlaceholderB').style.display = ink ? 'none' : 'flex';
+      });
+      modalPad = setupCanvasPad(document.getElementById('modalInitialsCanvas'));
+    }
+
+    function hydrateUI() {
+      const c = contractData;
+      const isExecuted = c.status === 'executed';
+      document.getElementById('contractCodeBadge').textContent = c.contract_code;
+
+      const pill = document.getElementById('statusPill');
+      pill.className = 'status-pill';
+      if (isExecuted) {
+        pill.textContent = 'Executed & Vaulted';
+        pill.classList.add('executed');
+      } else if (c.party_a.signed || c.party_b.signed) {
+        pill.textContent = c.party_a.signed ? '1/2 Signed • Awaiting Nerdy Misfits' : '1/2 Signed • Awaiting RetroCanopy';
+        pill.classList.add('partial');
+      } else {
+        pill.textContent = 'Ready for Signatures (0/2)';
+      }
+
+      // Vault Banner
+      const vault = document.getElementById('vaultBanner');
+      if (isExecuted) {
+        vault.classList.add('show');
+        document.getElementById('vaultMetaText').innerHTML =
+          `<strong>Contract ID:</strong> ${c.contract_code} &nbsp;|&nbsp; <strong>Executed UTC:</strong> ${c.executed_at || ''}<br />` +
+          `<strong>SHA-256 Fingerprint:</strong> <code>${c.pdf_sha256 || 'Verified'}</code>`;
+        const dlBtn = document.getElementById('btnDownloadPdf');
+        dlBtn.href = c.pdf_url || '#';
+      } else {
+        vault.classList.remove('show');
+      }
+
+      // Partial Banner
+      const partial = document.getElementById('partialBanner');
+      if (!isExecuted && (c.party_a.signed || c.party_b.signed)) {
+        partial.classList.add('show');
+        const whoSigned = c.party_a.signed ? 'RetroCanopy (Joseph Cole)' : `Nerdy Misfits (${c.party_b.signer_name})`;
+        const whoLeft = c.party_a.signed ? 'Nerdy Misfits' : 'RetroCanopy';
+        document.getElementById('partialTitle').textContent = `${whoSigned} has signed and locked their section!`;
+        document.getElementById('partialDesc').textContent =
+          `Now ${whoLeft} can complete their fields, initial each section, and sign below — either right here on this device or by scanning the same QR code on their own phone. Once ${whoLeft} signs, the final 7-page signed PDF is automatically generated and stored.`;
+        document.getElementById('btnSwitchOther').textContent = `Sign as ${whoLeft} Now →`;
+      } else {
+        partial.classList.remove('show');
+      }
+
+      // Populate form fields
+      const f = c.fields || {};
+      const setField = (id, val, fallback = '') => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!el.value || isExecuted) el.value = val || fallback;
+        el.disabled = isExecuted;
+      };
+      setField('f_effectiveDate', f.effectiveDate, !isExecuted ? todayLong() : '');
+      setField('f_partyAAddress', f.partyAAddress);
+      setField('f_partyACityStateZip', f.partyACityStateZip);
+      setField('f_partyBRepresentative', f.partyBRepresentative || c.party_b.signer_name);
+      setField('f_partyBAddress', f.partyBAddress);
+      setField('f_partyBCityStateZip', f.partyBCityStateZip);
+      setField('f_arbitrationVenue', f.arbitrationVenue);
+      setField('f_governingState', f.governingState);
+
+      // Sync Party B Rep Name -> Section 10 Printed Name smoothly
+      document.getElementById('f_partyBRepresentative').oninput = (e) => {
+        const sNameB = document.getElementById('s_nameB');
+        if (!c.party_b.signed && sNameB) sNameB.value = e.target.value;
+      };
+
+      // Party A & B signature block state
+      hydrateSigPanel('party_a', c.party_a, 'A');
+      hydrateSigPanel('party_b', c.party_b, 'B');
+
+      // Tabs
+      const tabA = document.getElementById('tabPartyA');
+      const tabB = document.getElementById('tabPartyB');
+      tabA.className = 'party-tab' + (c.party_a.signed ? ' signed-done' : '') + (activeParty === 'party_a' ? ' active' : '');
+      tabB.className = 'party-tab' + (c.party_b.signed ? ' signed-done' : '') + (activeParty === 'party_b' ? ' active' : '');
+      tabA.textContent = c.party_a.signed ? '✓ RetroCanopy Signed' : 'Signing as RetroCanopy';
+      tabB.textContent = c.party_b.signed ? '✓ Nerdy Misfits Signed' : 'Signing as Nerdy Misfits';
+
+      // Progress controls & submit area
+      const activeSigned = activeParty === 'party_a' ? c.party_a.signed : c.party_b.signed;
+      document.getElementById('progressControls').style.display = isExecuted || activeSigned ? 'none' : 'flex';
+      document.getElementById('submitCard').style.display = isExecuted || activeSigned ? 'none' : 'block';
+
+      if (!isExecuted && !activeSigned) {
+        const otherAlreadySigned = activeParty === 'party_a' ? c.party_b.signed : c.party_a.signed;
+        const labelName = activeParty === 'party_a' ? 'RetroCanopy' : 'Nerdy Misfits';
+        document.getElementById('btnSubmitSign').textContent = otherAlreadySigned
+          ? `Sign as ${labelName} & Finalize Official Stored PDF`
+          : `Sign & Save Electronic Signature (${labelName})`;
+      }
+
+      renderAllInitialBars();
+      updateInitialsCounter();
+      setTimeout(() => {
+        if (sigPads.party_a) sigPads.party_a.resize();
+        if (sigPads.party_b) sigPads.party_b.resize();
+      }, 60);
+    }
+
+    function hydrateSigPanel(partyKey, pData, suffix) {
+      const panel = document.getElementById(`sigPanel${suffix}`);
+      const controls = document.getElementById(`sigControls${suffix}`);
+      const wrap = document.getElementById(`sigWrap${suffix}`);
+      const nameIn = document.getElementById(`s_name${suffix}`);
+      const titleIn = document.getElementById(`s_title${suffix}`);
+      const dateIn = document.getElementById(`s_date${suffix}`);
+
+      const isActive = !contractData.status.startsWith('exec') && activeParty === partyKey && !pData.signed;
+      panel.classList.toggle('active-signer', isActive);
+      panel.classList.toggle('locked-panel', !isActive);
+
+      if (pData.signed) {
+        controls.innerHTML = `<span style="font-size:12px;font-weight:800;color:#047857;">✓ Electronically Signed &amp; Locked</span>`;
+        wrap.innerHTML = `<div class="sig-locked-img"><img src="${pData.signature_data_url}" alt="Signed" /></div>`;
+        nameIn.value = pData.signer_name || '';
+        titleIn.value = pData.signer_title || '';
+        dateIn.value = pData.date_signed || '';
+        nameIn.disabled = true;
+        titleIn.disabled = true;
+        dateIn.disabled = true;
+      } else {
+        const canvas = document.getElementById(`sigCanvas${suffix}`);
+        if (canvas) canvas.dataset.locked = isActive ? '0' : '1';
+        controls.style.opacity = isActive ? '1' : '0.45';
+        controls.style.pointerEvents = isActive ? 'auto' : 'none';
+        nameIn.disabled = !isActive;
+        titleIn.disabled = !isActive;
+        dateIn.disabled = !isActive;
+        if (!dateIn.value) dateIn.value = todayFormatted();
+        if (partyKey === 'party_a' && !nameIn.value) nameIn.value = 'Joseph Cole';
+      }
+    }
+
+    function selectParty(partyKey) {
+      activeParty = partyKey;
+      showError('');
+      hydrateUI();
+    }
+
+    function switchToRemainingParty() {
+      if (!contractData) return;
+      if (!contractData.party_b.signed) selectParty('party_b');
+      else if (!contractData.party_a.signed) selectParty('party_a');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderAllInitialBars() {
+      const c = contractData;
+      document.querySelectorAll('.sec-initials').forEach((bar) => {
+        const sec = bar.dataset.sec;
+        const label = bar.dataset.label;
+        const aData = c.party_a.signed ? c.party_a.initials?.[sec] : draftInitials.party_a[sec];
+        const bData = c.party_b.signed ? c.party_b.initials?.[sec] : draftInitials.party_b[sec];
+
+        const aEditable = c.status !== 'executed' && !c.party_a.signed && activeParty === 'party_a';
+        const bEditable = c.status !== 'executed' && !c.party_b.signed && activeParty === 'party_b';
+
+        bar.innerHTML = `
+          <span class="sec-init-title">${label} &mdash; Read &amp; Agreed (Initials):</span>
+          <div class="init-group">
+            <span class="init-slot">
+              <span class="init-party">RetroCanopy</span>
+              <button type="button" class="init-btn ${aData ? 'filled' : ''} ${!aEditable ? 'locked-other' : ''}"
+                ${!aEditable ? 'disabled' : `onclick="handleInitialClick('party_a','${sec}')"`}>
+                ${aData ? `<img src="${aData.dataUrl}" alt="RC" /><span class="init-check">&#10003;</span>` : (aEditable ? 'Tap to Initial' : 'Pending')}
+              </button>
+            </span>
+            <span class="init-slot">
+              <span class="init-party">Nerdy Misfits</span>
+              <button type="button" class="init-btn ${bData ? 'filled' : ''} ${!bEditable ? 'locked-other' : ''}"
+                ${!bEditable ? 'disabled' : `onclick="handleInitialClick('party_b','${sec}')"`}>
+                ${bData ? `<img src="${bData.dataUrl}" alt="NM" /><span class="init-check">&#10003;</span>` : (bEditable ? 'Tap to Initial' : 'Pending')}
+              </button>
+            </span>
+          </div>
+        `;
+      });
+    }
+
+    function updateInitialsCounter() {
+      const map = draftInitials[activeParty] || {};
+      const count = SECTION_KEYS.filter((k) => Boolean(map[k])).length;
+      document.getElementById('initCounter').textContent = `Initials: ${count} / 10`;
+    }
+
+    function handleInitialClick(party, secKey) {
+      if (capturedInitialsPng[party]) {
+        draftInitials[party][secKey] = {
+          dataUrl: capturedInitialsPng[party],
+          signedAt: new Date().toISOString(),
+        };
+        renderAllInitialBars();
+        updateInitialsCounter();
+      } else {
+        pendingInitialSection = secKey;
+        openInitialsModal(party);
+      }
+    }
+
+    function stampAllRemaining() {
+      if (!capturedInitialsPng[activeParty]) {
+        pendingInitialSection = '__ALL__';
+        openInitialsModal(activeParty);
+        return;
+      }
+      const now = new Date().toISOString();
+      SECTION_KEYS.forEach((k) => {
+        if (!draftInitials[activeParty][k]) {
+          draftInitials[activeParty][k] = { dataUrl: capturedInitialsPng[activeParty], signedAt: now };
+        }
+      });
+      renderAllInitialBars();
+      updateInitialsCounter();
+    }
+
+    function openInitialsModal(party) {
+      const who = party === 'party_a' ? 'RetroCanopy' : 'Nerdy Misfits';
+      document.getElementById('modalTitle').textContent = `${who} — Draw or Type Your Initials`;
+      document.getElementById('typedInitialsInput').value = party === 'party_a' ? 'JC' : '';
+      document.getElementById('initialsModal').classList.add('open');
+      setTimeout(() => {
+        modalPad.resize();
+        modalPad.clear();
+        if (party === 'party_a') modalPad.drawCursiveText('JC');
+      }, 40);
+    }
+
+    function closeInitialsModal() {
+      document.getElementById('initialsModal').classList.remove('open');
+      pendingInitialSection = null;
+    }
+
+    function clearModalCanvas() {
+      document.getElementById('typedInitialsInput').value = '';
+      modalPad.clear();
+    }
+
+    function renderTypedInitials() {
+      const val = document.getElementById('typedInitialsInput').value.toUpperCase();
+      modalPad.drawCursiveText(val);
+    }
+
+    function saveCapturedInitials() {
+      const png = modalPad.toDataURL();
+      if (!png) {
+        alert('Please draw or type your initials first.');
+        return;
+      }
+      capturedInitialsPng[activeParty] = png;
+      const now = new Date().toISOString();
+      if (pendingInitialSection === '__ALL__') {
+        SECTION_KEYS.forEach((k) => {
+          if (!draftInitials[activeParty][k]) {
+            draftInitials[activeParty][k] = { dataUrl: png, signedAt: now };
+          }
+        });
+      } else if (pendingInitialSection) {
+        draftInitials[activeParty][pendingInitialSection] = { dataUrl: png, signedAt: now };
+      }
+      closeInitialsModal();
+      renderAllInitialBars();
+      updateInitialsCounter();
+    }
+
+    function clearSigCanvas(party) {
+      if (sigPads[party]) sigPads[party].clear();
+    }
+
+    function openTypeSig(party) {
+      const suffix = party === 'party_a' ? 'A' : 'B';
+      const currentName = document.getElementById(`s_name${suffix}`).value.trim() || (party === 'party_a' ? 'Joseph Cole' : '');
+      const entered = prompt('Type your full name to generate a cursive signature:', currentName);
+      if (entered && entered.trim()) {
+        document.getElementById(`s_name${suffix}`).value = entered.trim();
+        sigPads[party].drawCursiveText(entered.trim());
+      }
+    }
+
+    function scrollToSignature() {
+      document.getElementById('sec_execution').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function submitPartySignature() {
+      showError('');
+      const suffix = activeParty === 'party_a' ? 'A' : 'B';
+      const signerName = document.getElementById(`s_name${suffix}`).value.trim();
+      const signerTitle = document.getElementById(`s_title${suffix}`).value.trim();
+      const dateSigned = document.getElementById(`s_date${suffix}`).value.trim() || todayFormatted();
+
+      // Check all 10 section initials
+      const missingSec = SECTION_KEYS.find((k) => !draftInitials[activeParty][k]);
+      if (missingSec) {
+        showError('Please initial all 10 sections (Summary Schedule and Sections 1–9) before signing.');
+        const el = document.getElementById(`sec_${missingSec}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      if (!signerName) {
+        showError('Please enter your Printed Name in Section 10.');
+        document.getElementById(`s_name${suffix}`).focus();
+        return;
+      }
+
+      const sigDataUrl = sigPads[activeParty]?.toDataURL();
+      if (!sigDataUrl) {
+        showError('Please draw (or click "Type Cursive") your signature in Section 10.');
+        return;
+      }
+
+      if (!document.getElementById('esignConsent').checked) {
+        showError('Please check the ESIGN Act electronic signature consent box above.');
+        return;
+      }
+
+      const fields = {
+        effectiveDate: document.getElementById('f_effectiveDate').value.trim(),
+        partyAAddress: document.getElementById('f_partyAAddress').value.trim(),
+        partyACityStateZip: document.getElementById('f_partyACityStateZip').value.trim(),
+        partyBRepresentative: document.getElementById('f_partyBRepresentative').value.trim(),
+        partyBAddress: document.getElementById('f_partyBAddress').value.trim(),
+        partyBCityStateZip: document.getElementById('f_partyBCityStateZip').value.trim(),
+        arbitrationVenue: document.getElementById('f_arbitrationVenue').value.trim(),
+        governingState: document.getElementById('f_governingState').value.trim(),
+      };
+
+      const btn = document.getElementById('btnSubmitSign');
+      const prevText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Sealing & Saving to Vault...';
+
+      try {
+        const res = await fetch(EDGE_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'sign_party',
+            token: TOKEN,
+            party: activeParty,
+            fields,
+            signerName,
+            signerTitle,
+            dateSigned,
+            initials: draftInitials[activeParty],
+            signatureDataUrl: sigDataUrl,
+            consentAccepted: true,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showError(data.error || 'Could not save signature. Please try again.');
+          btn.disabled = false;
+          btn.textContent = prevText;
+          return;
+        }
+        contractData = data.contract;
+        document.getElementById('esignConsent').checked = false;
+        hydrateUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        showError('Network error while saving signature. Please try again.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = prevText;
+      }
+    }
+
+    async function refreshPdfLink() {
+      try {
+        const res = await fetch(EDGE_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'download_pdf', token: TOKEN }),
+        });
+        const data = await res.json();
+        if (data.ok && data.pdf_url) {
+          document.getElementById('btnDownloadPdf').href = data.pdf_url;
+          window.open(data.pdf_url, '_blank', 'noopener');
+        }
+      } catch (e) {
+        alert('Could not refresh download link right now.');
+      }
+    }
+
+    loadContract();
+  </script>
+</body>
+</html>
