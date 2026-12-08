@@ -3,17 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Retrocanopy (EST. 1994) — Official Merch Showroom | Black Edition Capsule (#01, #12, #18, #19)</title>
+  <title>Retrocanopy (EST. 1994) — Merch Shop</title>
   <link rel="icon" type="image/png" href="assets/logo.png?v=250">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="merch_minimal.css?v=250">
-  <link rel="stylesheet" href="merch_zoom.css?v=250">
-  <script src="assets/merch/store_catalog_1994.js?v=292"></script>
-  <script src="official_ticket_dossier.js?v=292" defer></script>
   <script src="auth_hub.js?v=292" defer></script>
-  <script src="merch_zoom.js?v=292" defer></script>
   <style>
 
     :root {
@@ -909,16 +904,7 @@
 </head>
 <body class="rc-fresh14-store-body">
 
-  <!-- Hidden state hooks used by merch_zoom.js for 2K Zoom Inspector & Active SKU -->
-  <div style="display:none;" aria-hidden="true">
-    <img id="hatImg" src="assets/merch/store_1994/hoodie_01_black_back.webp?v=250" alt="">
-    <span id="hudKicker" class="hud-kicker">RC-HOD-01-BLK</span>
-    <span id="hudTitle" class="hud-title">Black Hoodie #01 — Sovereign 24K Gold Sanctuary</span>
-    <span id="hudPrice" class="hud-price" data-orig-price="50">$50.00</span>
-    <div id="hudSpecs" class="hud-specs"></div>
-  </div>
-
-  <!-- CONCEPT #14: 3D MOLTEN-ORANGE & OBSIDIAN LIQUID GLASS MERCH STORE SHELL -->
+  <!-- MERCH SHOP — CURRENTLY EMPTY -->
   <div class="f14-store-outer-shell">
     <div class="f14-side-light-left" aria-hidden="true"></div>
     <div class="f14-side-light-right" aria-hidden="true"></div>
@@ -943,339 +929,33 @@
           <span aria-hidden="true">&#128100;</span>
           <span id="rcHomeSignInLabel">SIGN IN</span>
         </button>
-        <button type="button" class="f14-cart-pill" id="bagBtn" aria-label="Open Shopping Bag &amp; Stripe Checkout">
-          <span class="f14-cart-icon" aria-hidden="true">&#128722;</span>
-          <span class="f14-cart-count-badge" id="bagCountBadge">0</span>
-        </button>
       </div>
     </header>
 
-    <!-- 2. TOP CATEGORY FILTER PILL ROW (ALL | HATS | SHIRTS | HOODIES | JOGGERS) -->
-    <div class="f14-filter-bar-wrap top-filter-wrap">
-      <nav class="f14-filter-bar" aria-label="Product Category Filter Top">
-        <button type="button" class="f14-filter-pill active" data-filter="all">ALL</button>
-        <button type="button" class="f14-filter-pill" data-filter="hats">HATS</button>
-        <button type="button" class="f14-filter-pill" data-filter="shirts">SHIRTS</button>
-        <button type="button" class="f14-filter-pill" data-filter="hoodies">HOODIES</button>
-      </nav>
-    </div>
-
-    <!-- 2B. CURATED 4-CONCEPT SELECTOR BAR (#01, #12, #18, #19 • BLACK EDITION ONLY) -->
-    <div class="f14-collection-bar">
-      <div class="f14-col-nav" style="width:100%;justify-content:center;gap:10px;">
-        <button type="button" class="f14-step-btn" onclick="stepStoreSet(-1)">&#8592; PREV</button>
-        <div id="f14ConceptPills" style="display:inline-flex;flex-wrap:wrap;gap:8px;justify-content:center;">
-          <button type="button" class="f14-filter-pill active" data-set-pill="1" onclick="setStoreSet(1)">#01 SOVEREIGN SANCTUARY</button>
-          <button type="button" class="f14-filter-pill" data-set-pill="12" onclick="setStoreSet(12)">#12 ROYAL DIAMOND 19|94</button>
-          <button type="button" class="f14-filter-pill" data-set-pill="18" onclick="setStoreSet(18)">#18 WORLDWIDE ORBITAL</button>
-          <button type="button" class="f14-filter-pill" data-set-pill="19" onclick="setStoreSet(19)">#19 ARCHITECTURAL 1994</button>
+    <!-- EMPTY MERCH SHOWROOM STAGE -->
+    <main class="f14-showroom-inner-frame" style="min-height:62vh;display:flex;align-items:center;justify-content:center;padding:40px 20px;">
+      <div style="max-width:520px;width:100%;text-align:center;background:rgba(6,7,10,0.88);border:1px solid rgba(232,184,82,0.42);border-radius:20px;padding:42px 28px;box-shadow:0 20px 60px rgba(0,0,0,0.75);">
+        <div style="font-family:'Orbitron',sans-serif;font-size:0.78rem;font-weight:800;letter-spacing:0.2em;color:#e8b852;text-transform:uppercase;margin-bottom:10px;">
+          RETROCANOPY MERCH SHOP
         </div>
-        <button type="button" class="f14-step-btn" onclick="stepStoreSet(1)">NEXT &#8594;</button>
+        <h1 style="font-family:'Orbitron',sans-serif;font-size:1.45rem;font-weight:900;letter-spacing:0.08em;color:#ffffff;margin:0 0 12px;">
+          NEW DROP COMING SOON
+        </h1>
+        <p style="font-size:0.9rem;line-height:1.6;color:rgba(241,245,249,0.74);margin:0 0 24px;">
+          The RetroCanopy Merch Shop is currently cleared while we prepare our next collection.
+        </p>
+        <a href="index.html" onclick="try{sessionStorage.setItem('rc_from_internal','1');}catch(_){}" style="display:inline-flex;align-items:center;gap:8px;padding:11px 24px;border-radius:999px;background:linear-gradient(180deg,#f4d683 0%,#c89328 55%,#99690e 100%);border:1px solid #fff1b8;color:#130c02;font-family:'Orbitron',sans-serif;font-size:0.78rem;font-weight:900;letter-spacing:0.12em;text-decoration:none;text-transform:uppercase;box-shadow:0 6px 20px rgba(204,142,28,0.35);">
+          &larr; Return to RetroCanopy
+        </a>
       </div>
-    </div>
-
-    <!-- 3. CENTER 4-CARD 3D PEDESTAL SHOWROOM GRID (HAT, SHIRT, HOODIE, JOGGERS — ALL BLACK) -->
-    <main class="f14-showroom-inner-frame">
-      <button type="button" class="f14-stage-arrow prev" onclick="stepStoreSet(-1)" title="Previous Design Set" aria-label="Previous Design Set">&#10094;</button>
-      <div class="f14-cards-grid" id="f14CardsGrid">
-
-        <!-- CARD 1: SNAPBACK HAT (BLACK • 3D PUFF EMBROIDERY) -->
-        <article class="f14-product-card" data-product-card="hats" id="f14CardHat">
-          <div class="f14-pedestal-well" onclick="zoomCard('hats')" title="Click to inspect in 2K HD">
-            <button type="button" class="f14-card-arrow prev" onclick="event.stopPropagation(); stepStoreSet(-1);" title="Previous Design" aria-label="Previous Design">&#10094;</button>
-            <button type="button" class="f14-card-arrow next" onclick="event.stopPropagation(); stepStoreSet(1);" title="Next Design" aria-label="Next Design">&#10095;</button>
-            <img class="f14-pedestal-base-plate" src="assets/ui/fresh14_pedestal_3d.png?v=250" alt="" draggable="false">
-            <img class="f14-garment-float-img" id="img_hats" src="assets/merch/store_1994/hat_01_black.webp?v=250" alt="Black Snapback Hat" draggable="false">
-          </div>
-          <div class="f14-card-meta">
-            <h2 class="f14-product-title" id="title_hats">Black Hat #01</h2>
-            <div class="f14-product-price" id="price_hats">$36.00</div>
-            <div class="f14-size-row" role="group" aria-label="Hat Fit">
-              <span class="f14-onesize-badge" data-selected-size="One Size Snapback">ONE SIZE SNAPBACK</span>
-            </div>
-            <button type="button" class="f14-add-bag-btn hud-buy-btn" id="buy_hats" data-model-code="RC-HAT-01-BLK" data-size-val="One Size Snapback">ADD TO BAG</button>
-          </div>
-        </article>
-
-        <!-- CARD 2: HEAVY COTTON T-SHIRT (BLACK • FRONT + FULL-BACK DTF) -->
-        <article class="f14-product-card" data-product-card="shirts" id="f14CardShirt">
-          <div class="f14-pedestal-well" onclick="zoomCard('shirts')" title="Click to inspect in 2K HD">
-            <button type="button" class="f14-card-arrow prev" onclick="event.stopPropagation(); stepStoreSet(-1);" title="Previous Design" aria-label="Previous Design">&#10094;</button>
-            <button type="button" class="f14-card-arrow next" onclick="event.stopPropagation(); stepStoreSet(1);" title="Next Design" aria-label="Next Design">&#10095;</button>
-            <div class="f14-view-toggle-group" onclick="event.stopPropagation()">
-              <button type="button" class="f14-view-toggle-btn active" id="side_shirts_back" onclick="setCardSide('shirts','back')">BACK</button>
-              <button type="button" class="f14-view-toggle-btn" id="side_shirts_front" onclick="setCardSide('shirts','front')">FRONT</button>
-            </div>
-            <img class="f14-pedestal-base-plate" src="assets/ui/fresh14_pedestal_3d.png?v=250" alt="" draggable="false">
-            <img class="f14-garment-float-img" id="img_shirts" src="assets/merch/store_1994/shirt_01_black_back.webp?v=250" alt="Black Heavy Cotton Shirt" draggable="false">
-          </div>
-          <div class="f14-card-meta">
-            <h2 class="f14-product-title" id="title_shirts">Black Tee #01</h2>
-            <div class="f14-product-price" id="price_shirts">$30.00</div>
-            <div class="f14-size-row" role="group" aria-label="Select Shirt Size">
-              <button type="button" class="f14-size-pill" data-size="S">S</button>
-              <button type="button" class="f14-size-pill" data-size="M">M</button>
-              <button type="button" class="f14-size-pill active" data-size="L">L</button>
-              <button type="button" class="f14-size-pill" data-size="XL">XL</button>
-              <button type="button" class="f14-size-pill" data-size="2XL">2X</button>
-            </div>
-            <button type="button" class="f14-add-bag-btn hud-buy-btn" id="buy_shirts" data-model-code="RC-TEE-01-BLK" data-size-val="L">ADD TO BAG</button>
-          </div>
-        </article>
-
-        <!-- CARD 3: PULLOVER HOODIE (BLACK • FRONT + FULL-BACK DTF) -->
-        <article class="f14-product-card" data-product-card="hoodies" id="f14CardHoodie">
-          <div class="f14-pedestal-well" onclick="zoomCard('hoodies')" title="Click to inspect in 2K HD">
-            <button type="button" class="f14-card-arrow prev" onclick="event.stopPropagation(); stepStoreSet(-1);" title="Previous Design" aria-label="Previous Design">&#10094;</button>
-            <button type="button" class="f14-card-arrow next" onclick="event.stopPropagation(); stepStoreSet(1);" title="Next Design" aria-label="Next Design">&#10095;</button>
-            <div class="f14-view-toggle-group" onclick="event.stopPropagation()">
-              <button type="button" class="f14-view-toggle-btn active" id="side_hoodies_back" onclick="setCardSide('hoodies','back')">BACK</button>
-              <button type="button" class="f14-view-toggle-btn" id="side_hoodies_front" onclick="setCardSide('hoodies','front')">FRONT</button>
-            </div>
-            <img class="f14-pedestal-base-plate" src="assets/ui/fresh14_pedestal_3d.png?v=250" alt="" draggable="false">
-            <img class="f14-garment-float-img" id="img_hoodies" src="assets/merch/store_1994/hoodie_01_black_back.webp?v=250" alt="Black Pullover Hoodie" draggable="false">
-          </div>
-          <div class="f14-card-meta">
-            <h2 class="f14-product-title" id="title_hoodies">Black Hoodie #01</h2>
-            <div class="f14-product-price" id="price_hoodies">$50.00</div>
-            <div class="f14-size-row" role="group" aria-label="Select Hoodie Size">
-              <button type="button" class="f14-size-pill" data-size="S">S</button>
-              <button type="button" class="f14-size-pill" data-size="M">M</button>
-              <button type="button" class="f14-size-pill active" data-size="L">L</button>
-              <button type="button" class="f14-size-pill" data-size="XL">XL</button>
-              <button type="button" class="f14-size-pill" data-size="2XL">2X</button>
-            </div>
-            <button type="button" class="f14-add-bag-btn hud-buy-btn" id="buy_hoodies" data-model-code="RC-HOD-01-BLK" data-size-val="L">ADD TO BAG</button>
-          </div>
-        </article>
-
-      </div>
-      <button type="button" class="f14-stage-arrow next" onclick="stepStoreSet(1)" title="Next Design Set" aria-label="Next Design Set">&#10095;</button>
     </main>
-
-    <!-- 4. BOTTOM CATEGORY FILTER PILL ROW -->
-    <div class="f14-filter-bar-wrap bottom-filter-wrap">
-      <nav class="f14-filter-bar" aria-label="Product Category Filter Bottom">
-        <button type="button" class="f14-filter-pill active" data-filter="all">ALL</button>
-        <button type="button" class="f14-filter-pill" data-filter="hats">HATS</button>
-        <button type="button" class="f14-filter-pill" data-filter="shirts">SHIRTS</button>
-        <button type="button" class="f14-filter-pill" data-filter="hoodies">HOODIES</button>
-      </nav>
-    </div>
   </div>
 
   <script>
-    const STORE = window.RC_STORE_1994;
-    const VALID_SETS = [1, 12, 18, 19];
-    const state = {
-      setNum: 1,
-      filter: 'all',
-      sides: { shirts: 'back', hoodies: 'back' }
-    };
-
-    // Size Pill Selection per Card
-    document.querySelectorAll('.f14-product-card').forEach((card) => {
-      const buyBtn = card.querySelector('.f14-add-bag-btn');
-      const pills = card.querySelectorAll('.f14-size-pill');
-      pills.forEach((pill) => {
-        pill.addEventListener('click', () => {
-          pills.forEach((p) => p.classList.remove('active'));
-          pill.classList.add('active');
-          if (buyBtn) buyBtn.setAttribute('data-size-val', pill.getAttribute('data-size') || 'L');
-        });
-      });
-    });
-
-    let activeZoomCat = 'hoodies';
-
-    function withCacheBust(url) {
-      if (!url) return '';
-      const base = String(url).split('?')[0];
-      return `${base}?v=250`;
-    }
-
-    function renderAllCards() {
-      if (!STORE) return;
-      STORE.rebuildCatalogPrices();
-
-      document.querySelectorAll('[data-set-pill]').forEach((btn) => {
-        btn.classList.toggle('active', parseInt(btn.getAttribute('data-set-pill'), 10) === state.setNum);
-      });
-
-      ['hats', 'shirts', 'hoodies'].forEach((cat) => {
-        const sku = STORE.getSkuFor(cat, state.setNum);
-        const item = STORE.CATALOG[sku];
-        if (!item) return;
-
-        const imgEl = document.getElementById(`img_${cat}`);
-        const titleEl = document.getElementById(`title_${cat}`);
-        const priceEl = document.getElementById(`price_${cat}`);
-        const buyBtn = document.getElementById(`buy_${cat}`);
-
-        let photoUrl = item.heroPhotoUrl;
-        if (cat === 'shirts' || cat === 'hoodies') {
-          photoUrl = (state.sides[cat] === 'front') ? item.frontPhotoUrl : item.backPhotoUrl;
-          document.getElementById(`side_${cat}_back`)?.classList.toggle('active', state.sides[cat] === 'back');
-          document.getElementById(`side_${cat}_front`)?.classList.toggle('active', state.sides[cat] === 'front');
-        }
-        photoUrl = withCacheBust(photoUrl);
-
-        if (imgEl) imgEl.src = photoUrl;
-        if (titleEl) titleEl.textContent = item.title;
-        if (priceEl) priceEl.textContent = `$${Number(item.price).toFixed(2)}`;
-        if (buyBtn) buyBtn.setAttribute('data-model-code', sku);
-      });
-
-      // Keep hidden HUD state & open 2K Zoom Modal synced when stepping arrows!
-      const syncCat = (state.filter !== 'all' && ['hats', 'shirts', 'hoodies'].includes(state.filter))
-        ? state.filter
-        : (activeZoomCat || 'hoodies');
-      const syncSku = STORE.getSkuFor(syncCat, state.setNum);
-      const syncItem = STORE.CATALOG[syncSku];
-      if (syncItem) {
-        const activeUrl = withCacheBust((syncCat === 'shirts' || syncCat === 'hoodies')
-          ? ((state.sides[syncCat] === 'front') ? syncItem.frontPhotoUrl : syncItem.backPhotoUrl)
-          : syncItem.frontPhotoUrl);
-        const hatImgEl = document.getElementById('hatImg');
-        const kickerEl = document.getElementById('hudKicker');
-        const titleEl = document.getElementById('hudTitle');
-        const priceEl = document.getElementById('hudPrice');
-        if (hatImgEl) hatImgEl.src = activeUrl;
-        if (kickerEl) kickerEl.textContent = `${syncItem.model} • $${Number(syncItem.price).toFixed(2)}`;
-        if (titleEl) titleEl.textContent = syncItem.title;
-        if (priceEl) priceEl.textContent = `$${Number(syncItem.price).toFixed(2)}`;
-
-        const zoomOverlay = document.getElementById('rcZoomOverlay');
-        if (zoomOverlay && zoomOverlay.classList.contains('open')) {
-          zoomCard(syncCat);
-        }
-      }
-    }
-
-    function setStoreSet(n) {
-      state.setNum = VALID_SETS.includes(n) ? n : 1;
-      renderAllCards();
-    }
-
-    function stepStoreSet(dir) {
-      const idx = VALID_SETS.indexOf(state.setNum);
-      const nextIdx = (idx + dir + VALID_SETS.length) % VALID_SETS.length;
-      setStoreSet(VALID_SETS[nextIdx]);
-    }
-    window.stepItem = stepStoreSet;
-
-    function setCardSide(cat, side) {
-      state.sides[cat] = side;
-      renderAllCards();
-    }
-
-    function applyF14Filter(filterKey) {
-      const valid = ['all', 'hats', 'shirts', 'hoodies'];
-      const f = valid.includes(filterKey) ? filterKey : 'all';
-      state.filter = f;
-      document.querySelectorAll('.f14-filter-pill[data-filter]').forEach((btn) => {
-        btn.classList.toggle('active', btn.getAttribute('data-filter') === f);
-      });
-      const grid = document.getElementById('f14CardsGrid');
-      const map = {
-        hats: document.getElementById('f14CardHat'),
-        shirts: document.getElementById('f14CardShirt'),
-        hoodies: document.getElementById('f14CardHoodie')
-      };
-      Object.entries(map).forEach(([k, el]) => {
-        if (el) el.style.display = (f === 'all' || f === k) ? 'flex' : 'none';
-      });
-      if (grid) grid.classList.toggle('single-card-mode', f !== 'all');
-    }
-
-    document.querySelectorAll('.f14-filter-pill[data-filter]').forEach((btn) => {
-      btn.addEventListener('click', () => applyF14Filter(btn.getAttribute('data-filter') || 'all'));
-    });
-
-    function zoomCard(cat) {
-      if (!STORE) return;
-      activeZoomCat = cat || activeZoomCat || 'hoodies';
-      const sku = STORE.getSkuFor(activeZoomCat, state.setNum);
-      const item = STORE.CATALOG[sku];
-      if (!item) return;
-      const activeUrl = withCacheBust((activeZoomCat === 'shirts' || activeZoomCat === 'hoodies')
-        ? ((state.sides[activeZoomCat] === 'front') ? item.frontPhotoUrl : item.backPhotoUrl)
-        : item.frontPhotoUrl);
-
-      const hatImgEl = document.getElementById('hatImg');
-      const kickerEl = document.getElementById('hudKicker');
-      const titleEl = document.getElementById('hudTitle');
-      if (hatImgEl) hatImgEl.src = activeUrl;
-      if (kickerEl) kickerEl.textContent = `${item.model} • $${Number(item.price).toFixed(2)}`;
-      if (titleEl) titleEl.textContent = item.title;
-
-      const zoomOverlay = document.getElementById('rcZoomOverlay');
-      const zoomImg = document.getElementById('rcZoomImg');
-      const zoomKicker = document.getElementById('rcZoomKicker');
-      const zoomTitle = document.getElementById('rcZoomTitle');
-      const sideGroup = document.getElementById('rcSideGroup');
-      const btnFront = document.getElementById('rcBtnFront');
-      const btnBack = document.getElementById('rcBtnBack');
-      const btnPrev = document.getElementById('rcZoomPrev');
-      const btnNext = document.getElementById('rcZoomNext');
-
-      if (zoomOverlay && zoomImg) {
-        if (btnPrev) btnPrev.style.display = 'flex';
-        if (btnNext) btnNext.style.display = 'flex';
-        if (zoomKicker) zoomKicker.textContent = `${item.model} • $${Number(item.price).toFixed(2)}`;
-        if (zoomTitle) zoomTitle.textContent = item.title;
-        zoomImg.src = activeUrl;
-        if (sideGroup && btnFront && btnBack) {
-          if (item.backPhotoUrl) {
-            sideGroup.style.display = 'inline-flex';
-            const isFront = state.sides[activeZoomCat] === 'front';
-            btnFront.classList.toggle('active', isFront);
-            btnBack.classList.toggle('active', !isFront);
-          } else {
-            sideGroup.style.display = 'none';
-          }
-        }
-        zoomOverlay.classList.add('open');
-      }
-    }
-
-    window.rcCustomZoomStep = function(dir) {
-      stepStoreSet(dir);
-    };
-
-    window.rcCustomZoomSide = function(side) {
-      if (activeZoomCat === 'shirts' || activeZoomCat === 'hoodies') {
-        setCardSide(activeZoomCat, side);
-      }
-    };
-
-    // Keyboard Left / Right arrow support on the showroom
-    window.addEventListener('keydown', (e) => {
-      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
-      if (e.key === 'ArrowLeft') {
-        stepStoreSet(-1);
-      } else if (e.key === 'ArrowRight') {
-        stepStoreSet(1);
-      }
-    });
-
-    (function initFromQuery() {
-      try {
-        const sp = new URLSearchParams(window.location.search);
-        const qFilter = sp.get('filter');
-        const qSet = parseInt(sp.get('set') || '1', 10);
-        const qSide = sp.get('side');
-        if (VALID_SETS.includes(qSet)) state.setNum = qSet;
-        if (qSide === 'front' || qSide === 'back') {
-          state.sides.shirts = qSide;
-          state.sides.hoodies = qSide;
-        }
-        applyF14Filter(qFilter || 'all');
-        renderAllCards();
-      } catch (_) {
-        renderAllCards();
-      }
-    })();
+    try {
+      localStorage.removeItem('rc_merch_bag_v1');
+      localStorage.removeItem('rc_cart_items');
+    } catch (_) {}
   </script>
 </body>
 </html>
