@@ -1774,6 +1774,11 @@
         }
         contractData = data.contract;
         document.getElementById('esignConsent').checked = false;
+        try {
+          if (typeof BroadcastChannel !== 'undefined') {
+            new BroadcastChannel('rc_admin_hub_sync_v1').postMessage({ type: 'LEGAL_CONTRACT_UPDATED', code: contractData.contract_code });
+          }
+        } catch (_) {}
         hydrateUI();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } catch (err) {

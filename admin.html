@@ -1338,6 +1338,303 @@
     body[data-layout="tabbed-studio"][data-focus-pane="savedquotes"] .vision-telemetry-wing {
       display: none;
     }
+    body[data-layout="tabbed-studio"]:not([data-focus-pane="legal"]) #legalVaultHubSection {
+      display: none;
+    }
+    body[data-layout="tabbed-studio"][data-focus-pane="legal"] #websiteOrdersHubSection,
+    body[data-layout="tabbed-studio"][data-focus-pane="legal"] #projectRequestsHubSection,
+    body[data-layout="tabbed-studio"][data-focus-pane="legal"] #bulkQuoteStudioSection,
+    body[data-layout="tabbed-studio"][data-focus-pane="legal"] #savedQuotesVaultSection,
+    body[data-layout="tabbed-studio"][data-focus-pane="legal"] .owner-workspace,
+    body[data-layout="tabbed-studio"][data-focus-pane="legal"] .vision-telemetry-wing {
+      display: none;
+    }
+
+    /* Legal & Electronic Contracts Vault Styles (Obsidian & 24K Gold Glass) */
+    .legal-contracts-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 12px;
+    }
+    .legal-contract-card {
+      background: radial-gradient(circle at 12% 0%, rgba(245, 200, 90, 0.10), transparent 46%),
+                  radial-gradient(circle at 88% 100%, rgba(56, 189, 248, 0.10), transparent 48%),
+                  linear-gradient(155deg, rgba(16, 22, 34, 0.90), rgba(9, 13, 22, 0.96));
+      border: 1px solid rgba(245, 200, 90, 0.30);
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .legal-contract-card.is-executed {
+      border-color: rgba(56, 239, 125, 0.52);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.50), 0 0 28px rgba(56, 239, 125, 0.12);
+    }
+    .legal-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+      margin-bottom: 14px;
+    }
+    .legal-card-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .legal-logo-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(245, 200, 90, 0.45);
+    }
+    .legal-logo-chip img {
+      height: 24px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+    .legal-code-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(245, 200, 90, 0.16);
+      border: 1px solid rgba(245, 200, 90, 0.45);
+      color: #f8d477;
+    }
+    .legal-status-pill {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+    .legal-status-pill.partial {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fcd34d;
+    }
+    .legal-status-pill.executed {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(56, 239, 125, 0.65);
+      color: #6ee7b7;
+    }
+    .legal-card-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .legal-title-text {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #f8fafc;
+      margin: 0 0 10px 0;
+      line-height: 1.32;
+    }
+    .legal-signers-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .legal-signer-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .legal-signer-box.signed {
+      background: rgba(16, 185, 129, 0.10);
+      border-color: rgba(56, 239, 125, 0.36);
+    }
+    .legal-signer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #f8d477;
+      margin-bottom: 5px;
+    }
+    .legal-signer-meta {
+      font-size: 12px;
+      color: rgba(226, 232, 240, 0.88);
+      line-height: 1.42;
+    }
+    .legal-sig-thumb {
+      margin-top: 7px;
+      height: 36px;
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 8px;
+    }
+    .legal-sig-thumb img {
+      max-height: 28px;
+      max-width: 100%;
+      object-fit: contain;
+    }
+    .legal-vault-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.30);
+      border-radius: 13px;
+      padding: 12px 14px;
+    }
+    .legal-vault-box.stored {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(245, 200, 90, 0.10));
+      border-color: rgba(56, 239, 125, 0.50);
+    }
+    .legal-vault-heading {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      margin: 0 0 5px 0;
+    }
+    .legal-vault-box.stored .legal-vault-heading {
+      color: #6ee7b7;
+    }
+    .legal-vault-sub {
+      font-size: 12px;
+      color: rgba(226, 232, 240, 0.86);
+      margin: 0 0 10px 0;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .legal-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .legal-gold-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid rgba(245, 200, 90, 0.65);
+      background: linear-gradient(135deg, #f5c85a, #d49b28);
+      color: #0b101b;
+      transition: filter 0.15s ease, transform 0.15s ease;
+    }
+    .legal-gold-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .legal-emerald-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid rgba(56, 239, 125, 0.65);
+      background: linear-gradient(135deg, #10b981, #047857);
+      color: #ffffff;
+    }
+    .legal-emerald-btn:hover { filter: brightness(1.08); }
+    .legal-qr-panel {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(245, 200, 90, 0.30);
+      border-radius: 15px;
+      padding: 14px;
+      text-align: center;
+    }
+    .legal-qr-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: #f8d477;
+      margin-bottom: 10px;
+    }
+    .legal-qr-img-frame {
+      display: inline-block;
+      padding: 10px;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+    .legal-qr-img-frame:hover { transform: scale(1.03); }
+    .legal-qr-img-frame img {
+      width: 176px;
+      height: 176px;
+      display: block;
+    }
+    .legal-qr-caption {
+      font-size: 11.5px;
+      color: rgba(226, 232, 240, 0.80);
+      margin-bottom: 10px;
+      line-height: 1.38;
+    }
+    .legal-qr-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(5, 9, 18, 0.84);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .legal-qr-modal-backdrop.open { display: flex; }
+    .legal-qr-modal-card {
+      max-width: 440px;
+      width: 100%;
+      background: linear-gradient(155deg, #101827, #080d18);
+      border: 1.5px solid rgba(245, 200, 90, 0.55);
+      border-radius: 22px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
+    }
+    .legal-qr-modal-card img {
+      width: 300px;
+      max-width: 100%;
+      height: auto;
+      background: #ffffff;
+      padding: 14px;
+      border-radius: 16px;
+      margin: 14px auto;
+      display: block;
+    }
+    @media (max-width: 960px) {
+      .legal-card-grid, .legal-signers-grid { grid-template-columns: 1fr; }
+    }
 
     /* Saved Quotes Vault & Live Paid Quote Confirmation Styles */
     .paid-quote-confirm-banner {
@@ -3402,6 +3699,11 @@
           <button type="button" class="vision-nav-item" id="sideNavTraffic" data-focus-target="traffic">
             <span>LIVE TRAFFIC</span>
           </button>
+
+          <button type="button" class="vision-nav-item" id="sideNavLegal" data-focus-target="legal">
+            <span>LEGAL</span>
+            <span class="rc-side-badge" id="sideLegalBadge">1</span>
+          </button>
         </nav>
       </div>
 
@@ -3459,6 +3761,7 @@
           </button>
           <button type="button" class="spatial-focus-tab" data-focus-target="vault">300 DPI VAULT</button>
           <button type="button" class="spatial-focus-tab" data-focus-target="traffic">LIVE TRAFFIC</button>
+          <button type="button" class="spatial-focus-tab" data-focus-target="legal" id="topFocusTabLegal">LEGAL</button>
         </div>
       </nav>
 
@@ -3517,6 +3820,54 @@
         <div class="tab-pane" id="pane-projreq-done">
           <div class="sq-vault-grid" id="projectRequestsDoneGrid"></div>
         </div>
+      </section>
+
+      <!-- DEDICATED LEGAL & ELECTRONIC CONTRACTS VAULT (QR SIGNING + AUTO-ARCHIVED SIGNED PDFS) -->
+      <section class="vision-glass owner-major-section" id="legalVaultHubSection">
+        <div class="section-header" style="align-items:center;gap:14px;flex-wrap:wrap;">
+          <div>
+            <h2 class="section-title rc-logo-style-text">LEGAL &amp; CONTRACTS VAULT</h2>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="mini-btn" id="legalSyncCloudBtn">SYNC LEGAL VAULT</button>
+            <button type="button" class="vision-gold-cta-btn" id="legalNewContractBtn">+ NEW RENEWAL COPY</button>
+          </div>
+        </div>
+
+        <div class="rc-opt7-kpi-grid">
+          <div class="kpi-pill">
+            <div class="kpi-label">TOTAL AGREEMENTS</div>
+            <div class="kpi-val" id="legalKpiTotal">0</div>
+          </div>
+          <div class="kpi-pill">
+            <div class="kpi-label">AWAITING SIGNATURES</div>
+            <div class="kpi-val" id="legalKpiPending" style="color:#fcd34d;">0</div>
+          </div>
+          <div class="kpi-pill">
+            <div class="kpi-label">SIGNED &amp; STORED</div>
+            <div class="kpi-val" id="legalKpiExecuted" style="color:#38ef7d;">0</div>
+          </div>
+          <div class="kpi-pill">
+            <div class="kpi-label">AUTO-ARCHIVE</div>
+            <div class="kpi-val" style="font-size:13px;color:#38ef7d;">ESIGN LIVE</div>
+          </div>
+        </div>
+
+        <div class="card-tabs" id="legalFilterTabs" style="margin-top:4px;">
+          <button type="button" class="card-tab-btn active" data-legal-filter="all" id="legalTabAll">
+            ALL AGREEMENTS (0)
+          </button>
+          <button type="button" class="card-tab-btn" data-legal-filter="pending" id="legalTabPending">
+            AWAITING SIGNATURES (0)
+          </button>
+          <button type="button" class="card-tab-btn" data-legal-filter="executed" id="legalTabExecuted">
+            SIGNED &amp; ARCHIVED PDFS (0)
+          </button>
+        </div>
+
+        <div id="legalVaultStatusNote" style="font-size:12px;color:rgba(226,232,240,0.75);margin-top:8px;display:none;"></div>
+        <div class="legal-contracts-stack" id="legalVaultContractsGrid"></div>
       </section>
 
       <!-- DEDICATED SAVED QUOTES & PAID QUOTE CONFIRMATION VAULT -->
@@ -4228,6 +4579,22 @@
 
   </div>
 
+  <!-- Fullscreen Legal Contract QR Presentation Modal -->
+  <div class="legal-qr-modal-backdrop" id="legalQrModal">
+    <div class="legal-qr-modal-card">
+      <div style="font-size:11px;font-weight:800;letter-spacing:1.4px;color:#f8d477;text-transform:uppercase;">RETROCANOPY LEGAL VAULT &bull; SCAN TO SIGN</div>
+      <div id="legalQrModalCode" style="font-size:16px;font-weight:900;color:#ffffff;margin-top:4px;">RC-NM-2026-001</div>
+      <img id="legalQrModalImg" src="assets/contracts/rc_nm_2026_001_qr.png" alt="Scan to Sign Agreement" />
+      <div id="legalQrModalDesc" style="font-size:12.5px;color:rgba(226,232,240,0.85);margin-bottom:14px;">
+        Scan with any phone camera to review, initial every section, and sign electronically. Once both Parties sign, the 7-page PDF stores automatically in this LEGAL tab.
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <a id="legalQrModalOpenLink" href="#" target="_blank" rel="noopener" class="legal-gold-btn">OPEN SIGNING PORTAL &nearr;</a>
+        <button type="button" class="mini-btn" id="legalQrModalCloseBtn">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Owner Login Modal Gate -->
   <div class="owner-gate-backdrop" id="ownerGateModal">
     <div class="owner-gate-card">
@@ -4294,6 +4661,9 @@
           if (target === 'savedquotes' && window.RetroBulkQuoteStudio && window.RetroBulkQuoteStudio.refreshSavedQuotesVault) {
             window.RetroBulkQuoteStudio.refreshSavedQuotesVault(true);
           }
+          if (target === 'legal' && window.RetroLegalVault && window.RetroLegalVault.sync) {
+            window.RetroLegalVault.sync(true);
+          }
           if (document.body.getAttribute('data-layout') === 'bottom-dock') {
             const map = {
               orders: 'websiteOrdersHubSection',
@@ -4302,7 +4672,8 @@
               savedquotes: 'savedQuotesVaultSection',
               vault: 'storeCatalogSection',
               botpit: 'gameAnalyticsHubSection',
-              traffic: 'storeCatalogSection'
+              traffic: 'storeCatalogSection',
+              legal: 'legalVaultHubSection'
             };
             const el = document.getElementById(map[target]);
             if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -6546,6 +6917,10 @@
           const prTab = document.getElementById('topFocusTabProjectRequests');
           if (prTab) prTab.click();
         }
+        if (window.location.hash === '#legal') {
+          const legTab = document.getElementById('sideNavLegal');
+          if (legTab) legTab.click();
+        }
 
         try {
           if (typeof BroadcastChannel !== 'undefined') {
@@ -6580,5 +6955,374 @@
   </script>
   <script src="official_ticket_dossier.js?v=292"></script>
   <script src="bulk_quote_tool.js?v=302"></script>
+  <script>
+    (function () {
+      const LEGAL_EDGE_URL = 'https://axavvrqyzpwsczpiwmua.supabase.co/functions/v1/partnership-esign';
+      let cachedContracts = [];
+      let activeFilter = 'all';
+      let syncInFlight = false;
+
+      function escHtml(v) {
+        return String(v || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function fmtDateTime(iso) {
+        if (!iso) return '—';
+        try {
+          const d = new Date(iso);
+          return d.toLocaleString('en-US', {
+            month: 'short', day: 'numeric', year: 'numeric',
+            hour: 'numeric', minute: '2-digit'
+          });
+        } catch (_) {
+          return String(iso);
+        }
+      }
+
+      function getOwnerCreds() {
+        try {
+          const isAdmin = localStorage.getItem('rc_is_admin_v1') === 'true';
+          const email = (localStorage.getItem('rc_current_admin_email_v1') || '').trim().toLowerCase();
+          const db = JSON.parse(localStorage.getItem('rc_admin_accounts_v2') || '{}') || {};
+          const acct = db[email];
+          if (!isAdmin || !email || !acct || !acct.password) return null;
+          return { ownerEmail: email, ownerSecret: String(acct.password) };
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function qrSrcForContract(c) {
+        if (c.contract_code === 'RC-NM-2026-001') {
+          return 'assets/contracts/rc_nm_2026_001_qr.png';
+        }
+        return `https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=12&color=0c2340&bgcolor=ffffff&data=${encodeURIComponent(c.sign_url || '')}`;
+      }
+
+      function setStatusNote(msg, isError) {
+        const el = document.getElementById('legalVaultStatusNote');
+        if (!el) return;
+        if (!msg) {
+          el.style.display = 'none';
+          el.textContent = '';
+          return;
+        }
+        el.style.display = 'block';
+        el.style.color = isError ? '#fda4af' : 'rgba(226,232,240,0.80)';
+        el.textContent = msg;
+      }
+
+      function renderLegalVault() {
+        const grid = document.getElementById('legalVaultContractsGrid');
+        if (!grid) return;
+
+        const total = cachedContracts.length;
+        const executedCount = cachedContracts.filter((c) => c.status === 'executed').length;
+        const pendingCount = total - executedCount;
+
+        const elTotal = document.getElementById('legalKpiTotal');
+        const elPending = document.getElementById('legalKpiPending');
+        const elExec = document.getElementById('legalKpiExecuted');
+        const sideBadge = document.getElementById('sideLegalBadge');
+        if (elTotal) elTotal.textContent = String(total);
+        if (elPending) elPending.textContent = String(pendingCount);
+        if (elExec) elExec.textContent = String(executedCount);
+        if (sideBadge) sideBadge.textContent = String(total);
+
+        const tabAll = document.getElementById('legalTabAll');
+        const tabPen = document.getElementById('legalTabPending');
+        const tabExe = document.getElementById('legalTabExecuted');
+        if (tabAll) tabAll.textContent = `ALL AGREEMENTS (${total})`;
+        if (tabPen) tabPen.textContent = `AWAITING SIGNATURES (${pendingCount})`;
+        if (tabExe) tabExe.textContent = `SIGNED & ARCHIVED PDFS (${executedCount})`;
+
+        const filtered = cachedContracts.filter((c) => {
+          if (activeFilter === 'pending') return c.status !== 'executed';
+          if (activeFilter === 'executed') return c.status === 'executed';
+          return true;
+        });
+
+        if (!filtered.length) {
+          grid.innerHTML = `
+            <div class="legal-contract-card" style="text-align:center;padding:28px;">
+              <div style="font-size:14px;font-weight:800;color:#f8d477;margin-bottom:6px;">No agreements in this view yet.</div>
+              <div style="font-size:12.5px;color:rgba(226,232,240,0.75);">Click <strong>SYNC LEGAL VAULT</strong> to check Supabase or <strong>+ NEW RENEWAL COPY</strong> to mint a new QR-signed agreement.</div>
+            </div>`;
+          return;
+        }
+
+        grid.innerHTML = filtered.map((c) => {
+          const isExec = c.status === 'executed';
+          const isPartial = !isExec && (c.party_a?.signed || c.party_b?.signed);
+          const statusClass = isExec ? 'executed' : (isPartial ? 'partial' : '');
+          const statusLabel = isExec
+            ? '✓ EXECUTED & STORED IN VAULT'
+            : (c.party_a?.signed
+              ? '1/2 SIGNED • AWAITING NERDY MISFITS'
+              : (c.party_b?.signed ? '1/2 SIGNED • AWAITING JOSEPH COLE' : 'DRAFT • 0/2 SIGNED'));
+
+          const qrImg = qrSrcForContract(c);
+          const signUrl = c.sign_url || '';
+          const fields = c.fields || {};
+
+          const pa = c.party_a || {};
+          const pb = c.party_b || {};
+
+          const vaultBoxHtml = isExec
+            ? `
+              <div class="legal-vault-box stored">
+                <div class="legal-vault-heading">&#10004; Official 7-Page Signed PDF Stored in Legal Vault</div>
+                <div class="legal-vault-sub">
+                  <strong>Executed:</strong> ${escHtml(fmtDateTime(c.executed_at))} &nbsp;|&nbsp;
+                  <strong>Vault File:</strong> <code>${escHtml(c.pdf_storage_path || '')}</code><br />
+                  <strong>SHA-256:</strong> <code style="font-size:10.8px;">${escHtml(c.pdf_sha256 || 'Verified')}</code>
+                </div>
+                <div class="legal-btn-row">
+                  <a href="${escHtml(c.pdf_view_url || c.pdf_url || '#')}" target="_blank" rel="noopener" class="legal-gold-btn">&#128065; VIEW SIGNED PDF</a>
+                  <a href="${escHtml(c.pdf_url || '#')}" target="_blank" rel="noopener" class="legal-emerald-btn">&#128196; DOWNLOAD SIGNED PDF (7 PAGES)</a>
+                </div>
+              </div>`
+            : `
+              <div class="legal-vault-box">
+                <div class="legal-vault-heading">&#128274; Auto-Storage Armed (Waiting for Dual Signatures)</div>
+                <div class="legal-vault-sub">
+                  Have both <strong>Joseph Cole (d/b/a RetroCanopy)</strong> and <strong>Nerdy Misfits</strong> scan the QR code on the right (or open the portal directly). The instant both Parties initial all 10 sections and sign, the tamper-evident <strong>7-page signed PDF + ESIGN Audit Certificate</strong> will automatically archive right here.
+                </div>
+                <div class="legal-btn-row">
+                  <a href="${escHtml(signUrl)}" target="_blank" rel="noopener" class="legal-gold-btn">OPEN SIGNING PORTAL &nearr;</a>
+                  <button type="button" class="mini-btn" data-copy-url="${escHtml(signUrl)}">COPY QR SIGN LINK</button>
+                </div>
+              </div>`;
+
+          const metaBits = [
+            fields.effectiveDate ? `<strong>Effective Date:</strong> ${escHtml(fields.effectiveDate)}` : '',
+            fields.governingState ? `<strong>State:</strong> ${escHtml(fields.governingState)}` : '',
+            fields.arbitrationVenue ? `<strong>Venue:</strong> ${escHtml(fields.arbitrationVenue)}` : ''
+          ].filter(Boolean).join(' &nbsp;&bull;&nbsp; ');
+
+          return `
+            <article class="legal-contract-card ${isExec ? 'is-executed' : ''}">
+              <div class="legal-card-top">
+                <div class="legal-card-brand">
+                  <span class="legal-logo-chip">
+                    <img src="assets/contracts/retrocanopy_logo.png" alt="RetroCanopy" />
+                    <span style="font-weight:900;color:#1d4ed8;font-size:13px;">&times;</span>
+                    <img src="assets/contracts/nerdy_misfits_logo_transparent.png" alt="Nerdy Misfits" />
+                  </span>
+                  <span class="legal-code-pill">${escHtml(c.contract_code)}</span>
+                </div>
+                <span class="legal-status-pill ${statusClass}">${statusLabel}</span>
+              </div>
+
+              <div class="legal-card-grid">
+                <div>
+                  <h3 class="legal-title-text">${escHtml(c.title)}</h3>
+                  ${metaBits ? `<div style="font-size:12px;color:#bae6fd;margin-bottom:10px;">${metaBits}</div>` : ''}
+
+                  <div class="legal-signers-grid">
+                    <div class="legal-signer-box ${pa.signed ? 'signed' : ''}">
+                      <div class="legal-signer-head">
+                        <span>Party A &bull; Joseph Cole (d/b/a RetroCanopy)</span>
+                        <span>${pa.signed ? '&#10004; SIGNED' : 'PENDING'}</span>
+                      </div>
+                      <div class="legal-signer-meta">
+                        <strong>Name:</strong> ${escHtml(pa.signer_name || 'Joseph Cole')}<br />
+                        <strong>Capacity:</strong> ${escHtml(pa.signer_title || 'Individual, d/b/a RetroCanopy')}<br />
+                        ${pa.signed
+                          ? `<strong>Signed:</strong> ${escHtml(fmtDateTime(pa.signed_at))}<br /><strong>Initials:</strong> ${pa.initials_count || 10}/10 Sections`
+                          : '<em>Awaiting initials &amp; electronic signature</em>'}
+                      </div>
+                      ${pa.signature_data_url ? `<div class="legal-sig-thumb"><img src="${pa.signature_data_url}" alt="Joseph Cole Signature" /></div>` : ''}
+                    </div>
+
+                    <div class="legal-signer-box ${pb.signed ? 'signed' : ''}">
+                      <div class="legal-signer-head">
+                        <span>Party B &bull; Nerdy Misfits</span>
+                        <span>${pb.signed ? '&#10004; SIGNED' : 'PENDING'}</span>
+                      </div>
+                      <div class="legal-signer-meta">
+                        <strong>Name:</strong> ${escHtml(pb.signer_name || fields.partyBRepresentative || 'To be filled by signer')}<br />
+                        <strong>Email:</strong> ${escHtml(pb.signer_email || 'nerdymisfitsnp@gmail.com')}<br />
+                        ${pb.signed
+                          ? `<strong>Signed:</strong> ${escHtml(fmtDateTime(pb.signed_at))}<br /><strong>Initials:</strong> ${pb.initials_count || 10}/10 Sections`
+                          : '<em>Awaiting initials &amp; electronic signature</em>'}
+                      </div>
+                      ${pb.signature_data_url ? `<div class="legal-sig-thumb"><img src="${pb.signature_data_url}" alt="Nerdy Misfits Signature" /></div>` : ''}
+                    </div>
+                  </div>
+
+                  ${vaultBoxHtml}
+                </div>
+
+                <div class="legal-qr-panel">
+                  <div class="legal-qr-title">${isExec ? 'VERIFIED VAULT QR CODE' : 'SCAN TO OPEN &amp; SIGN'}</div>
+                  <div class="legal-qr-img-frame" data-expand-qr="${escHtml(qrImg)}" data-expand-code="${escHtml(c.contract_code)}" data-expand-url="${escHtml(signUrl)}" title="Click to expand QR fullscreen">
+                    <img src="${escHtml(qrImg)}" alt="QR Code for ${escHtml(c.contract_code)}" />
+                  </div>
+                  <div class="legal-qr-caption">
+                    ${isExec
+                      ? 'Re-scanning this QR code anytime opens the sealed contract &amp; download link.'
+                      : 'Hold up to scan on any phone or tap below to expand fullscreen across the table.'}
+                  </div>
+                  <div class="legal-btn-row" style="justify-content:center;">
+                    <button type="button" class="mini-btn" data-expand-qr="${escHtml(qrImg)}" data-expand-code="${escHtml(c.contract_code)}" data-expand-url="${escHtml(signUrl)}">EXPAND QR</button>
+                    <a href="${escHtml(signUrl)}" target="_blank" rel="noopener" class="mini-btn" style="text-decoration:none;">OPEN LINK &nearr;</a>
+                    <button type="button" class="mini-btn" data-copy-url="${escHtml(signUrl)}">COPY LINK</button>
+                  </div>
+                </div>
+              </div>
+            </article>`;
+        }).join('');
+
+        // Wire copy & fullscreen QR buttons
+        grid.querySelectorAll('[data-copy-url]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const url = btn.getAttribute('data-copy-url') || '';
+            try {
+              await navigator.clipboard.writeText(url);
+              const prev = btn.textContent;
+              btn.textContent = '✓ COPIED!';
+              setTimeout(() => { btn.textContent = prev; }, 1600);
+            } catch (_) {
+              prompt('Copy signing link:', url);
+            }
+          });
+        });
+
+        grid.querySelectorAll('[data-expand-qr]').forEach((el) => {
+          el.addEventListener('click', () => {
+            const modal = document.getElementById('legalQrModal');
+            document.getElementById('legalQrModalImg').src = el.getAttribute('data-expand-qr') || '';
+            document.getElementById('legalQrModalCode').textContent = el.getAttribute('data-expand-code') || '';
+            document.getElementById('legalQrModalOpenLink').href = el.getAttribute('data-expand-url') || '#';
+            if (modal) modal.classList.add('open');
+          });
+        });
+      }
+
+      async function syncLegalVault(showLoading) {
+        if (syncInFlight) return;
+        const creds = getOwnerCreds();
+        if (!creds) {
+          setStatusNote('Sign in with your Owner account to unlock and sync the Legal Vault.', false);
+          return;
+        }
+        syncInFlight = true;
+        if (showLoading) setStatusNote('Syncing live contract status & signed PDFs from RetroCanopy Vault...', false);
+        try {
+          const res = await fetch(LEGAL_EDGE_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'owner_list_contracts',
+              ownerEmail: creds.ownerEmail,
+              ownerSecret: creds.ownerSecret
+            })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            setStatusNote(data.error || 'Could not load Legal Vault.', true);
+            return;
+          }
+          cachedContracts = Array.isArray(data.contracts) ? data.contracts : [];
+          setStatusNote('', false);
+          renderLegalVault();
+        } catch (err) {
+          setStatusNote('Network error reaching RetroCanopy Legal Vault. Click SYNC LEGAL VAULT to retry.', true);
+        } finally {
+          syncInFlight = false;
+        }
+      }
+
+      async function createNewRenewalContract() {
+        const creds = getOwnerCreds();
+        if (!creds) {
+          alert('Please sign into the Owner Hub first.');
+          return;
+        }
+        const suggestedYear = new Date().getFullYear();
+        const label = prompt(
+          'Enter a title for this new Partnership / Renewal Agreement (a fresh private QR code will be created automatically):',
+          `Joseph Cole (d/b/a RetroCanopy) × Nerdy Misfits — ${suggestedYear} Partnership Agreement`
+        );
+        if (!label || !label.trim()) return;
+        setStatusNote('Creating new QR-protected agreement in Legal Vault...', false);
+        try {
+          const res = await fetch(LEGAL_EDGE_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'owner_create_contract',
+              ownerEmail: creds.ownerEmail,
+              ownerSecret: creds.ownerSecret,
+              title: label.trim()
+            })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            setStatusNote(data.error || 'Failed to create contract.', true);
+            return;
+          }
+          await syncLegalVault(false);
+        } catch (_) {
+          setStatusNote('Network error creating new contract.', true);
+        }
+      }
+
+      window.RetroLegalVault = {
+        sync: syncLegalVault,
+        create: createNewRenewalContract
+      };
+
+      // Wire Filter Tabs & Buttons
+      document.querySelectorAll('#legalFilterTabs .card-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#legalFilterTabs .card-tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeFilter = btn.getAttribute('data-legal-filter') || 'all';
+          renderLegalVault();
+        });
+      });
+
+      const syncBtn = document.getElementById('legalSyncCloudBtn');
+      if (syncBtn) syncBtn.addEventListener('click', () => syncLegalVault(true));
+
+      const newBtn = document.getElementById('legalNewContractBtn');
+      if (newBtn) newBtn.addEventListener('click', createNewRenewalContract);
+
+      const closeModalBtn = document.getElementById('legalQrModalCloseBtn');
+      const qrModal = document.getElementById('legalQrModal');
+      if (closeModalBtn && qrModal) {
+        closeModalBtn.addEventListener('click', () => qrModal.classList.remove('open'));
+        qrModal.addEventListener('click', (e) => {
+          if (e.target === qrModal) qrModal.classList.remove('open');
+        });
+      }
+
+      // Auto-sync when owner signs in or when sign-partnership.html broadcasts a completed signature
+      const gateBtn = document.getElementById('gateLoginBtn');
+      if (gateBtn) gateBtn.addEventListener('click', () => setTimeout(() => syncLegalVault(false), 600));
+
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          const ch = new BroadcastChannel('rc_admin_hub_sync_v1');
+          ch.onmessage = (ev) => {
+            if (ev?.data?.type === 'LEGAL_CONTRACT_UPDATED') {
+              syncLegalVault(false);
+            }
+          };
+        }
+      } catch (_) {}
+
+      window.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => syncLegalVault(false), 450);
+      });
+    })();
+  </script>
 </body>
 </html>
