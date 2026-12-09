@@ -2646,10 +2646,13 @@
       const gy = grpYStart + gIdx * 34;
       if (gy + 26 < curY + midH - 8) {
         const avgUsed = calc.discountPct > 0 ? g.avgPerItemAfterDiscount : g.avgPerItemPreDiscount;
+        const gLabel = (g.isPrintOnly && state.orderMode === 'prints_only')
+          ? `DTF — ${String(g.colorName || 'Transfer').slice(0, 28)} (${String(g.sizeBreakdownStr || '').replace(/×\d+$/, '')})`
+          : `${g.brand} ${g.styleBadge} (${g.colorName})`;
         ctx.textAlign = 'left';
         ctx.fillStyle = '#f1f5f9';
-        ctx.font = '600 15.5px Outfit, Segoe UI, sans-serif';
-        ctx.fillText(`${g.brand} ${g.styleBadge} (${g.colorName})`, rightX + 26, gy + 18);
+        ctx.font = '600 15px Outfit, Segoe UI, sans-serif';
+        ctx.fillText(gLabel.slice(0, 44), rightX + 26, gy + 18);
         ctx.textAlign = 'right';
         ctx.fillStyle = '#ffb36b';
         ctx.font = '700 15.5px Outfit, Segoe UI, sans-serif';
@@ -2944,8 +2947,8 @@
     });
     ctx.textAlign = 'left';
     ctx.fillStyle = '#ffffff';
-    ctx.font = '600 18.5px Outfit, Segoe UI, sans-serif';
-    ctx.fillText(`${calc.discountPct}% OFF ${(calc.discountLabel || 'Discount').slice(0, 18)}:`, totX + 18, curY + 113);
+    ctx.font = '600 17.5px Outfit, Segoe UI, sans-serif';
+    ctx.fillText(`${calc.discountPct}% OFF ${(calc.discountLabel || 'Discount').slice(0, 26)}:`, totX + 18, curY + 113);
     ctx.textAlign = 'right';
     ctx.fillStyle = '#ffa440';
     ctx.font = '800 20px Outfit, Segoe UI, sans-serif';
@@ -3272,8 +3275,24 @@
 
     // 2. Pack EVERY Active Placement Logo Across Adult (+ Print Only) & Youth Quantities (Garments Mode)
     if (!isPrintsOnlyMode) {
-      const extraYouth = totalYouthShirts > 0 ? Math.min(extraSpoilage, Math.max(1, Math.round(extraSpoilage * (totalYouthShirts / Math.max(1, totalShirts))))) : 0;
-      const extraAdult = totalAdultFormatPrints > 0 ? extraSpoilage : 0;
+      let extraYouth = 0;
+      let extraAdult = 0;
+      if (extraSpoilage > 0) {
+        if (totalYouthShirts > 0 && totalAdultFormatPrints > 0) {
+          // Split spoilage proportionally so extraAdult + extraYouth === extraSpoilage (never double-counts spares!)
+          if (extraSpoilage === 1) {
+            if (totalYouthShirts > totalAdultFormatPrints) extraYouth = 1;
+            else extraAdult = 1;
+          } else {
+            extraYouth = Math.max(1, Math.min(extraSpoilage - 1, Math.round(extraSpoilage * (totalYouthShirts / Math.max(1, totalShirts)))));
+            extraAdult = extraSpoilage - extraYouth;
+          }
+        } else if (totalYouthShirts > 0) {
+          extraYouth = extraSpoilage;
+        } else if (totalAdultFormatPrints > 0) {
+          extraAdult = extraSpoilage;
+        }
+      }
 
       activePlacements.forEach((p, pIdx) => {
         const renderSrc = p.autoTrimTransparent ? (p.trimmedCanvas || p.origCanvas) : (p.origCanvas || p.trimmedCanvas);
