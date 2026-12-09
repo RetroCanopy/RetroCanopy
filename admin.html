@@ -3648,9 +3648,13 @@
         font-size: 9px;
       }
     }
+    /* Merch Orders tab removed from Owner's Hub */
+    #websiteOrdersHubSection {
+      display: none !important;
+    }
   </style>
 </head>
-<body data-layout="tabbed-studio" data-focus-pane="orders">
+<body data-layout="tabbed-studio" data-focus-pane="projectrequests">
 
   <!-- AMBIENT BACKLIT STUDIO AURORA ORBS (Refracted through the VisionOS Frosted Glass) -->
   <div class="vision-ambient-canvas" aria-hidden="true">
@@ -3674,11 +3678,7 @@
         </a>
 
         <nav class="vision-nav-list" style="margin-top:18px;" aria-label="Owner Hub Workspaces">
-          <button type="button" class="vision-nav-item active" id="sideNavMerchQueue" data-focus-target="orders">
-            <span>MERCH ORDERS</span>
-          </button>
-
-          <button type="button" class="vision-nav-item" id="sideNavProjectRequests" data-focus-target="projectrequests">
+          <button type="button" class="vision-nav-item active" id="sideNavProjectRequests" data-focus-target="projectrequests">
             <span>REQUESTS</span>
             <span class="rc-side-badge" id="sideProjectReqBadge">0</span>
           </button>
@@ -3749,8 +3749,7 @@
       <!-- HIDDEN LEGACY FOCUS NAV (Preserves IDs for existing JS hooks while Side Tabs Bar drives navigation) -->
       <nav class="spatial-focus-nav" id="spatialFocusNav" style="display:none !important;">
         <div class="spatial-focus-tabs">
-          <button type="button" class="spatial-focus-tab active" data-focus-target="orders">MERCH ORDERS</button>
-          <button type="button" class="spatial-focus-tab" data-focus-target="projectrequests" id="topFocusTabProjectRequests">
+          <button type="button" class="spatial-focus-tab active" data-focus-target="projectrequests" id="topFocusTabProjectRequests">
             <span>REQUESTS</span>
             <span id="projectReqNavCountBadge">0</span>
           </button>
@@ -4653,7 +4652,7 @@
 
       document.querySelectorAll('[data-focus-target]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const target = btn.getAttribute('data-focus-target') || 'orders';
+          const target = btn.getAttribute('data-focus-target') || 'projectrequests';
           document.body.setAttribute('data-focus-pane', target);
           document.querySelectorAll('[data-focus-target]').forEach((b) =>
             b.classList.toggle('active', b.getAttribute('data-focus-target') === target)
