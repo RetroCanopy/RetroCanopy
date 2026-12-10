@@ -1349,6 +1349,351 @@
     body[data-layout="tabbed-studio"][data-focus-pane="legal"] .vision-telemetry-wing {
       display: none;
     }
+    body[data-layout="tabbed-studio"]:not([data-focus-pane="apexwreckers"]) #apexWreckersHubSection {
+      display: none;
+    }
+    body[data-layout="tabbed-studio"][data-focus-pane="apexwreckers"] #websiteOrdersHubSection,
+    body[data-layout="tabbed-studio"][data-focus-pane="apexwreckers"] #projectRequestsHubSection,
+    body[data-layout="tabbed-studio"][data-focus-pane="apexwreckers"] #bulkQuoteStudioSection,
+    body[data-layout="tabbed-studio"][data-focus-pane="apexwreckers"] #savedQuotesVaultSection,
+    body[data-layout="tabbed-studio"][data-focus-pane="apexwreckers"] #legalVaultHubSection,
+    body[data-layout="tabbed-studio"][data-focus-pane="apexwreckers"] .owner-workspace,
+    body[data-layout="tabbed-studio"][data-focus-pane="apexwreckers"] .vision-telemetry-wing {
+      display: none;
+    }
+
+    /* Apex Wreckers Owner Hub — Obsidian & 24K Gold Spatial Telemetry */
+    .apex-hub-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 11px;
+      color: rgba(226, 232, 240, 0.72);
+    }
+    .apex-hub-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(245, 200, 90, 0.08);
+      border: 1px solid rgba(245, 200, 90, 0.28);
+      color: #fde68a;
+      font-weight: 700;
+      font-size: 10.5px;
+      letter-spacing: 0.4px;
+    }
+    .apex-toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(15, 23, 42, 0.65);
+      color: rgba(226, 232, 240, 0.86);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .apex-toggle-label input {
+      accent-color: #f5c451;
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+    .apex-status-banner {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 200, 90, 0.35);
+      background: rgba(10, 15, 28, 0.82);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .apex-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .apex-kpi-card {
+      background: radial-gradient(circle at 18% 0%, rgba(245, 200, 90, 0.12), transparent 60%),
+                  linear-gradient(155deg, rgba(16, 22, 34, 0.90), rgba(8, 12, 20, 0.96));
+      border: 1px solid rgba(245, 200, 90, 0.28);
+      border-radius: 16px;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .apex-kpi-card.cyan {
+      background: radial-gradient(circle at 18% 0%, rgba(56, 189, 248, 0.15), transparent 60%),
+                  linear-gradient(155deg, rgba(14, 24, 38, 0.90), rgba(8, 12, 20, 0.96));
+      border-color: rgba(56, 189, 248, 0.32);
+    }
+    .apex-kpi-card.emerald {
+      background: radial-gradient(circle at 18% 0%, rgba(52, 211, 153, 0.15), transparent 60%),
+                  linear-gradient(155deg, rgba(12, 26, 28, 0.90), rgba(8, 12, 20, 0.96));
+      border-color: rgba(52, 211, 153, 0.32);
+    }
+    .apex-kpi-sub {
+      font-size: 10.5px;
+      color: rgba(226, 232, 240, 0.72);
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+    .apex-split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .apex-panel-card {
+      background: radial-gradient(circle at 12% 0%, rgba(245, 200, 90, 0.08), transparent 48%),
+                  radial-gradient(circle at 88% 100%, rgba(56, 189, 248, 0.08), transparent 48%),
+                  linear-gradient(155deg, rgba(14, 20, 32, 0.92), rgba(8, 12, 20, 0.97));
+      border: 1px solid rgba(245, 200, 90, 0.24);
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .apex-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .apex-panel-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: #fde68a;
+    }
+    .apex-panel-sub {
+      font-size: 11px;
+      color: rgba(226, 232, 240, 0.65);
+      margin-top: 3px;
+    }
+    .apex-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+    }
+    .apex-status-pill.live {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #6ee7b7;
+    }
+    .apex-status-pill.snapshot {
+      background: rgba(245, 196, 81, 0.14);
+      border: 1px solid rgba(245, 196, 81, 0.5);
+      color: #fde68a;
+    }
+    .apex-status-pill.setup {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #7dd3fc;
+    }
+    .apex-metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .apex-mini-tile {
+      background: rgba(6, 10, 18, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 9px 11px;
+    }
+    .apex-mini-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      color: rgba(226, 232, 240, 0.56);
+      text-transform: uppercase;
+    }
+    .apex-mini-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 3px;
+    }
+    .apex-proj-controls {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .apex-proj-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .apex-proj-field label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: rgba(226, 232, 240, 0.7);
+      text-transform: uppercase;
+    }
+    .apex-proj-field input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 200, 90, 0.28);
+      background: rgba(6, 10, 18, 0.8);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .apex-proj-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .apex-chart-box {
+      background: rgba(5, 8, 16, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 12px 14px 6px;
+    }
+    .apex-chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 11px;
+      color: rgba(226, 232, 240, 0.76);
+      margin-bottom: 6px;
+    }
+    .apex-legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .apex-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(6, 10, 18, 0.65);
+    }
+    .apex-users-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      font-size: 12.5px;
+    }
+    .apex-users-table th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #fde68a;
+      background: rgba(245, 200, 90, 0.08);
+      border-bottom: 1px solid rgba(245, 200, 90, 0.22);
+    }
+    .apex-users-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      vertical-align: middle;
+    }
+    .apex-users-table tr:hover td {
+      background: rgba(245, 200, 90, 0.04);
+    }
+    .apex-user-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+    .apex-user-dot.live {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.5);
+    }
+    .apex-user-dot.today {
+      background: rgba(245, 196, 81, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(245, 196, 81, 0.48);
+    }
+    .apex-user-dot.week {
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.42);
+    }
+    .apex-user-dot.month {
+      background: rgba(167, 139, 250, 0.15);
+      color: #c4b5fd;
+      border: 1px solid rgba(167, 139, 250, 0.4);
+    }
+    .apex-user-dot.idle {
+      background: rgba(148, 163, 184, 0.12);
+      color: rgba(226, 232, 240, 0.62);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .apex-qa-tag {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 9px;
+      font-weight: 800;
+      background: rgba(251, 113, 133, 0.16);
+      color: #fda4af;
+      border: 1px solid rgba(251, 113, 133, 0.35);
+    }
+    .apex-snap-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      text-align: left;
+      margin-top: 12px;
+    }
+    .apex-code-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(245, 200, 90, 0.3);
+      color: #fde68a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+    }
+    @media (max-width: 1180px) {
+      .apex-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .apex-proj-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .apex-proj-summary-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 820px) {
+      .apex-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .apex-split-grid { grid-template-columns: 1fr; }
+      .apex-proj-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .apex-proj-summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .apex-snap-form-grid { grid-template-columns: 1fr; }
+    }
 
     /* Legal & Electronic Contracts Vault Styles (Obsidian & 24K Gold Glass) */
     .legal-contracts-stack {
@@ -3683,6 +4028,11 @@
             <span class="rc-side-badge" id="sideProjectReqBadge">0</span>
           </button>
 
+          <button type="button" class="vision-nav-item" id="sideNavApexWreckers" data-focus-target="apexwreckers">
+            <span>APEX WRECKERS</span>
+            <span class="rc-side-badge" id="sideApexUsersBadge">0</span>
+          </button>
+
           <button type="button" class="vision-nav-item" id="sideNavBulkQuote" data-focus-target="bulkquote">
             <span>BULK QUOTER</span>
           </button>
@@ -3753,6 +4103,10 @@
             <span>REQUESTS</span>
             <span id="projectReqNavCountBadge">0</span>
           </button>
+          <button type="button" class="spatial-focus-tab" data-focus-target="apexwreckers" id="topFocusTabApexWreckers">
+            <span>APEX WRECKERS</span>
+            <span id="apexNavActiveBadge">0</span>
+          </button>
           <button type="button" class="spatial-focus-tab" data-focus-target="bulkquote" id="topFocusTabBulkQuote">BULK QUOTER</button>
           <button type="button" class="spatial-focus-tab" data-focus-target="savedquotes" id="topFocusTabSavedQuotes">
             <span>SAVED QUOTES</span>
@@ -3818,6 +4172,250 @@
 
         <div class="tab-pane" id="pane-projreq-done">
           <div class="sq-vault-grid" id="projectRequestsDoneGrid"></div>
+        </div>
+      </section>
+
+      <!-- DEDICATED APEX WRECKERS — ACTIVE USERS, REVENUE, 2027 PROJECTION, GOOGLE PLAY CONSOLE & ADMOB LIVE HUB -->
+      <section class="vision-glass owner-major-section" id="apexWreckersHubSection">
+        <div class="section-header" style="align-items:flex-start;gap:14px;flex-wrap:wrap;">
+          <div>
+            <h2 class="section-title rc-logo-style-text">APEX WRECKERS &mdash; GROWTH &amp; REVENUE HUB</h2>
+            <div class="apex-hub-meta-strip">
+              <span class="apex-hub-chip">PLAY: com.retrocanopy.apexwreckers</span>
+              <span class="apex-hub-chip" style="border-color:rgba(52,211,153,0.35);color:#6ee7b7;background:rgba(16,185,129,0.08);">ADMOB: pub-3027167132320964</span>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <label class="apex-toggle-label" title="Include RetroCanopy QA / Play Reviewer / Test accounts and sandbox orders">
+              <input type="checkbox" id="apexIncludeTestToggle" />
+              <span>Include Test / QA</span>
+            </label>
+            <button type="button" class="mini-btn" id="apexRefreshBtn">REFRESH TELEMETRY</button>
+            <button type="button" class="mini-btn" id="apexOpenConnectModalBtn">CONNECT APIS / SNAPSHOT</button>
+            <button type="button" class="vision-gold-cta-btn" id="apexSyncAllApisBtn">SYNC LIVE CONSOLE &amp; ADMOB</button>
+          </div>
+        </div>
+
+        <div class="apex-status-banner" id="apexHubStatusBanner" role="status" aria-live="polite"></div>
+
+        <!-- 1. EXECUTIVE KPI ROW -->
+        <div class="apex-kpi-grid">
+          <div class="apex-kpi-card cyan">
+            <div class="kpi-label">ACTIVE USERS (30D MAU)</div>
+            <div class="kpi-val" id="apexKpiActiveUsers" style="color:#7dd3fc;">0</div>
+            <div class="apex-kpi-sub" id="apexKpiActiveUsersSub">Live: 0 &bull; 24h: 0 &bull; 7d: 0 &bull; Total: 0</div>
+          </div>
+          <div class="apex-kpi-card emerald">
+            <div class="kpi-label">REVENUE MADE (VERIFIED)</div>
+            <div class="kpi-val" id="apexKpiRevMade" style="color:#34d399;">$0.00</div>
+            <div class="apex-kpi-sub" id="apexKpiRevMadeSub">Net $0.00 &bull; Sandbox separated</div>
+          </div>
+          <div class="apex-kpi-card">
+            <div class="kpi-label">PROJECTED 2027 REVENUE</div>
+            <div class="kpi-val" id="apexKpiProj2027" style="color:#fde68a;">$0</div>
+            <div class="apex-kpi-sub" id="apexKpiProj2027Sub">Net forecast &bull; Dec '27 MAU</div>
+          </div>
+          <div class="apex-kpi-card">
+            <div class="kpi-label">PLAY CONSOLE LIVE</div>
+            <div class="kpi-val" id="apexKpiConsole" style="font-size:20px;color:#fff;">SETUP</div>
+            <div class="apex-kpi-sub" id="apexKpiConsoleSub">Connect Google Play Service Acct</div>
+          </div>
+          <div class="apex-kpi-card emerald">
+            <div class="kpi-label">ADMOB LIVE EARNINGS</div>
+            <div class="kpi-val" id="apexKpiAdMob" style="color:#6ee7b7;">$0.00</div>
+            <div class="apex-kpi-sub" id="apexKpiAdMobSub">0 imps (30d) &bull; $14.00 eCPM</div>
+          </div>
+        </div>
+
+        <!-- 2. LIVE GOOGLE PLAY CONSOLE & GOOGLE ADMOB SPLIT CARDS -->
+        <div class="apex-split-grid">
+          <!-- GOOGLE PLAY CONSOLE -->
+          <div class="apex-panel-card">
+            <div class="apex-panel-head">
+              <div>
+                <div class="apex-panel-title">GOOGLE PLAY CONSOLE &mdash; LIVE STATS</div>
+                <div class="apex-panel-sub" id="apexPlaySyncTime">Checking Play Console connection...</div>
+              </div>
+              <span class="apex-status-pill setup" id="apexPlayStatusBadge">CONNECT PLAY API</span>
+            </div>
+
+            <div class="apex-metric-grid" id="apexPlayMetricsGrid"></div>
+            <div id="apexPlayErrorNote" style="display:none;font-size:11px;color:#fda4af;background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.28);padding:7px 10px;border-radius:10px;"></div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;">
+              <button type="button" class="mini-btn" id="apexSyncPlayBtn">SYNC PLAY API</button>
+              <button type="button" class="mini-btn" id="apexSnapPlayBtn">UPDATE SNAPSHOT</button>
+              <a href="https://play.google.com/console/u/0/developers" target="_blank" rel="noopener" class="mini-btn" style="text-decoration:none;">OPEN PLAY CONSOLE &nearr;</a>
+            </div>
+          </div>
+
+          <!-- GOOGLE ADMOB -->
+          <div class="apex-panel-card">
+            <div class="apex-panel-head">
+              <div>
+                <div class="apex-panel-title" style="color:#6ee7b7;">GOOGLE ADMOB &mdash; LIVE STATS</div>
+                <div class="apex-panel-sub" id="apexAdMobSyncTime">Checking AdMob connection...</div>
+              </div>
+              <span class="apex-status-pill setup" id="apexAdMobStatusBadge">IN-APP TELEMETRY</span>
+            </div>
+
+            <div class="apex-metric-grid" id="apexAdMobMetricsGrid"></div>
+            <div id="apexAdMobErrorNote" style="display:none;font-size:11px;color:#fda4af;background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.28);padding:7px 10px;border-radius:10px;"></div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;">
+              <button type="button" class="mini-btn" id="apexSyncAdMobBtn">SYNC ADMOB API</button>
+              <button type="button" class="mini-btn" id="apexSnapAdMobBtn">UPDATE SNAPSHOT</button>
+              <a href="https://apps.admob.com/" target="_blank" rel="noopener" class="mini-btn" style="text-decoration:none;">OPEN ADMOB &nearr;</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. PROJECTED 2027 REVENUE MODEL & TRAJECTORY CHART -->
+        <div class="apex-panel-card" style="margin-top:16px;">
+          <div class="apex-panel-head">
+            <div>
+              <div class="apex-panel-title">2027 REVENUE PROJECTION ENGINE (ADMOB + GOOGLE PLAY IAP NET 85%)</div>
+              <div class="apex-panel-sub">Compounds monthly from your live active user base using Google Play's 15% Small Developer fee &amp; Rewarded Video eCPM.</div>
+            </div>
+            <div class="card-tabs" style="margin:0;">
+              <button type="button" class="card-tab-btn" data-apex-scenario="conservative">CONSERVATIVE (15%)</button>
+              <button type="button" class="card-tab-btn active" data-apex-scenario="base">REALISTIC (30%)</button>
+              <button type="button" class="card-tab-btn" data-apex-scenario="viral">VIRAL SCALE (55%)</button>
+            </div>
+          </div>
+
+          <div class="apex-proj-controls">
+            <div class="apex-proj-field">
+              <label for="apexProjStartMau">Starting MAU</label>
+              <input type="number" id="apexProjStartMau" min="1" step="1" value="25" />
+            </div>
+            <div class="apex-proj-field">
+              <label for="apexProjGrowthPct">Monthly Growth %</label>
+              <input type="number" id="apexProjGrowthPct" min="0" max="200" step="1" value="30" />
+            </div>
+            <div class="apex-proj-field">
+              <label for="apexProjAdsPerDau">Ads / DAU / Day</label>
+              <input type="number" id="apexProjAdsPerDau" min="0" max="30" step="0.1" value="3.0" />
+            </div>
+            <div class="apex-proj-field">
+              <label for="apexProjEcpm">AdMob eCPM ($)</label>
+              <input type="number" id="apexProjEcpm" min="0" max="100" step="0.5" value="14.0" />
+            </div>
+            <div class="apex-proj-field">
+              <label for="apexProjIapConv">IAP Conv % / Mo</label>
+              <input type="number" id="apexProjIapConv" min="0" max="50" step="0.1" value="3.5" />
+            </div>
+            <div class="apex-proj-field">
+              <label for="apexProjAvgIap">Avg IAP ($)</label>
+              <input type="number" id="apexProjAvgIap" min="0.99" max="500" step="0.5" value="6.99" />
+            </div>
+          </div>
+
+          <div class="apex-chart-box">
+            <div class="apex-chart-legend">
+              <span><span class="apex-legend-dot" style="background:#34d399;"></span>AdMob Ad Revenue</span>
+              <span><span class="apex-legend-dot" style="background:#f5c451;"></span>Play IAP Net (85%)</span>
+              <span><span class="apex-legend-dot" style="background:#38bdf8;border-radius:999px;"></span>Projected Monthly Active Users (MAU)</span>
+            </div>
+            <div id="apexProj2027Chart"></div>
+          </div>
+
+          <div class="apex-proj-summary-strip">
+            <div class="apex-mini-tile">
+              <div class="apex-mini-label">2027 ADMOB PROJECTED</div>
+              <div class="apex-mini-val" id="apexProjSumAdMob" style="color:#34d399;">$0</div>
+            </div>
+            <div class="apex-mini-tile">
+              <div class="apex-mini-label">2027 PLAY IAP NET (85%)</div>
+              <div class="apex-mini-val" id="apexProjSumIap" style="color:#fde68a;">$0</div>
+            </div>
+            <div class="apex-mini-tile" style="border-color:rgba(245,200,90,0.45);">
+              <div class="apex-mini-label">2027 TOTAL PROJECTED</div>
+              <div class="apex-mini-val" id="apexProjSumTotal" style="color:#fff;">$0</div>
+            </div>
+            <div class="apex-mini-tile">
+              <div class="apex-mini-label">DEC 2027 EST. MAU</div>
+              <div class="apex-mini-val" id="apexProjSumDecMau" style="color:#7dd3fc;">0</div>
+            </div>
+            <div class="apex-mini-tile">
+              <div class="apex-mini-label">BLENDED ARPDAU</div>
+              <div class="apex-mini-val" id="apexProjSumArpdau" style="color:#c4b5fd;">$0.000</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. ACTIVE USERS LIST & GROWTH TRACKER -->
+        <div class="apex-panel-card" style="margin-top:16px;">
+          <div class="apex-panel-head">
+            <div>
+              <div class="apex-panel-title">ACTIVE USERS &amp; WEEKLY GROWTH TRACKER</div>
+              <div class="apex-panel-sub">Real-time Supabase roster &bull; Gold bars = weekly new signups, green line = cumulative growth.</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="mini-btn" id="apexExportUsersCsvBtn">EXPORT USERS CSV</button>
+            </div>
+          </div>
+
+          <div class="apex-chart-box" style="padding:10px 12px 4px;">
+            <div id="apexWeeklyGrowthChart"></div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div class="card-tabs" style="margin:0;">
+              <button type="button" class="card-tab-btn active" id="apexSubTabUsers">ACTIVE USERS ROSTER (0)</button>
+              <button type="button" class="card-tab-btn" id="apexSubTabOrders">IAP ORDERS (0)</button>
+            </div>
+            <input type="search" class="bq-input" id="apexUserSearchInput" placeholder="Search callsign, username, email..." style="min-width:240px;" />
+          </div>
+
+          <div id="apexUsersListContainer">
+            <div class="card-tabs" style="margin:6px 0 10px;">
+              <button type="button" class="card-tab-btn active" data-apex-user-filter="all">ALL</button>
+              <button type="button" class="card-tab-btn" data-apex-user-filter="online">LIVE NOW (15m)</button>
+              <button type="button" class="card-tab-btn" data-apex-user-filter="today">ACTIVE 24H</button>
+              <button type="button" class="card-tab-btn" data-apex-user-filter="7d">ACTIVE 7D</button>
+              <button type="button" class="card-tab-btn" data-apex-user-filter="30d">ACTIVE 30D</button>
+              <button type="button" class="card-tab-btn" data-apex-user-filter="payers">PAYING USERS</button>
+            </div>
+
+            <div class="apex-table-wrap">
+              <table class="apex-users-table">
+                <thead>
+                  <tr>
+                    <th>Status</th>
+                    <th>Pilot / Callsign</th>
+                    <th>Email</th>
+                    <th>Last Active</th>
+                    <th>Joined</th>
+                    <th>Progress / Ads</th>
+                    <th style="text-align:right;">Real Spend</th>
+                  </tr>
+                </thead>
+                <tbody id="apexUsersTableBody">
+                  <tr><td colspan="7" style="text-align:center;padding:24px;color:rgba(226,232,240,0.6);">Loading live Apex Wreckers players...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="apexOrdersListContainer" style="display:none;margin-top:8px;">
+            <div class="apex-table-wrap">
+              <table class="apex-users-table">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Pilot</th>
+                    <th>Pack</th>
+                    <th>Platform / Verification</th>
+                    <th>Date</th>
+                    <th style="text-align:right;">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="apexOrdersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -4594,6 +5192,150 @@
     </div>
   </div>
 
+  <!-- Apex Wreckers Live API Connect & Snapshot Modal -->
+  <div class="legal-qr-modal-backdrop" id="apexConnectModal">
+    <div class="legal-qr-modal-card" style="max-width:600px;width:94%;max-height:88vh;overflow-y:auto;text-align:left;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:1.3px;color:#f8d477;text-transform:uppercase;">APEX WRECKERS &bull; LIVE INTEGRATIONS</div>
+          <div style="font-size:16px;font-weight:900;color:#fff;margin-top:2px;">Google Play Console &amp; AdMob Connection</div>
+        </div>
+        <button type="button" class="mini-btn" id="apexConnectModalCloseBtn">CLOSE</button>
+      </div>
+
+      <div class="card-tabs" style="margin-top:14px;">
+        <button type="button" class="card-tab-btn active" data-apex-modal-tab="api">LIVE GOOGLE API SETUP</button>
+        <button type="button" class="card-tab-btn" data-apex-modal-tab="play_snap">PLAY CONSOLE SNAPSHOT</button>
+        <button type="button" class="card-tab-btn" data-apex-modal-tab="admob_snap">ADMOB SNAPSHOT</button>
+      </div>
+
+      <!-- TAB 1: LIVE API SETUP -->
+      <div data-apex-modal-pane="api" style="margin-top:14px;">
+        <div class="apex-mini-tile" style="margin-bottom:10px;">
+          <div class="apex-mini-label">1. GOOGLE PLAY CONSOLE LIVE API</div>
+          <div id="apexModalPlayConnState" style="font-size:12.5px;font-weight:800;margin-top:4px;color:#fcd34d;">Checking...</div>
+          <div style="font-size:11.5px;color:rgba(226,232,240,0.78);margin-top:6px;line-height:1.5;">
+            Add secret <span class="apex-code-pill">GOOGLE_PLAY_SERVICE_ACCOUNT_JSON</span> in Supabase Edge Function Secrets (the JSON key for a Google Cloud service account granted <em>View app information &amp; View financial data</em> in Play Console &rarr; Users &amp; Permissions, with <strong>Android Publisher API</strong> + <strong>Play Developer Reporting API</strong> enabled). This also activates live Android IAP receipt verification.
+          </div>
+        </div>
+
+        <div class="apex-mini-tile" style="margin-bottom:12px;">
+          <div class="apex-mini-label">2. GOOGLE ADMOB REPORTING API (pub-3027167132320964)</div>
+          <div id="apexModalAdMobConnState" style="font-size:12.5px;font-weight:800;margin-top:4px;color:#fcd34d;">Checking...</div>
+          <div style="font-size:11.5px;color:rgba(226,232,240,0.78);margin-top:6px;line-height:1.5;">
+            Enable the <strong>AdMob API</strong> in Google Cloud, generate an OAuth2 Refresh Token with scope <span class="apex-code-pill">https://www.googleapis.com/auth/admob.readonly</span>, and save these 3 Supabase secrets:
+            <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;">
+              <span class="apex-code-pill">ADMOB_OAUTH_CLIENT_ID</span>
+              <span class="apex-code-pill">ADMOB_OAUTH_CLIENT_SECRET</span>
+              <span class="apex-code-pill">ADMOB_OAUTH_REFRESH_TOKEN</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="https://supabase.com/dashboard/project/axavvrqyzpwsczpiwmua/functions/secrets" target="_blank" rel="noopener" class="legal-gold-btn" style="text-decoration:none;">OPEN SUPABASE SECRETS &nearr;</a>
+          <a href="https://console.cloud.google.com/apis/library" target="_blank" rel="noopener" class="mini-btn" style="text-decoration:none;">GOOGLE CLOUD APIS &nearr;</a>
+        </div>
+      </div>
+
+      <!-- TAB 2: PLAY CONSOLE SNAPSHOT -->
+      <div data-apex-modal-pane="play_snap" style="display:none;margin-top:12px;">
+        <div style="font-size:11.5px;color:rgba(226,232,240,0.75);">
+          Enter official stats directly from Google Play Console to sync immediately across your Owner's Hub &amp; 2027 forecast:
+        </div>
+        <div class="apex-snap-form-grid">
+          <div class="apex-proj-field">
+            <label for="snapPlayInstalls">Total Installs</label>
+            <input type="number" id="snapPlayInstalls" min="0" placeholder="e.g. 142" />
+          </div>
+          <div class="apex-proj-field">
+            <label for="snapPlayActiveDevices">Active Devices (30d)</label>
+            <input type="number" id="snapPlayActiveDevices" min="0" placeholder="e.g. 68" />
+          </div>
+          <div class="apex-proj-field">
+            <label for="snapPlayRating">Store Rating (0-5)</label>
+            <input type="number" id="snapPlayRating" min="0" max="5" step="0.1" placeholder="e.g. 4.8" />
+          </div>
+          <div class="apex-proj-field">
+            <label for="snapPlayReviews">Reviews Count</label>
+            <input type="number" id="snapPlayReviews" min="0" placeholder="e.g. 12" />
+          </div>
+          <div class="apex-proj-field">
+            <label for="snapPlayCrashFree">Crash-Free Users (%)</label>
+            <input type="number" id="snapPlayCrashFree" min="0" max="100" step="0.01" placeholder="e.g. 99.6" />
+          </div>
+          <div class="apex-proj-field">
+            <label for="snapPlayAnrFree">ANR-Free Users (%)</label>
+            <input type="number" id="snapPlayAnrFree" min="0" max="100" step="0.01" placeholder="e.g. 99.9" />
+          </div>
+          <div class="apex-proj-field">
+            <label for="snapPlayTrack">Active Release Track</label>
+            <input type="text" id="snapPlayTrack" value="Production" />
+          </div>
+          <div class="apex-proj-field">
+            <label for="snapPlayVersion">Live Version / Build</label>
+            <input type="text" id="snapPlayVersion" placeholder="e.g. 1.1.2 (v18)" />
+          </div>
+          <div class="apex-proj-field" style="grid-column:1 / -1;">
+            <label for="snapPlayRev">Play Console Verified Gross Revenue ($)</label>
+            <input type="number" id="snapPlayRev" min="0" step="0.01" placeholder="e.g. 49.95" />
+          </div>
+        </div>
+        <div style="margin-top:14px;display:flex;justify-content:flex-end;">
+          <button type="button" class="vision-gold-cta-btn" id="apexSavePlaySnapBtn">SAVE PLAY CONSOLE SNAPSHOT</button>
+        </div>
+      </div>
+
+      <!-- TAB 3: ADMOB SNAPSHOT -->
+      <div data-apex-modal-pane="admob_snap" style="display:none;margin-top:12px;">
+        <div style="font-size:11.5px;color:rgba(226,232,240,0.75);">
+          Enter official stats directly from Google AdMob (pub-3027167132320964) until OAuth auto-sync is connected:
+        </div>
+        <div class="apex-snap-form-grid">
+          <div class="apex-proj-field">
+            <label for="snapAdToday">Today Earnings ($)</label>
+            <input type="number" id="snapAdToday" min="0" step="0.01" placeholder="0.00" />
+          </div>
+          <div class="apex-proj-field">
+            <label for="snapAd7d">Last 7 Days ($)</label>
+            <input type="number" id="snapAd7d" min="0" step="0.01" placeholder="0.00" />
+          </div>
+          <div class="apex-proj-field">
+            <label for="snapAd30d">Last 30 Days ($)</label>
+            <input type="number" id="snapAd30d" min="0" step="0.01" placeholder="0.00" />
+          </div>
+          <div class="apex-proj-field">
+            <label for="snapAdAll">All-Time Earnings ($)</label>
+            <input type="number" id="snapAdAll" min="0" step="0.01" placeholder="0.00" />
+          </div>
+          <div class="apex-proj-field">
+            <label for="snapAdImps30">30-Day Impressions</label>
+            <input type="number" id="snapAdImps30" min="0" placeholder="0" />
+          </div>
+          <div class="apex-proj-field">
+            <label for="snapAdImpsAll">All-Time Impressions</label>
+            <input type="number" id="snapAdImpsAll" min="0" placeholder="0" />
+          </div>
+          <div class="apex-proj-field">
+            <label for="snapAdEcpm">Observed eCPM ($)</label>
+            <input type="number" id="snapAdEcpm" min="0" step="0.01" placeholder="14.00" />
+          </div>
+          <div class="apex-proj-field">
+            <label for="snapAdMatch">Match Rate (%)</label>
+            <input type="number" id="snapAdMatch" min="0" max="100" step="0.1" placeholder="95.0" />
+          </div>
+          <div class="apex-proj-field" style="grid-column:1 / -1;">
+            <label for="snapAdShow">Show Rate (%)</label>
+            <input type="number" id="snapAdShow" min="0" max="100" step="0.1" placeholder="88.0" />
+          </div>
+        </div>
+        <div style="margin-top:14px;display:flex;justify-content:flex-end;">
+          <button type="button" class="vision-gold-cta-btn" id="apexSaveAdMobSnapBtn">SAVE ADMOB SNAPSHOT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Owner Login Modal Gate -->
   <div class="owner-gate-backdrop" id="ownerGateModal">
     <div class="owner-gate-card">
@@ -4663,10 +5405,14 @@
           if (target === 'legal' && window.RetroLegalVault && window.RetroLegalVault.sync) {
             window.RetroLegalVault.sync(true);
           }
+          if (target === 'apexwreckers' && window.RetroApexHub && window.RetroApexHub.sync) {
+            window.RetroApexHub.sync(true);
+          }
           if (document.body.getAttribute('data-layout') === 'bottom-dock') {
             const map = {
               orders: 'websiteOrdersHubSection',
               projectrequests: 'projectRequestsHubSection',
+              apexwreckers: 'apexWreckersHubSection',
               bulkquote: 'bulkQuoteStudioSection',
               savedquotes: 'savedQuotesVaultSection',
               vault: 'storeCatalogSection',
@@ -4680,7 +5426,7 @@
         });
       });
 
-      // Keep Option 7 Side Tab Badges synced with Saved Quotes & Project Requests count badges
+      // Keep Option 7 Side Tab Badges synced with Saved Quotes, Project Requests & Apex Active Users count badges
       const syncSideBadges = () => {
         const sqSrc = document.getElementById('savedQuotesNavCountBadge');
         const sqDst = document.getElementById('sideSavedQuotesBadge');
@@ -4691,6 +5437,11 @@
         const prDst = document.getElementById('sideProjectReqBadge');
         if (prSrc && prDst && prDst.textContent !== prSrc.textContent) {
           prDst.textContent = prSrc.textContent;
+        }
+        const axSrc = document.getElementById('apexNavActiveBadge');
+        const axDst = document.getElementById('sideApexUsersBadge');
+        if (axSrc && axDst && axDst.textContent !== axSrc.textContent) {
+          axDst.textContent = axSrc.textContent;
         }
       };
       setInterval(syncSideBadges, 800);
@@ -6954,6 +7705,7 @@
   </script>
   <script src="official_ticket_dossier.js?v=292"></script>
   <script src="bulk_quote_tool.js?v=303"></script>
+  <script src="apex_wreckers_hub.js?v=1"></script>
   <script>
     (function () {
       const LEGAL_EDGE_URL = 'https://axavvrqyzpwsczpiwmua.supabase.co/functions/v1/partnership-esign';
