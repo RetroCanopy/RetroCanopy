@@ -704,6 +704,12 @@
         text-align: center;
         box-shadow: 0 10px 26px rgba(204, 142, 28, 0.45), inset 0 1px 1px rgba(255, 250, 224, 0.9);
       }
+      .c02-mob-launch-btn.c02-mob-launch-neon {
+        border-color: #ff9ae9;
+        background: linear-gradient(180deg, #ff5cd9 0%, #c822a2 55%, #7d1177 100%);
+        color: #ffffff;
+        box-shadow: 0 10px 26px rgba(255, 66, 212, 0.45), inset 0 1px 1px rgba(255, 224, 248, 0.85);
+      }
       .c02-mob-install-btn {
         min-height: 48px;
         padding: 12px 14px;
@@ -734,6 +740,12 @@
           top: 68.5% !important;
           width: 18.5% !important;
           height: 14.0% !important;
+        }
+        .c02-hs-neon-launch {
+          left: 53.5% !important;
+          top: 66.0% !important;
+          width: 17.5% !important;
+          height: 13.0% !important;
         }
         .c02-mobile-launch-dock {
           display: flex;
@@ -794,12 +806,28 @@
         box-shadow: 0 0 26px rgba(255, 214, 94, 0.85);
         transform: scale(1.04);
       }
-      /* Smoked Cartridge 2: COMING SOON */
+      /* Cartridge 2: Translucent Neon-Magenta & 24K Gold NEON PALMS: CASINO TYCOON */
       .c02-hs-cart-2 {
-        left: 48.2%;
-        top: 36.8%;
-        width: 20.0%;
-        height: 31.8%;
+        left: 47.8%;
+        top: 36.2%;
+        width: 20.6%;
+        height: 32.2%;
+        border-radius: 18px;
+      }
+      .c02-hs-cart-2:hover {
+        box-shadow: 0 0 36px rgba(255, 79, 216, 0.62), inset 0 0 22px rgba(255, 130, 232, 0.28);
+      }
+      /* Brushed 24K Gold LAUNCH Plaque Button directly beneath Cartridge 2 */
+      .c02-hs-neon-launch {
+        left: 58.2%;
+        top: 68.5%;
+        width: 8.2%;
+        height: 6.8%;
+        border-radius: 8px;
+      }
+      .c02-hs-neon-launch:hover {
+        box-shadow: 0 0 26px rgba(255, 110, 224, 0.85);
+        transform: scale(1.04);
       }
       /* Smoked Cartridge 3: COMING SOON / Custom Studio App */
       .c02-hs-cart-3 {
@@ -1841,7 +1869,7 @@
       <div class="apps-modal-backdrop" id="appsHubModal" onclick="if(event.target.id==='appsHubModal')closeAppsModal()">
         <!-- STEP 1: CONCEPT #2 EXACT TRANSLUCENT 24K GOLD GAME CARTRIDGE SHELF -->
         <div class="c02-cartridge-stage-wrap" id="appsSelectView" role="dialog" aria-modal="true" aria-label="Retrocanopy App Select">
-          <img src="assets/concept_gallery/living_tree/c02_app_select_cartridges.jpg?v=312" alt="Retrocanopy App Select — Translucent 24K Gold Cartridge Shelf" class="c02-cartridge-stage-img">
+          <img src="assets/concept_gallery/living_tree/c02_app_select_cartridges_v2.jpg?v=320" alt="Retrocanopy App Select — Translucent 24K Gold & Neon Magenta Cartridge Shelf" class="c02-cartridge-stage-img">
           <button type="button" class="c02-close-plaque" onclick="closeAppsModal()" title="Close App Select">&times; CLOSE</button>
 
           <!-- Cartridge 1: Translucent 24K Gold APEX WRECKERS: 3D BATTLE CARS (Click to inspect/launch) -->
@@ -1852,10 +1880,13 @@
           <!-- Brushed 24K Gold LAUNCH Plaque Button directly below Cartridge 1 -->
           <a href="shibuya_bot_pit.html" onclick="try{sessionStorage.setItem('rc_from_internal','1');}catch(_){}" class="c02-hs c02-hs-apex-launch" title="Launch Apex Wreckers: 3D Battle Cars (v1.0.6 · Stripe)" aria-label="Launch Apex Wreckers"></a>
 
-          <!-- Smoked Cartridge 2: COMING SOON -->
-          <div class="c02-hs c02-hs-cart-2" title="Upcoming Retrocanopy Cartridge — Coming Soon">
-            <span class="c02-hs-pill">APP SLOT 02 &middot; COMING SOON</span>
+          <!-- Cartridge 2: Translucent Neon-Magenta & 24K Gold NEON PALMS: CASINO TYCOON (BETA v2.0 · TEST) -->
+          <div class="c02-hs c02-hs-cart-2" onclick="selectAppFromHub('neon_palms')" role="button" tabindex="0" aria-label="Select Neon Palms: Casino Tycoon Cartridge">
+            <span class="c02-hs-pill">SELECT NEON PALMS &rarr;</span>
           </div>
+
+          <!-- Brushed 24K Gold LAUNCH Plaque Button directly below Cartridge 2 -->
+          <a href="apps/neon-palms/" onclick="try{sessionStorage.setItem('rc_from_internal','1');}catch(_){}" class="c02-hs c02-hs-neon-launch" title="Launch Neon Palms: Casino Tycoon (Beta v2.0 · Test Build)" aria-label="Launch Neon Palms: Casino Tycoon"></a>
 
           <!-- Smoked Cartridge 3: COMING SOON / Studio Custom App -->
           <div class="c02-hs c02-hs-cart-3" onclick="closeAppsModal();openStudioModal('Mobile / Web App');" title="Commission a Custom App in Retrocanopy Studio">
@@ -1863,7 +1894,7 @@
           </div>
         </div>
 
-        <!-- STEP 2: OPTION 2 EXACT TRANSLUCENT 24K GOLD CARTRIDGE PLUGGED INTO OBSIDIAN CONSOLE SLOT DOCK (CONSISTENT CARTRIDGE ART) -->
+        <!-- STEP 2A: APEX WRECKERS CARTRIDGE PLUGGED INTO OBSIDIAN CONSOLE SLOT DOCK -->
         <div class="c02-cartridge-stage-wrap" id="appsDetailApexView" style="display:none;" role="dialog" aria-modal="true" aria-label="Apex Wreckers Cartridge Dock">
           <img src="assets/concept_gallery/living_tree/c02_option02_cart_dock.jpg?v=316" alt="Apex Wreckers: 3D Battle Cars — Translucent 24K Gold Cartridge in Console Dock" class="c02-cartridge-stage-img">
 
@@ -1887,11 +1918,39 @@
           </div>
         </div>
 
+        <!-- STEP 2B: NEON PALMS: CASINO TYCOON CARTRIDGE PLUGGED INTO OBSIDIAN CONSOLE SLOT DOCK -->
+        <div class="c02-cartridge-stage-wrap" id="appsDetailNeonPalmsView" style="display:none;" role="dialog" aria-modal="true" aria-label="Neon Palms: Casino Tycoon Cartridge Dock">
+          <img src="assets/concept_gallery/living_tree/c02_option02_cart_dock_neon_palms.jpg?v=320" alt="Neon Palms: Casino Tycoon — Translucent Neon-Magenta & 24K Gold Cartridge in Console Dock" class="c02-cartridge-stage-img">
+
+          <!-- <- BACK Eject Button on Left of Console Dock -->
+          <button type="button" class="c02-hs c02-hs-dock-back" onclick="showAppsSelectView()" title="Back to Cartridge Shelf" aria-label="Back to Cartridge Shelf"></button>
+
+          <!-- X Close Button on Right of Console Dock -->
+          <button type="button" class="c02-hs c02-hs-dock-close" onclick="closeAppsModal()" title="Close" aria-label="Close"></button>
+
+          <!-- Translucent Neon-Magenta Cartridge in Slot -->
+          <a href="apps/neon-palms/" onclick="try{sessionStorage.setItem('rc_from_internal','1');}catch(_){}" class="c02-hs c02-hs-dock-cart" title="Launch Neon Palms: Casino Tycoon (Beta v2.0 · Test Build)" aria-label="Launch Neon Palms Cartridge"></a>
+
+          <!-- Brushed 24K Gold LAUNCH Button on Front-Left of Console Dock -->
+          <a href="apps/neon-palms/" onclick="try{sessionStorage.setItem('rc_from_internal','1');}catch(_){}" class="c02-hs c02-hs-dock-launch" title="Launch Neon Palms: Casino Tycoon" aria-label="Launch Neon Palms"></a>
+
+          <!-- Gunmetal INSTALL APP Button on Front-Right of Console Dock -->
+          <button type="button" class="c02-hs c02-hs-dock-install" onclick="installNeonPalmsWebApp()" title="Install Neon Palms Web App" aria-label="Install Neon Palms Web App"></button>
+
+          <div class="c02-dock-status-wrap">
+            <div class="rc-install-status-box" id="rcNeonPalmsInstallStatus"></div>
+          </div>
+        </div>
+
         <!-- Mobile Quick-Launch Bar so phone users can launch or install with one thumb tap -->
         <div class="c02-mobile-launch-dock">
           <div class="c02-mob-btn-row">
             <a href="shibuya_bot_pit.html" onclick="try{sessionStorage.setItem('rc_from_internal','1');}catch(_){}" class="c02-mob-launch-btn">&#9654; PLAY APEX WRECKERS</a>
             <button type="button" class="c02-mob-install-btn" onclick="installApexWreckersWebApp()">INSTALL APP</button>
+          </div>
+          <div class="c02-mob-btn-row">
+            <a href="apps/neon-palms/" onclick="try{sessionStorage.setItem('rc_from_internal','1');}catch(_){}" class="c02-mob-launch-btn c02-mob-launch-neon">&#9654; PLAY NEON PALMS (TEST)</a>
+            <button type="button" class="c02-mob-install-btn" onclick="installNeonPalmsWebApp()">INSTALL APP</button>
           </div>
         </div>
       </div>
@@ -1934,18 +1993,29 @@
 
     window.showAppsSelectView = function() {
       const selView = document.getElementById('appsSelectView');
-      const detView = document.getElementById('appsDetailApexView');
-      const st = document.getElementById('rcAppsHubInstallStatus');
+      const detApex = document.getElementById('appsDetailApexView');
+      const detNeon = document.getElementById('appsDetailNeonPalmsView');
+      const stApex = document.getElementById('rcAppsHubInstallStatus');
+      const stNeon = document.getElementById('rcNeonPalmsInstallStatus');
       if (selView) selView.style.display = 'block';
-      if (detView) detView.style.display = 'none';
-      if (st) st.classList.remove('visible');
+      if (detApex) detApex.style.display = 'none';
+      if (detNeon) detNeon.style.display = 'none';
+      if (stApex) stApex.classList.remove('visible');
+      if (stNeon) stNeon.classList.remove('visible');
     };
     window.selectAppFromHub = function(appKey) {
-      if (appKey !== 'apex_wreckers') return;
       const selView = document.getElementById('appsSelectView');
-      const detView = document.getElementById('appsDetailApexView');
-      if (selView) selView.style.display = 'none';
-      if (detView) detView.style.display = 'block';
+      const detApex = document.getElementById('appsDetailApexView');
+      const detNeon = document.getElementById('appsDetailNeonPalmsView');
+      if (appKey === 'apex_wreckers') {
+        if (selView) selView.style.display = 'none';
+        if (detNeon) detNeon.style.display = 'none';
+        if (detApex) detApex.style.display = 'block';
+      } else if (appKey === 'neon_palms') {
+        if (selView) selView.style.display = 'none';
+        if (detApex) detApex.style.display = 'none';
+        if (detNeon) detNeon.style.display = 'block';
+      }
     };
     window.openAppsModal = function(ev) {
       if (ev && typeof ev.preventDefault === 'function') {
@@ -1968,6 +2038,29 @@
       } else {
         try { sessionStorage.setItem('rc_from_internal', '1'); } catch (_) {}
         window.location.href = 'shibuya_bot_pit.html';
+      }
+    };
+    window.installNeonPalmsWebApp = function() {
+      const targetUrl = new URL('apps/neon-palms/', window.location.href).href;
+      const iconUrl = new URL('apps/neon-palms/assets/worlds/vegas.jpg', window.location.href).href;
+      const statusBox = document.getElementById('rcNeonPalmsInstallStatus');
+      const launcherHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/><meta name="mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><meta name="apple-mobile-web-app-title" content="Neon Palms"/><meta name="theme-color" content="#140826"/><title>Neon Palms: Casino Tycoon</title><link rel="icon" href="${iconUrl}"/><link rel="apple-touch-icon" href="${iconUrl}"/><style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:none;background:#0d061c;overflow:hidden;}</style></head><body><iframe src="${targetUrl}" allow="autoplay;fullscreen;clipboard-write;screen-wake-lock" allowfullscreen></iframe></body></html>`;
+      try {
+        const blob = new Blob([launcherHtml], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'NeonPalms_CasinoTycoon_App.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      } catch (_) {}
+      if (statusBox) {
+        statusBox.innerHTML = '<strong>NEON PALMS APP LAUNCHER READY!</strong> On iPhone/Android: open Neon Palms &rarr; tap <em>Share / Menu &rarr; Add to Home Screen</em> for full-screen mobile play.';
+        statusBox.classList.add('visible');
+      } else {
+        window.location.href = 'apps/neon-palms/';
       }
     };
 

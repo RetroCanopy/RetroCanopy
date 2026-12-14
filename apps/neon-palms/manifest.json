@@ -1,0 +1,19 @@
+{
+  "name": "Neon Palms: Casino Tycoon",
+  "short_name": "Neon Palms",
+  "description": "1986 Outrun Idle Casino Resort Tycoon by RetroCanopy",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d061c",
+  "theme_color": "#140826",
+  "icons": [
+    {
+      "src": "./assets/worlds/vegas.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
