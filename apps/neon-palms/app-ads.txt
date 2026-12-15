@@ -1,3 +1,2 @@
-# RetroCanopy / Neon Palms: Casino Tycoon — AdMob Authorized Sellers (app-ads.txt)
-# Replace pub-0000000000000000 with your live Google AdMob Publisher ID before Play Store launch.
-google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+# RetroCanopy — Apex Wreckers & Neon Palms Google AdMob Authorized Sellers (app-ads.txt)
+google.com, pub-3027167132320964, DIRECT, f08c47fec0942fa0
