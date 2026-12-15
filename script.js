@@ -5974,6 +5974,18 @@ if (document.readyState === 'loading') {
 
   window.__triggerBotPitAppDownload = async function(customStatusBoxId) {
     const statusBox = document.getElementById(customStatusBoxId || 'rcAppsHubInstallStatus') || document.getElementById('rcBotPitInstallStatusBox');
+    const playStoreUrl = 'https://play.google.com/store/apps/details?id=com.retrocanopy.apexwreckers';
+
+    // 0. Android visitors go straight to the live Google Play Store listing!
+    if (/Android/i.test(navigator.userAgent || '')) {
+      if (statusBox) {
+        statusBox.innerHTML = '✅ <strong>OPENING GOOGLE PLAY STORE...</strong> <a href="' + playStoreUrl + '" target="_blank" rel="noopener" style="color:#fde047;text-decoration:underline;">Get Apex Wreckers on Google Play</a>';
+        statusBox.classList.add('visible');
+      }
+      window.open(playStoreUrl, '_blank', 'noopener') || (window.location.href = playStoreUrl);
+      return;
+    }
+
     const activeRcUser = (localStorage.getItem('rc_current_user_v1') || localStorage.getItem('rc_current_user_v2') || localStorage.getItem('rc_botpit_active_user_v1') || '').trim();
     const activeRcEmail = (localStorage.getItem('rc_current_admin_email_v1') || '').trim();
     const qParams = new URLSearchParams({ stripe: '1' });
