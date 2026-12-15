@@ -8271,7 +8271,81 @@
       transition: transform 0.14s ease, border-color 0.16s ease;
     }
     .apex-home-mega-btn:active { transform: scale(0.96); }
+    .apex-home-mega-btn.is-ultimate {
+      border-color: rgba(248, 113, 113, 0.85);
+      background: linear-gradient(135deg, rgba(153, 27, 27, 0.94) 0%, rgba(180, 83, 9, 0.94) 100%);
+      box-shadow:
+        0 8px 20px rgba(220, 38, 38, 0.35),
+        inset 0 1px 0 rgba(254, 240, 138, 0.48),
+        0 0 16px rgba(251, 191, 36, 0.32);
+      color: #fffbeb;
+    }
     .apex-home-mega-btn.hidden { display: none !important; }
+
+    /* One-Time Ultimate +4,000 Diamond Drop Modal (Permanent Forever-Lock) */
+    .apex-u4k-card {
+      padding: 0 !important;
+      overflow: hidden;
+      border-color: rgba(251, 191, 36, 0.78) !important;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92), 0 0 42px rgba(251, 191, 36, 0.24), inset 0 1px 0 rgba(255, 248, 220, 0.32) !important;
+    }
+    .apex-u4k-hero {
+      position: relative;
+      width: 100%;
+      height: 178px;
+      overflow: hidden;
+      background: #070b14;
+    }
+    .apex-u4k-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .apex-u4k-hero-fade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(7, 10, 18, 0.35) 0%, rgba(7, 10, 18, 0) 42%, rgba(11, 15, 26, 0.98) 100%);
+    }
+    .apex-u4k-onetime-pill {
+      position: absolute;
+      top: 11px;
+      left: 11px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(220, 38, 38, 0.94), rgba(234, 88, 12, 0.94));
+      border: 1px solid rgba(254, 202, 202, 0.72);
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.45);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.54rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+    }
+    .apex-u4k-body {
+      padding: 4px 16px 16px;
+    }
+    .apex-u4k-forever {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      margin: 8px 0 10px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.52rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      color: #fecaca;
+      text-align: center;
+    }
 
     /* Daily 1,000 Diamond Mega Vault Modal (3-Step Opt-In) */
     .apex-mega-steps {
@@ -15248,8 +15322,8 @@
               +250
             </span>
           </button>
-          <button type="button" class="apex-home-mega-btn" id="apexHomeMegaDropBtn" onclick="openApexDailyMegaVaultModal()" title="Daily Mega Vault: Watch 3 optional ads for +1,000 Free Diamonds (1x Daily)">
-            <span id="apexHomeMegaDropLbl">⚡ 1K DROP</span>
+          <button type="button" class="apex-home-mega-btn is-ultimate" id="apexHomeMegaDropBtn" onclick="openApexHomeBonusDropModal()" title="One-Time Ultimate +4,000 Diamond Drop (3 optional ads — never repeats)">
+            <span id="apexHomeMegaDropLbl">🔥 4K DROP</span>
           </button>
         </div>
 
@@ -18527,6 +18601,8 @@
         skillRanks: {},
         v117FirstBootSeen: true,
         v117Wave5ApologyClaimed: true,
+        ultimate4kDropSteps: 0,
+        ultimate4kDropClaimed: false,
         updatedAt: Date.now()
       };
     }
@@ -18628,6 +18704,8 @@
       accountCreatedAt: null,
       v117FirstBootSeen: false,
       v117Wave5ApologyClaimed: false,
+      ultimate4kDropSteps: 0,
+      ultimate4kDropClaimed: false,
       activeSkillTab: "combat",
       selectedSkillId: "combat_c0_n0",
       activeShopSlot: "tire",
@@ -18680,6 +18758,8 @@
         lastDailyFree100Ts: Math.max(0, Number(state.lastDailyFree100Ts) || 0),
         v117FirstBootSeen: true,
         v117Wave5ApologyClaimed: Boolean(state.v117Wave5ApologyClaimed),
+        ultimate4kDropSteps: Math.max(0, Math.min(3, Number(state.ultimate4kDropSteps) || 0)),
+        ultimate4kDropClaimed: Boolean(state.ultimate4kDropClaimed),
         updatedAt: Date.now()
       };
 
@@ -18797,6 +18877,8 @@
       state.accountCreatedAt = record.created_at || record.accountCreatedAt || bp.accountCreatedAt || null;
       state.v117FirstBootSeen = Boolean(bp.v117FirstBootSeen || record.v117FirstBootSeen);
       state.v117Wave5ApologyClaimed = Boolean(bp.v117Wave5ApologyClaimed || record.v117Wave5ApologyClaimed);
+      state.ultimate4kDropSteps = Math.max(0, Math.min(3, Number(bp.ultimate4kDropSteps || record.ultimate4kDropSteps) || 0));
+      state.ultimate4kDropClaimed = Boolean(bp.ultimate4kDropClaimed || record.ultimate4kDropClaimed || state.ultimate4kDropSteps >= 3);
       state.isAllInWager = false;
       // Set currentLevel to the next uncleared Quest (1..10)
       let nextQuest = 1;
@@ -34669,6 +34751,7 @@
       else if (opts && opts.preBattleBoost) msg = `⚡ OVERDRIVE BOOST ARMED! +15% MAX HP & FULL OVERDRIVE NEXT FIGHT!`;
       else if (opts && opts.pvpRatingShield) msg = `🛡️ PVP RATING SHIELD ARMED! YOUR NEXT RANKED LOSS IS PROTECTED (-0 PTS)!`;
       else if (opts && opts.dailyMegaStep) msg = `⚡ DAILY MEGA VAULT (${opts.dailyMegaStep}/3)! +${addAmt.toLocaleString()} 💎 ADDED!`;
+      else if (opts && opts.ultimate4kStep) msg = `🔥 ULTIMATE 4K DROP (${opts.ultimate4kStep}/3)! +${addAmt.toLocaleString()} 💎 ADDED!`;
       else if (opts && opts.daily3x) msg = `🎁 3× DAILY BONUS CLAIMED! +${addAmt.toLocaleString()} 💎 ADDED (+300 TOTAL)!`;
       showShopToast(msg, "#34d399");
       if (typeof syncApexHomeScreenStats === "function") syncApexHomeScreenStats();
@@ -34753,12 +34836,205 @@
       } catch (_) { return 0; }
     }
 
+    // =========================================================================
+    // v1.1.8 ONE-TIME ULTIMATE +4,000 DIAMOND DROP (3 OPT-IN ADS · FOREVER LOCK)
+    // =========================================================================
+    function getApexUltimate4kStorageKey() {
+      const uKey = (state && state.loggedInUserKey) ? String(state.loggedInUserKey).toLowerCase() : getApexPromoPlayerKey();
+      return `apex_ultimate_4k_drop_v1_${uKey}`;
+    }
+
+    function getApexUltimate4kState() {
+      let steps = Math.max(0, Math.min(3, Number(state && state.ultimate4kDropSteps) || 0));
+      let claimed = Boolean(state && state.ultimate4kDropClaimed) || steps >= 3;
+      let autoPrompted = false;
+      try {
+        const raw = localStorage.getItem(getApexUltimate4kStorageKey());
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            steps = Math.max(steps, Math.min(3, Number(parsed.stepsDone) || 0));
+            claimed = claimed || Boolean(parsed.claimed) || steps >= 3;
+            autoPrompted = Boolean(parsed.autoPrompted);
+          }
+        }
+      } catch (_) {}
+      return { stepsDone: claimed ? 3 : steps, claimed, autoPrompted };
+    }
+
+    function saveApexUltimate4kState(st) {
+      const stepsDone = Math.max(0, Math.min(3, Number(st.stepsDone) || 0));
+      const claimed = Boolean(st.claimed) || stepsDone >= 3;
+      if (state) {
+        state.ultimate4kDropSteps = claimed ? 3 : stepsDone;
+        state.ultimate4kDropClaimed = claimed;
+      }
+      try {
+        localStorage.setItem(getApexUltimate4kStorageKey(), JSON.stringify({
+          stepsDone: claimed ? 3 : stepsDone,
+          claimed,
+          autoPrompted: Boolean(st.autoPrompted)
+        }));
+      } catch (_) {}
+      if (typeof persistWalletAndRig === "function") {
+        try { persistWalletAndRig(); } catch (_) {}
+      }
+    }
+
+    function isApexUltimate4kClaimed() {
+      return getApexUltimate4kState().claimed;
+    }
+
+    function openApexHomeBonusDropModal() {
+      if (!isApexUltimate4kClaimed()) {
+        openApexUltimate4kDropModal();
+      } else {
+        openApexDailyMegaVaultModal();
+      }
+    }
+
+    function syncApexUltimate4kUI() {
+      const u4k = getApexUltimate4kState();
+      const homeBtn = document.getElementById("apexHomeMegaDropBtn");
+      const homeLbl = document.getElementById("apexHomeMegaDropLbl");
+      if (!u4k.claimed) {
+        if (homeBtn) {
+          homeBtn.classList.remove("hidden");
+          homeBtn.classList.add("is-ultimate");
+          homeBtn.title = "One-Time Ultimate +4,000 Diamond Drop (3 optional ads — never repeats)";
+        }
+        if (homeLbl) {
+          homeLbl.textContent = u4k.stepsDone === 0 ? "🔥 4K DROP" : `🔥 ${u4k.stepsDone}/3 · 4K`;
+        }
+      } else if (homeBtn) {
+        homeBtn.classList.remove("is-ultimate");
+      }
+
+      const steps = [
+        { idx: 1, reward: 1000, sub: "Instant" },
+        { idx: 2, reward: 1000, sub: "Instant" },
+        { idx: 3, reward: 2000, sub: "Ultimate Bonus!" }
+      ];
+      steps.forEach((s) => {
+        const card = document.getElementById(`apexU4kStepCard_${s.idx}`);
+        if (!card) return;
+        const isDone = u4k.stepsDone >= s.idx;
+        const isAct = !u4k.claimed && (u4k.stepsDone + 1 === s.idx);
+        card.classList.toggle("is-done", isDone);
+        card.classList.toggle("is-active", isAct);
+        const subEl = card.querySelector(".apex-mega-step-sub");
+        if (subEl) subEl.textContent = isDone ? "✓ Claimed" : (isAct ? "Up Next" : s.sub);
+      });
+
+      const earned = u4k.stepsDone === 0 ? 0 : (u4k.stepsDone === 1 ? 1000 : (u4k.stepsDone === 2 ? 2000 : 4000));
+      const fill = document.getElementById("apexU4kProgressFill");
+      if (fill) fill.style.width = `${u4k.stepsDone === 0 ? 5 : Math.round((earned / 4000) * 100)}%`;
+
+      const progTxt = document.getElementById("apexU4kProgressTxt");
+      if (progTxt) {
+        progTxt.textContent = u4k.claimed
+          ? "✓ ONE-TIME +4,000 💎 ULTIMATE DROP CLAIMED! THIS OFFER IS NOW GONE FOREVER."
+          : `Claimed ${earned.toLocaleString()} / 4,000 💎 · Progress saves if you pause between ads`;
+      }
+
+      const cta = document.getElementById("apexU4kPrimaryCta");
+      if (cta) {
+        if (u4k.claimed) {
+          cta.textContent = "✓ +4,000 💎 CLAIMED FOREVER!";
+          cta.disabled = true;
+          cta.style.opacity = "0.65";
+        } else {
+          const nextStep = u4k.stepsDone + 1;
+          const nextAmt = nextStep === 3 ? 2000 : 1000;
+          cta.textContent = nextStep === 3
+            ? `🎬 WATCH FINAL AD 3 OF 3 (+2,000 💎 BONUS!)`
+            : `🎬 WATCH AD ${nextStep} OF 3 (+${nextAmt.toLocaleString()} 💎)`;
+          cta.disabled = false;
+          cta.style.opacity = "1";
+        }
+      }
+    }
+
+    function openApexUltimate4kDropModal() {
+      if (isApexUltimate4kClaimed()) return;
+      syncApexUltimate4kUI();
+      const m = document.getElementById("apexUltimate4kDropModal");
+      if (m) m.classList.add("open");
+    }
+
+    function closeApexUltimate4kDropModal() {
+      const m = document.getElementById("apexUltimate4kDropModal");
+      if (m) m.classList.remove("open");
+    }
+
+    function maybeAutoOpenApexUltimate4kDrop() {
+      try {
+        const home = document.getElementById("apexHomeScreen");
+        if (!home || home.classList.contains("hidden")) return;
+        const u4k = getApexUltimate4kState();
+        if (u4k.claimed || u4k.autoPrompted) return;
+        const playedAnyMatch = getApexMatchesCompletedToday() >= 1
+          || (Array.isArray(state && state.clearedLevels) && state.clearedLevels.length >= 1)
+          || ((Number(state && state.pvpWins) || 0) + (Number(state && state.pvpLosses) || 0) >= 1);
+        if (!playedAnyMatch) return;
+        const busyIds = ["apexWave5ApologyModal", "apexGoldenBoxModal", "apexGoldenCinematicOverlay", "apexTourRoot", "apexDailyMegaVaultModal"];
+        for (const id of busyIds) {
+          const el = document.getElementById(id);
+          if (el && (el.classList.contains("open") || el.classList.contains("is-open"))) return;
+        }
+        u4k.autoPrompted = true;
+        saveApexUltimate4kState(u4k);
+        openApexUltimate4kDropModal();
+      } catch (_) {}
+    }
+
+    let apexU4kAdBusy = false;
+    async function watchApexUltimate4kNextAd() {
+      if (apexU4kAdBusy) return;
+      const u4k = getApexUltimate4kState();
+      if (u4k.claimed) {
+        closeApexUltimate4kDropModal();
+        return;
+      }
+      const nextStep = u4k.stepsDone + 1;
+      const rewardAmt = nextStep === 3 ? 2000 : 1000;
+      apexU4kAdBusy = true;
+      const cta = document.getElementById("apexU4kPrimaryCta");
+      if (cta) { cta.disabled = true; cta.textContent = "LOADING REWARDED AD..."; }
+      try {
+        const ok = await watchAdMobRewardedVideo(rewardAmt, { ultimate4kStep: nextStep });
+        if (ok) {
+          u4k.stepsDone = nextStep;
+          u4k.claimed = nextStep >= 3;
+          u4k.autoPrompted = true;
+          saveApexUltimate4kState(u4k);
+          if (u4k.claimed) {
+            showShopToast("🔥 ONE-TIME ULTIMATE DROP COMPLETE! +4,000 💎 BANKED FOREVER!", "#fde047");
+            setTimeout(() => {
+              closeApexUltimate4kDropModal();
+              syncApexDailyMegaUI();
+            }, 900);
+          }
+        }
+      } finally {
+        apexU4kAdBusy = false;
+        syncApexUltimate4kUI();
+        if (isApexUltimate4kClaimed()) syncApexDailyMegaUI();
+      }
+    }
+
     function syncApexDailyMegaUI() {
+      if (!isApexUltimate4kClaimed()) {
+        syncApexUltimate4kUI();
+        return;
+      }
       const st = getApexDailyMegaState();
       const homeBtn = document.getElementById("apexHomeMegaDropBtn");
       const homeLbl = document.getElementById("apexHomeMegaDropLbl");
       if (homeBtn) {
+        homeBtn.classList.remove("is-ultimate");
         homeBtn.classList.toggle("hidden", st.stepsDone >= 3);
+        homeBtn.title = "Daily Mega Vault: Watch 3 optional ads for +1,000 Free Diamonds (1x Daily)";
       }
       if (homeLbl) {
         homeLbl.textContent = st.stepsDone === 0 ? "⚡ 1K DROP" : `⚡ ${st.stepsDone}/3 · 1K`;
@@ -34822,12 +35098,16 @@
 
     function maybeAutoOpenApexDailyMegaVault() {
       try {
+        if (!isApexUltimate4kClaimed()) {
+          maybeAutoOpenApexUltimate4kDrop();
+          return;
+        }
         const home = document.getElementById("apexHomeScreen");
         if (!home || home.classList.contains("hidden")) return;
         const st = getApexDailyMegaState();
         if (st.stepsDone >= 3 || st.autoPrompted) return;
         if (getApexMatchesCompletedToday() < 2) return;
-        const busyIds = ["apexWave5ApologyModal", "apexGoldenBoxModal", "apexGoldenCinematicOverlay", "apexTourRoot"];
+        const busyIds = ["apexWave5ApologyModal", "apexGoldenBoxModal", "apexGoldenCinematicOverlay", "apexTourRoot", "apexUltimate4kDropModal"];
         for (const id of busyIds) {
           const el = document.getElementById(id);
           if (el && (el.classList.contains("open") || el.classList.contains("is-open"))) return;
@@ -40869,6 +41149,54 @@
 
       <button type="button" class="apex-event-cta cyan" id="apexApologyPrimaryCta" onclick="claimApexV117Wave5ApologyGift()">💎 CLAIM +200 DIAMONDS &amp; FREE REPAIR</button>
       <button type="button" class="apex-event-cta secondary" id="apexApologySecondaryCta" onclick="closeApexWave5ApologyModal()">LATER</button>
+    </div>
+  </div>
+
+  <!-- v1.1.8 ONE-TIME ULTIMATE +4,000 DIAMOND DROP MODAL (3 OPT-IN ADS · GONE FOREVER ONCE CLAIMED) -->
+  <div id="apexUltimate4kDropModal" class="apex-event-modal-backdrop" onclick="if(event.target===this)closeApexUltimate4kDropModal();">
+    <div class="apex-event-modal-card apex-u4k-card">
+      <button type="button" class="apex-event-close" onclick="closeApexUltimate4kDropModal()" aria-label="Close">✕</button>
+      <div class="apex-u4k-hero">
+        <img src="assets/ui/ultimate_4k_vault_art.jpg?v=u4k1" alt="Ultimate 4,000 Diamond Vault" />
+        <div class="apex-u4k-hero-fade"></div>
+        <div class="apex-u4k-onetime-pill">🔥 ONE-TIME ONLY · NEVER REPEATS</div>
+      </div>
+      <div class="apex-u4k-body">
+        <div style="text-align:center;font-family:'Orbitron',sans-serif;font-size:0.58rem;font-weight:800;letter-spacing:0.15em;color:#7dd3fc;margin-bottom:3px;">EXCLUSIVE WELCOME &amp; SEASON 1 DROP</div>
+        <div class="apex-event-title" style="color:#fef08a;text-align:center;margin-bottom:5px;">ULTIMATE +4,000 💎 DROP</div>
+        <div class="apex-event-sub" style="text-align:center;margin-bottom:0;">
+          Watch <strong>3 quick optional ads</strong> (1 tap each) to unlock <strong>+4,000 Free Diamonds</strong> and supercharge your War-Rig!
+        </div>
+        <div class="apex-u4k-forever">⚠️ 1-TIME ACCOUNT OFFER — GONE FOREVER ONCE CLAIMED</div>
+
+        <div class="apex-mega-steps">
+          <div class="apex-mega-step is-active" id="apexU4kStepCard_1">
+            <div class="apex-mega-step-lbl">AD 1 OF 3</div>
+            <div class="apex-mega-step-val">+1,000 💎</div>
+            <div class="apex-mega-step-sub">Up Next</div>
+          </div>
+          <div class="apex-mega-step" id="apexU4kStepCard_2">
+            <div class="apex-mega-step-lbl">AD 2 OF 3</div>
+            <div class="apex-mega-step-val">+1,000 💎</div>
+            <div class="apex-mega-step-sub">Instant</div>
+          </div>
+          <div class="apex-mega-step" id="apexU4kStepCard_3">
+            <div class="apex-mega-step-lbl">AD 3 OF 3</div>
+            <div class="apex-mega-step-val">+2,000 💎</div>
+            <div class="apex-mega-step-sub">Ultimate Bonus!</div>
+          </div>
+        </div>
+
+        <div class="apex-mega-progress-track">
+          <div class="apex-mega-progress-fill" id="apexU4kProgressFill" style="width:5%;"></div>
+        </div>
+        <div id="apexU4kProgressTxt" style="font-family:'Rajdhani',sans-serif;font-size:0.78rem;font-weight:700;color:#94a3b8;text-align:center;margin-bottom:11px;">
+          Claimed 0 / 4,000 💎 · Progress saves if you pause between ads
+        </div>
+
+        <button type="button" class="apex-event-cta" id="apexU4kPrimaryCta" onclick="watchApexUltimate4kNextAd()">🎬 WATCH AD 1 OF 3 (+1,000 💎)</button>
+        <button type="button" class="apex-event-cta secondary" onclick="closeApexUltimate4kDropModal()">MAYBE LATER</button>
+      </div>
     </div>
   </div>
 
