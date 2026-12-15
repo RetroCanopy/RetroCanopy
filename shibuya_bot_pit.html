@@ -13585,6 +13585,96 @@
       border-color: rgba(56, 189, 248, 0.65);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 36px rgba(56, 189, 248, 0.2);
     }
+    .apex-event-modal-card.apology {
+      border-color: rgba(56, 189, 248, 0.78);
+      background:
+        radial-gradient(circle at 85% 8%, rgba(251, 191, 36, 0.16), transparent 45%),
+        radial-gradient(circle at 12% 92%, rgba(56, 189, 248, 0.16), transparent 48%),
+        linear-gradient(170deg, rgba(15, 23, 42, 0.98), rgba(6, 10, 20, 0.99));
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.88), 0 0 42px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .apex-apology-gift-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .apex-apology-gift-tile {
+      background: linear-gradient(160deg, rgba(56, 189, 248, 0.14), rgba(15, 23, 42, 0.85));
+      border: 1.5px solid rgba(56, 189, 248, 0.48);
+      border-radius: 15px;
+      padding: 12px 10px;
+      text-align: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .apex-apology-gift-tile.gold {
+      background: linear-gradient(160deg, rgba(251, 191, 36, 0.16), rgba(15, 23, 42, 0.85));
+      border-color: rgba(251, 191, 36, 0.52);
+    }
+    .apex-apology-gift-icon {
+      font-size: 1.75rem;
+      line-height: 1;
+      margin-bottom: 5px;
+    }
+    .apex-apology-gift-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: #e0f2fe;
+      letter-spacing: 0.03em;
+    }
+    .apex-apology-gift-tile.gold .apex-apology-gift-val {
+      color: #fde047;
+    }
+    .apex-apology-gift-lbl {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+    .apex-apology-notes {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 13px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+    .apex-apology-notes-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: #7dd3fc;
+      margin-bottom: 5px;
+    }
+    .apex-apology-notes ul {
+      margin: 0;
+      padding-left: 16px;
+    }
+    .apex-apology-notes li {
+      margin-bottom: 3px;
+    }
+    .apex-apology-claimed-banner {
+      display: none;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1.5px solid rgba(52, 211, 153, 0.55);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #6ee7b7;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+    .apex-apology-claimed-banner.show { display: block; }
     .apex-event-close {
       position: absolute;
       top: 12px;
@@ -16886,6 +16976,8 @@
         wagerAmount: 0,
         clearedLevels: [],
         skillRanks: {},
+        v117FirstBootSeen: true,
+        v117Wave5ApologyClaimed: true,
         updatedAt: Date.now()
       };
     }
@@ -16984,6 +17076,9 @@
       clearedLevels: [],
       ownedIds: [],
       skillRanks: {},
+      accountCreatedAt: null,
+      v117FirstBootSeen: false,
+      v117Wave5ApologyClaimed: false,
       activeSkillTab: "combat",
       selectedSkillId: "combat_c0_n0",
       activeShopSlot: "tire",
@@ -17034,6 +17129,8 @@
         clearedLevels: Array.isArray(state.clearedLevels) ? [...state.clearedLevels] : [],
         skillRanks: (state.skillRanks && typeof state.skillRanks === "object") ? { ...state.skillRanks } : {},
         lastDailyFree100Ts: Math.max(0, Number(state.lastDailyFree100Ts) || 0),
+        v117FirstBootSeen: true,
+        v117Wave5ApologyClaimed: Boolean(state.v117Wave5ApologyClaimed),
         updatedAt: Date.now()
       };
 
@@ -17148,6 +17245,9 @@
       state.clearedLevels = needsSeasonReset ? [] : (Array.isArray(bp.clearedLevels) ? [...bp.clearedLevels] : []);
       state.skillRanks = needsSeasonReset ? {} : ((bp.skillRanks && typeof bp.skillRanks === "object") ? { ...bp.skillRanks } : {});
       state.lastDailyFree100Ts = Math.max(0, Number(bp.lastDailyFree100Ts) || 0);
+      state.accountCreatedAt = record.created_at || record.accountCreatedAt || bp.accountCreatedAt || null;
+      state.v117FirstBootSeen = Boolean(bp.v117FirstBootSeen || record.v117FirstBootSeen);
+      state.v117Wave5ApologyClaimed = Boolean(bp.v117Wave5ApologyClaimed || record.v117Wave5ApologyClaimed);
       state.isAllInWager = false;
       // Set currentLevel to the next uncleared Quest (1..10)
       let nextQuest = 1;
@@ -17174,6 +17274,7 @@
       try { if (typeof onSocialPilotLogin === "function") onSocialPilotLogin(); } catch (e) { console.error("onSocialPilotLogin error:", e); }
       try { if (typeof recoverPendingGooglePlayPurchases === "function") recoverPendingGooglePlayPurchases(); } catch (e) { console.warn("recoverPendingGooglePlayPurchases error:", e); }
       try { if (typeof syncPilotAuthMenuLabels === "function") syncPilotAuthMenuLabels(); } catch (_) {}
+      try { if (typeof maybeTriggerV117Wave5ApologyGift === "function") maybeTriggerV117Wave5ApologyGift(); } catch (_) {}
     }
 
     const APEX_DEVICE_GUEST_KEY_STORAGE = "rc_apex_device_guest_key_v1";
@@ -17368,7 +17469,7 @@
             const cloudBp = row.bot_pit_data && Object.keys(row.bot_pit_data).length > 0
               ? row.bot_pit_data
               : (bpMap[row.username_key] || createDefaultAccountProgress(row.username, row.email, hashedPass));
-            bpMap[row.username_key] = { ...cloudBp, password: hashedPass, username: row.username, email: row.email };
+            bpMap[row.username_key] = { ...cloudBp, password: hashedPass, username: row.username, email: row.email, accountCreatedAt: row.created_at || null };
             saveBotPitAccountsMap(bpMap);
             applyAccountProgressToState(row.username_key, bpMap[row.username_key]);
             closePilotAuthGateModal();
@@ -17579,6 +17680,7 @@
                 ...row.bot_pit_data,
                 username: row.username || activeKey,
                 email: row.email || "",
+                accountCreatedAt: row.created_at || (bpMap[activeKey] && bpMap[activeKey].accountCreatedAt) || null,
                 password: row.password || (bpMap[activeKey] && bpMap[activeKey].password) || ""
               };
               saveBotPitAccountsMap(bpMap);
@@ -17751,11 +17853,11 @@
         badge: "🔥🐺 Q5 · 3-BOT SWARM", color: "#fb923c", mapId: "open_05_redrock",
         isQuantityChallenge: true, enemyCount: 3,
         xpReward: 220, diamondReward: 350, replayXp: 110, replayDiamonds: 150,
-        baseStats: { power: 46, speed: 56, agility: 56, hp: 580 },
-        loadout: { tire: "tire_15", wpn1: "wpn_01", wpn2: null, botAbil1: "bot_abil_01", botAbil2: null, wpnAbil: null },
+        baseStats: { power: 42, speed: 50, agility: 50, hp: 460 },
+        loadout: { tire: "tire_12", wpn1: null, wpn2: null, botAbil1: null, botAbil2: null, wpnAbil: null },
         swarmRoster: [
-          { name: "🐺 PACK-ALPHA", color: "#f97316", yOffset: -185, loadout: { tire: "tire_15", wpn1: "wpn_01", wpn2: null, botAbil1: "bot_abil_01", botAbil2: null, wpnAbil: null } },
-          { name: "🐺 PACK-BETA",  color: "#fbbf24", yOffset: 0,    loadout: { tire: "tire_17", wpn1: "wpn_01", wpn2: null, botAbil1: null, botAbil2: null, wpnAbil: null } },
+          { name: "🐺 PACK-ALPHA", color: "#f97316", yOffset: -185, loadout: { tire: "tire_12", wpn1: null, wpn2: null, botAbil1: null, botAbil2: null, wpnAbil: null } },
+          { name: "🐺 PACK-BETA",  color: "#fbbf24", yOffset: 0,    loadout: { tire: null, wpn1: null, wpn2: null, botAbil1: null, botAbil2: null, wpnAbil: null } },
           { name: "🐺 PACK-GAMMA", color: "#fb7185", yOffset: 185,  loadout: { tire: "tire_12", wpn1: "wpn_05", wpn2: null, botAbil1: null, botAbil2: null, wpnAbil: null } }
         ],
         desc: "Open-World Map: 🏜️ Red Rock Canyon Basin. Beat Quest 5 (1v3 Swarm) to unlock 💀 #5 Twin-V8 Bone Shaker!"
@@ -20006,7 +20108,8 @@
       speed = Math.max(15, speed);
       agility = Math.max(15, agility);
       const scaledBonusHp = bonusHp > 0 ? Math.round(bonusHp * 1.4) : bonusHp;
-      const maxHp = Math.max(850, Math.round((baseStats.hp || 1250) + scaledBonusHp));
+      const hpFloor = (!isPlayerBot && baseStats && Number(baseStats.hp) > 0 && Number(baseStats.hp) < 850) ? 260 : 850;
+      const maxHp = Math.max(hpFloor, Math.round((baseStats.hp || 1250) + scaledBonusHp));
 
       const effAttack = Math.round(power * 1.15 + speed * 0.35 + agility * 0.25);
       // Scaled for 3x3:00 Championship Rounds so bots trade tactical combinations over full rounds
@@ -22274,7 +22377,14 @@
         sim.timeLeft = 120.0;
         sim.maxRounds = 1;
 
-        const playerBot = createPhysicsBot(pStats, "player", state.pilotCallsign, "#ffd700", spawnPX, spawnY, 0, 1.0);
+        const curQuestParts = normalizePartIntegrity(state.partIntegrity);
+        const questTunedParts = {
+          tires: Math.max(85, curQuestParts.tires),
+          armor: Math.max(85, curQuestParts.armor),
+          weapon: Math.max(85, curQuestParts.weapon),
+          core: Math.max(85, curQuestParts.core)
+        };
+        const playerBot = createPhysicsBot(pStats, "player", state.pilotCallsign, "#ffd700", spawnPX, spawnY, 0, 1.0, questTunedParts);
 
         if (qSpec.isQuantityChallenge && Array.isArray(qSpec.packSpecs)) {
           const packBots = qSpec.packSpecs.map((pk, idx) => {
@@ -22309,7 +22419,14 @@
         const cpuObj = getActiveSimilarCpu();
         const eStats = computeBotCombatProfile(cpuObj.baseStats, cpuObj.loadout, false);
 
-        const playerBot = createPhysicsBot(pStats, "player", state.pilotCallsign, "#ffd700", spawnPX, spawnY, 0, 1.0);
+        const curQuestParts = normalizePartIntegrity(state.partIntegrity);
+        const questTunedParts = {
+          tires: Math.max(85, curQuestParts.tires),
+          armor: Math.max(85, curQuestParts.armor),
+          weapon: Math.max(85, curQuestParts.weapon),
+          core: Math.max(85, curQuestParts.core)
+        };
+        const playerBot = createPhysicsBot(pStats, "player", state.pilotCallsign, "#ffd700", spawnPX, spawnY, 0, 1.0, questTunedParts);
         const enemyBot  = createPhysicsBot(eStats, "enemy", cpuObj.name, cpuObj.color, spawnEX, spawnY, Math.PI, 1.0, state.partIntegrity);
         sim.bots = [playerBot, enemyBot];
 
@@ -22322,7 +22439,14 @@
         const chObj = getActivePvpOpponent();
         const eStats = computeBotCombatProfile(chObj.baseStats, chObj.loadout);
 
-        const playerBot = createPhysicsBot(pStats, "player", state.pilotCallsign, "#ffd700", spawnPX, spawnY, 0, 1.0);
+        const curQuestParts = normalizePartIntegrity(state.partIntegrity);
+        const questTunedParts = {
+          tires: Math.max(85, curQuestParts.tires),
+          armor: Math.max(85, curQuestParts.armor),
+          weapon: Math.max(85, curQuestParts.weapon),
+          core: Math.max(85, curQuestParts.core)
+        };
+        const playerBot = createPhysicsBot(pStats, "player", state.pilotCallsign, "#ffd700", spawnPX, spawnY, 0, 1.0, questTunedParts);
         const enemyBot  = createPhysicsBot(eStats, "enemy", chObj.callsign, chObj.color, spawnEX, spawnY, Math.PI, 1.0, chObj.partIntegrity || null);
         sim.bots = [playerBot, enemyBot];
 
@@ -23581,8 +23705,8 @@
         const staked = sim.escrowWager || 0;
         sim.escrowWager = 0;
 
-        // Persist real-time part wear from this battle onto the player's bot!
-        if (pBot && pBot.parts) {
+        // Persist real-time part wear from this battle onto the player's bot (never degrade parts on a Quest loss so retries stay fair!)
+        if (pBot && pBot.parts && !(state.gameMode === "quests" && !won)) {
           state.partIntegrity = normalizePartIntegrity(pBot.parts);
         }
 
@@ -24175,7 +24299,7 @@
           eb.y += ny * overlap * 0.5;
 
           if (pBot.clashCd <= 0 && eb.clashCd <= 0) {
-            pBot.clashCd = livingEnemies.length > 1 ? 12 : 20;
+            pBot.clashCd = livingEnemies.length > 1 ? 22 : 20;
             eb.clashCd = 20;
             const relSpeed = Math.hypot((pBot.vx || 0) - (eb.vx || 0), (pBot.vy || 0) - (eb.vy || 0));
             const isHeavyCrash = pBot.abilityState === "charging" || eb.abilityState === "charging" || relSpeed > 6.5;
@@ -24868,7 +24992,11 @@
         if (isCpuBattle) {
           m *= attacker.team === "player" ? 1.24 : 0.82;
         } else if (isQuestBattle && attacker.team === "enemy") {
-          m *= 1.08 + Math.max(0, (state.currentLevel - 1) * 0.048);
+          if (attacker.isPackBot) {
+            m *= 0.62 + Math.max(0, (state.currentLevel - 5) * 0.015);
+          } else {
+            m *= 1.08 + Math.max(0, (state.currentLevel - 1) * 0.048);
+          }
         }
         if (attacker.redlineActive) m *= 1.35;
         if (sim.suddenOverchargeActive) m *= 1.50;
@@ -28281,17 +28409,17 @@
 
     function computeBotMultipliersFromParts(parts) {
       const p = normalizePartIntegrity(parts);
-      // Armor affects starting HP cap (65% at 0 armor -> 100% at 100 armor) and defense multiplier
-      const hpCapMult = 0.65 + 0.35 * (p.armor / 100);
-      const armorDefMult = p.armor < 25 ? 0.60 : (p.armor < 60 ? 0.80 : 1.0);
-      const incomingVulnMult = p.armor < 25 ? 1.25 : (p.armor < 60 ? 1.08 : 1.0);
+      // Balanced Pit Crew wear curve: rewards repairs for peak PvP performance without trapping players in an unwinnable death spiral
+      const hpCapMult = 0.85 + 0.15 * (p.armor / 100);
+      const armorDefMult = p.armor < 25 ? 0.85 : (p.armor < 60 ? 0.92 : 1.0);
+      const incomingVulnMult = p.armor < 25 ? 1.08 : (p.armor < 60 ? 1.04 : 1.0);
       // Tires affect speed & turning
-      const speedMult = p.tires < 25 ? 0.50 : (p.tires < 60 ? 0.75 : (0.85 + 0.15 * (p.tires / 100)));
-      const turnMult = p.tires < 25 ? 0.62 : (p.tires < 60 ? 0.82 : 1.0);
+      const speedMult = p.tires < 25 ? 0.84 : (p.tires < 60 ? 0.92 : (0.95 + 0.05 * (p.tires / 100)));
+      const turnMult = p.tires < 25 ? 0.86 : (p.tires < 60 ? 0.93 : 1.0);
       // Weapon affects melee & ranged damage
-      const weaponDmgMult = p.weapon < 25 ? 0.35 : (p.weapon < 60 ? 0.75 : (0.85 + 0.15 * (p.weapon / 100)));
+      const weaponDmgMult = p.weapon < 25 ? 0.80 : (p.weapon < 60 ? 0.90 : (0.94 + 0.06 * (p.weapon / 100)));
       // Core affects cooldowns & stamina recovery
-      const cooldownRateMult = p.core < 25 ? 0.55 : (p.core < 60 ? 0.74 : 1.0);
+      const cooldownRateMult = p.core < 25 ? 0.85 : (p.core < 60 ? 0.92 : 1.0);
       return {
         hpCapMult,
         armorDefMult,
@@ -38110,11 +38238,130 @@
       }
     }
 
+    // =========================================================================
+    // v1.1.7 WAVE 5 HOTFIX APOLOGY GIFT (+200 DIAMONDS + FREE 100% RIG OVERHAUL)
+    // =========================================================================
+    const APEX_V117_APOLOGY_CUTOFF_MS = Date.parse("2026-12-16T05:00:00Z");
+    const APEX_V117_APOLOGY_DIAMONDS = 200;
+    let apexV117ApologyShownThisSession = false;
+
+    function getApexV117ApologyStorageKey() {
+      const pKey = (state && state.loggedInUserKey) ? String(state.loggedInUserKey).toLowerCase() : getApexPromoPlayerKey();
+      return "apex_v117_wave5_apology_claimed_" + pKey;
+    }
+
+    function hasClaimedV117Wave5Apology() {
+      if (state && state.v117Wave5ApologyClaimed) return true;
+      try {
+        if (localStorage.getItem(getApexV117ApologyStorageKey()) === "1") return true;
+      } catch (_) {}
+      return false;
+    }
+
+    function isPilotEligibleForV117Wave5Apology() {
+      if (!state || !state.loggedInUserKey) return false;
+      if (hasClaimedV117Wave5Apology()) return false;
+      const createdMs = state.accountCreatedAt ? Date.parse(state.accountCreatedAt) : NaN;
+      if (!Number.isNaN(createdMs) && createdMs <= APEX_V117_APOLOGY_CUTOFF_MS) {
+        return true;
+      }
+      const hadPriorActivity =
+        (Number(state.totalXpEarned) || 0) > 0 ||
+        (Array.isArray(state.clearedLevels) && state.clearedLevels.length > 0) ||
+        (Number(state.pvpWins) || 0) > 0 ||
+        (Number(state.pvpLosses) || 0) > 0 ||
+        (Array.isArray(state.ownedIds) && state.ownedIds.length > 0);
+      if (!state.v117FirstBootSeen && hadPriorActivity) {
+        return true;
+      }
+      return false;
+    }
+
+    function renderApexWave5ApologyModal() {
+      const claimed = hasClaimedV117Wave5Apology();
+      const banner = document.getElementById("apexApologyClaimedBanner");
+      const cta = document.getElementById("apexApologyPrimaryCta");
+      const sec = document.getElementById("apexApologySecondaryCta");
+      const pilotTag = document.getElementById("apexApologyPilotTag");
+      if (pilotTag) {
+        const cs = (state && state.pilotCallsign && !state.pilotCallsign.includes("LOGIN")) ? state.pilotCallsign : "EARLY PILOT";
+        pilotTag.textContent = `THANK YOU, ${cs}`;
+      }
+      if (banner) banner.classList.toggle("show", claimed);
+      if (cta) {
+        if (claimed) {
+          cta.textContent = "⚔️ CHALLENGE FIXED WAVE 5 NOW";
+          cta.onclick = () => {
+            closeApexWave5ApologyModal();
+            if (typeof openApexQuestsScreen === "function") openApexQuestsScreen(5);
+          };
+        } else {
+          cta.textContent = "💎 CLAIM +200 DIAMONDS & FREE REPAIR";
+          cta.onclick = claimApexV117Wave5ApologyGift;
+        }
+      }
+      if (sec) {
+        sec.textContent = claimed ? "CLOSE" : "LATER";
+      }
+    }
+
+    function openApexWave5ApologyModal() {
+      const m = document.getElementById("apexWave5ApologyModal");
+      if (!m) return;
+      renderApexWave5ApologyModal();
+      m.classList.add("open");
+    }
+
+    function closeApexWave5ApologyModal() {
+      const m = document.getElementById("apexWave5ApologyModal");
+      if (m) m.classList.remove("open");
+    }
+
+    function claimApexV117Wave5ApologyGift() {
+      if (hasClaimedV117Wave5Apology()) {
+        renderApexWave5ApologyModal();
+        return;
+      }
+      state.scrap = Math.max(0, Number(state.scrap) || 0) + APEX_V117_APOLOGY_DIAMONDS;
+      state.partIntegrity = { tires: 100, armor: 100, weapon: 100, core: 100 };
+      state.v117Wave5ApologyClaimed = true;
+      state.v117FirstBootSeen = true;
+      try { localStorage.setItem(getApexV117ApologyStorageKey(), "1"); } catch (_) {}
+      if (typeof clearRepairCooldownAndNotifyCancel === "function") {
+        try { clearRepairCooldownAndNotifyCancel(); } catch (_) {}
+      }
+      if (typeof persistWalletAndRig === "function") persistWalletAndRig();
+      if (typeof updatePlayerUI === "function") updatePlayerUI();
+      if (typeof syncApexHomeScreenStats === "function") syncApexHomeScreenStats();
+      if (typeof BotPitAudio !== "undefined") {
+        try { BotPitAudio.playVictoryFanfare(true); } catch (_) {
+          try { BotPitAudio.playCashChime(); } catch (__) {}
+        }
+      }
+      showShopToast(`💎 +${APEX_V117_APOLOGY_DIAMONDS} Diamonds & 100% Rig Overhaul claimed!`, "#38bdf8");
+      renderApexWave5ApologyModal();
+    }
+
+    function maybeTriggerV117Wave5ApologyGift() {
+      if (apexV117ApologyShownThisSession) return;
+      if (!isPilotEligibleForV117Wave5Apology()) return;
+      apexV117ApologyShownThisSession = true;
+      setTimeout(() => {
+        if (typeof sim !== "undefined" && sim && sim.running) return;
+        const gOpen = document.getElementById("apexGoldenBoxModal")?.classList.contains("open");
+        const tOpen = document.getElementById("apexTournamentModal")?.classList.contains("open");
+        const tourOpen = document.getElementById("apexTourRoot")?.classList.contains("open");
+        if (gOpen || tOpen || tourOpen) return;
+        openApexWave5ApologyModal();
+      }, 1150);
+    }
+
     // Boot live promo sync + real leaderboard fetch + 1-second tournament countdown ticker
     setTimeout(() => {
       syncApexPromosFromCloud(true);
       syncApexPromosUI();
       if (typeof fetchApexRealLeaderboardFromCloud === "function") fetchApexRealLeaderboardFromCloud(true);
+      if (typeof maybeTriggerV117Wave5ApologyGift === "function") maybeTriggerV117Wave5ApologyGift();
     }, 800);
     setInterval(() => {
       const tModal = document.getElementById("apexTournamentModal");
@@ -38183,6 +38430,45 @@
       <button type="button" class="apex-event-cta cyan" id="apexTrnRegisterBtn" onclick="registerForApexJan29Tournament()">🏆 LOCK IN MY CALLSIGN FOR JAN 29</button>
       <button type="button" class="apex-event-cta" onclick="closeApexTournamentModal();if(typeof openApexPvpScreen==='function')openApexPvpScreen();">⚔️ CLIMB PVP ELO NOW</button>
       <button type="button" class="apex-event-cta secondary" onclick="closeApexTournamentModal()">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- v1.1.7 WAVE 5 HOTFIX APOLOGY GIFT MODAL (EXISTING PILOTS) -->
+  <div id="apexWave5ApologyModal" class="apex-event-modal-backdrop" onclick="if(event.target===this)closeApexWave5ApologyModal();">
+    <div class="apex-event-modal-card apology">
+      <button type="button" class="apex-event-close" onclick="closeApexWave5ApologyModal()" aria-label="Close">✕</button>
+      <div class="apex-event-badge cyan">WAVE 5 HOTFIX · NOTE FROM THE DEV</div>
+      <div class="apex-event-title" style="color:#f8fafc;">SORRY ABOUT WAVE 5, PILOT!</div>
+      <div class="apex-event-sub" style="margin-bottom:10px;">
+        <strong id="apexApologyPilotTag" style="color:#fde047;">THANK YOU, EARLY PILOT</strong> — I caught a bug that made Wave 5's 3-bot swarm nearly 2× stronger than intended and penalized worn parts way too harshly.
+        <span style="display:block;margin-top:6px;color:#e2e8f0;">I'm an independent solo developer who cares a ton about this game and everyone playing early. Whenever something isn't right, I'll own it, fix it fast, and keep making it right however I can as we build <strong style="color:#7dd3fc;">Apex Wreckers</strong> into something great together. Here's a thank-you gift on the house!</span>
+      </div>
+
+      <div class="apex-apology-gift-grid">
+        <div class="apex-apology-gift-tile">
+          <div class="apex-apology-gift-icon">💎</div>
+          <div class="apex-apology-gift-val">+200 DIAMONDS</div>
+          <div class="apex-apology-gift-lbl">Added straight to your Vault</div>
+        </div>
+        <div class="apex-apology-gift-tile gold">
+          <div class="apex-apology-gift-icon">🛠️</div>
+          <div class="apex-apology-gift-val">100% REPAIR</div>
+          <div class="apex-apology-gift-lbl">Free Full Pit Crew Overhaul</div>
+        </div>
+      </div>
+
+      <div class="apex-apology-notes">
+        <div class="apex-apology-notes-title">WHAT WE FIXED IN THIS UPDATE</div>
+        <ul>
+          <li><strong>Wave 5 (1v3 Swarm) Rebalanced:</strong> Fixed the hidden HP floor &amp; scaled swarm damage fairly so you can unlock your 24K Golden Loot Box!</li>
+          <li><strong>Fair Pit Crew Wear:</strong> Softer part-wear penalties + Quest losses no longer wear down your rig.</li>
+        </ul>
+      </div>
+
+      <div id="apexApologyClaimedBanner" class="apex-apology-claimed-banner">✓ +200 DIAMONDS &amp; 100% RIG OVERHAUL CLAIMED!</div>
+
+      <button type="button" class="apex-event-cta cyan" id="apexApologyPrimaryCta" onclick="claimApexV117Wave5ApologyGift()">💎 CLAIM +200 DIAMONDS &amp; FREE REPAIR</button>
+      <button type="button" class="apex-event-cta secondary" id="apexApologySecondaryCta" onclick="closeApexWave5ApologyModal()">LATER</button>
     </div>
   </div>
 </body>
