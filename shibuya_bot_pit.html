@@ -13750,49 +13750,565 @@
       transition: width 0.4s ease;
     }
     .apex-golden-crate-stage {
-      border-radius: 16px;
-      border: 1px solid rgba(251, 191, 36, 0.38);
-      background: radial-gradient(circle at 50% 35%, rgba(251, 191, 36, 0.22), rgba(10, 12, 18, 0.92) 72%);
-      padding: 14px 12px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(251, 191, 36, 0.48);
+      background:
+        radial-gradient(circle at 50% 28%, rgba(251, 191, 36, 0.24), rgba(8, 11, 19, 0.96) 70%);
+      padding: 12px 12px 13px;
       text-align: center;
-      margin-bottom: 12px;
+      margin-bottom: 11px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 28px rgba(0, 0, 0, 0.5);
     }
-    .apex-golden-crate-icon {
-      font-size: 2.6rem;
-      line-height: 1;
-      margin-bottom: 6px;
-      display: inline-block;
-      transition: transform 0.15s ease;
+    .apex-golden-hero-frame {
+      width: 124px;
+      height: 124px;
+      margin: 16px auto 8px;
+      border-radius: 18px;
+      padding: 3px;
+      background: linear-gradient(145deg, #fef08a, #d97706 55%, #fde047);
+      box-shadow: 0 0 28px rgba(251, 191, 36, 0.38), 0 10px 24px rgba(0, 0, 0, 0.72);
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .apex-golden-crate-stage.is-spinning .apex-golden-crate-icon {
-      animation: apexCrateShake 0.25s linear infinite;
+    .apex-golden-hero-img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      border-radius: 15px;
+      background: #070a12;
     }
-    @keyframes apexCrateShake {
-      0% { transform: rotate(-9deg) scale(1.06); }
-      50% { transform: rotate(9deg) scale(1.14); }
-      100% { transform: rotate(-9deg) scale(1.06); }
+    .apex-golden-stage-pill {
+      position: absolute;
+      top: 9px;
+      right: 10px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.54rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(253, 224, 71, 0.48);
+      background: rgba(10, 14, 24, 0.85);
+      color: #fde047;
+      cursor: pointer;
     }
+    .apex-golden-stat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 7px;
+    }
+    .apex-golden-stat-pills:empty { display: none; }
+    .apex-golden-stat-pill {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.60rem;
+      font-weight: 800;
+      color: #fef08a;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+    .apex-golden-sunburst {
+      position: absolute;
+      left: 50%;
+      top: 84px;
+      width: 300px;
+      height: 300px;
+      margin-left: -150px;
+      margin-top: -150px;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(253, 224, 71, 0.34) 0deg 12deg,
+        transparent 12deg 30deg
+      );
+      -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 18%, rgba(0,0,0,0) 70%);
+      mask-image: radial-gradient(circle, rgba(0,0,0,1) 18%, rgba(0,0,0,0) 70%);
+      transition: opacity 0.35s ease;
+      z-index: 1;
+    }
+    .apex-golden-crate-stage.is-cracked-open .apex-golden-sunburst,
+    .apex-golden-crate-stage.is-rising .apex-golden-sunburst,
+    .apex-golden-crate-stage.is-revealed .apex-golden-sunburst {
+      opacity: 1;
+      animation: apexSunburstSpin 9s linear infinite;
+    }
+    @keyframes apexSunburstSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .apex-golden-sparks-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 5;
+    }
+    .apex-golden-spark {
+      position: absolute;
+      left: 50%;
+      top: 84px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fef08a;
+      box-shadow: 0 0 10px #fbbf24, 0 0 18px #f59e0b;
+      opacity: 0;
+      animation: apexSparkFly var(--dur, 0.9s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes apexSparkFly {
+      0%   { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+      70%  { opacity: 0.95; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2); }
+    }
+    .apex-golden-burst-flash {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 38%, rgba(255, 253, 230, 0.98) 0%, rgba(251, 191, 36, 0.70) 38%, transparent 72%);
+      z-index: 6;
+    }
+    .apex-golden-crate-stage.is-bursting .apex-golden-burst-flash {
+      animation: apexGoldenBurst 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes apexGoldenBurst {
+      0% { opacity: 0.98; transform: scale(0.5); }
+      32% { opacity: 0.85; transform: scale(1.22); }
+      100% { opacity: 0; transform: scale(1.5); }
+    }
+    .apex-golden-hero-frame { z-index: 3; }
+    .apex-golden-crate-stage.is-pressurizing .apex-golden-hero-frame {
+      animation: apexCrateCharge 0.95s ease-in forwards;
+    }
+    @keyframes apexCrateCharge {
+      0%   { transform: scale(1.0) rotate(0deg); box-shadow: 0 0 26px rgba(251,191,36,0.45); }
+      20%  { transform: scale(1.03, 0.97) rotate(-4deg); }
+      40%  { transform: scale(0.98, 1.04) rotate(5deg); box-shadow: 0 0 38px rgba(253,224,71,0.72); }
+      60%  { transform: scale(1.07, 0.93) rotate(-6deg); }
+      80%  { transform: scale(1.10, 0.91) rotate(7deg); box-shadow: 0 0 54px rgba(254,240,138,0.95); }
+      92%  { transform: scale(1.14, 0.88) rotate(-4deg); filter: brightness(1.35); }
+      100% { transform: scale(1.18, 0.84) rotate(0deg); filter: brightness(1.65); }
+    }
+    .apex-golden-crate-stage.is-cracked-open .apex-golden-hero-frame {
+      animation: apexCratePopOpen 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes apexCratePopOpen {
+      0%   { transform: scale(1.22) translateY(-6px); filter: brightness(1.8); box-shadow: 0 0 65px rgba(254,240,138,1); }
+      45%  { transform: scale(1.06) translateY(-2px); filter: brightness(1.12); box-shadow: 0 0 46px rgba(253,224,71,0.88); }
+      100% { transform: scale(1.03) translateY(0); filter: brightness(1.0); box-shadow: 0 0 38px rgba(251,191,36,0.72); }
+    }
+    .apex-golden-crate-stage.is-rising .apex-golden-hero-frame {
+      animation: apexItemRiseOut 0.75s cubic-bezier(0.18, 0.9, 0.25, 1.08) forwards;
+    }
+    @keyframes apexItemRiseOut {
+      0%   { opacity: 0.2; transform: translateY(38px) scale(0.42); filter: brightness(2.2); }
+      55%  { opacity: 1; transform: translateY(-7px) scale(1.09); filter: brightness(1.2); box-shadow: 0 0 56px rgba(254,240,138,0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1.0); filter: brightness(1.0); box-shadow: 0 0 36px rgba(251,191,36,0.68); }
+    }
+    .apex-golden-crate-stage.is-revealed .apex-golden-hero-frame {
+      animation: apexWinnerPulse 2.0s ease-in-out infinite;
+    }
+    @keyframes apexWinnerPulse {
+      0%, 100% { box-shadow: 0 0 28px rgba(251, 191, 36, 0.55), 0 10px 24px rgba(0, 0, 0, 0.72); transform: scale(1.0); }
+      50% { box-shadow: 0 0 48px rgba(253, 224, 71, 0.92), 0 12px 28px rgba(0, 0, 0, 0.72); transform: scale(1.03); }
+    }
+
+    /* =========================================================================
+       FULL-SCREEN BLACK CINEMATIC 24K GOLDEN LOOT BOX OPENING THEATER (AAA 60 FPS)
+       ========================================================================= */
+    .apex-cin-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100350;
+      background: radial-gradient(ellipse at 50% 44%, #090b10 0%, #020305 58%, #000000 100%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 22px;
+      opacity: 0;
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+      text-align: center;
+      will-change: opacity;
+    }
+    .apex-cin-overlay.open { display: flex; }
+    .apex-cin-overlay.is-black { opacity: 1; }
+
+    .apex-cin-fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .apex-cin-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.96) 0%, rgba(254, 240, 138, 0.72) 24%, rgba(245, 158, 11, 0.30) 56%, transparent 84%);
+      will-change: transform, opacity;
+      z-index: 9;
+    }
+    .apex-cin-overlay.is-flashing .apex-cin-flash {
+      animation: apexCinFlash 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes apexCinFlash {
+      0%   { opacity: 0; transform: scale(0.75); }
+      14%  { opacity: 0.94; transform: scale(1.05); }
+      100% { opacity: 0; transform: scale(1.38); }
+    }
+
+    .apex-cin-stage {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .apex-cin-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      color: #e7c976;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      opacity: 0;
+      transform: translate3d(0, -10px, 0);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .apex-cin-kicker::before,
+    .apex-cin-kicker::after {
+      content: "";
+      width: 24px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(231, 201, 118, 0.7));
+    }
+    .apex-cin-kicker::after {
+      background: linear-gradient(270deg, transparent, rgba(231, 201, 118, 0.7));
+    }
+    .apex-cin-overlay.has-entered .apex-cin-kicker {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* Borderless 3D Floating Hero Stage — ZERO square picture-frame borders! */
+    .apex-cin-box-wrap {
+      width: 300px;
+      height: 300px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      opacity: 0;
+      transform: translate3d(0, 18px, 0) scale(0.86);
+      transition:
+        opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      will-change: transform, opacity, filter;
+      z-index: 4;
+    }
+    .apex-cin-floor-glow {
+      position: absolute;
+      left: 50%;
+      bottom: 22px;
+      width: 240px;
+      height: 44px;
+      margin-left: -120px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(245, 182, 56, 0.36) 0%, rgba(245, 158, 11, 0.12) 48%, transparent 74%);
+      filter: blur(8px);
+      pointer-events: none;
+      transition: transform 0.6s ease, opacity 0.6s ease;
+      z-index: 0;
+    }
+    .apex-cin-box-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      background: transparent;
+    }
+    .apex-cin-layer-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      will-change: transform, opacity, filter;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.85));
+    }
+    #apexCinImgClosed { opacity: 1; z-index: 1; }
+    #apexCinImgOpen   { opacity: 0; z-index: 2; transform: scale(1.04); }
+    #apexCinImgReward { opacity: 0; z-index: 3; transform: translate3d(0, 62px, 0) scale(0.45); }
+
+    .apex-cin-overlay.phase-fadein .apex-cin-box-wrap {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1.0);
+    }
+
+    /* Continuous weighted 3-shake anticipation curve */
+    .apex-cin-overlay.phase-shakes .apex-cin-box-wrap {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1.0);
+      animation: apexCinThreeShakes 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+    }
+    @keyframes apexCinThreeShakes {
+      0%   { transform: translate3d(0, 0, 0) scale(1.00, 1.00) rotate(0deg); filter: brightness(1.0); }
+      5%   { transform: translate3d(-4px, 0, 0) scale(1.02, 0.98) rotate(-2.8deg); }
+      11%  { transform: translate3d(4px, -1px, 0) scale(0.99, 1.01) rotate(3.0deg); }
+      16%  { transform: translate3d(-2px, 0, 0) scale(1.01, 0.99) rotate(-1.4deg); }
+      22%  { transform: translate3d(0, 0, 0) scale(1.00, 1.00) rotate(0deg); filter: brightness(1.06); }
+      33%  { transform: translate3d(0, 0, 0) scale(1.00, 1.00) rotate(0deg); }
+      38%  { transform: translate3d(-7px, 1px, 0) scale(1.04, 0.96) rotate(-4.8deg); filter: brightness(1.14); }
+      44%  { transform: translate3d(7px, -2px, 0) scale(0.97, 1.03) rotate(5.0deg); }
+      50%  { transform: translate3d(-4px, 1px, 0) scale(1.03, 0.97) rotate(-3.2deg); }
+      56%  { transform: translate3d(2px, 0, 0) scale(0.99, 1.01) rotate(1.5deg); }
+      61%  { transform: translate3d(0, 0, 0) scale(1.01, 0.99) rotate(0deg); filter: brightness(1.18); }
+      69%  { transform: translate3d(0, 0, 0) scale(1.02, 0.98) rotate(0deg); }
+      74%  { transform: translate3d(-9px, 1px, 0) scale(1.07, 0.93) rotate(-6.4deg); filter: brightness(1.26); }
+      79%  { transform: translate3d(9px, -2px, 0) scale(0.96, 1.05) rotate(6.6deg); filter: brightness(1.36); }
+      84%  { transform: translate3d(-7px, 2px, 0) scale(1.09, 0.91) rotate(-5.5deg); filter: brightness(1.48); }
+      89%  { transform: translate3d(6px, -1px, 0) scale(0.97, 1.04) rotate(4.4deg); filter: brightness(1.62); }
+      95%  { transform: translate3d(0, 6px, 0) scale(1.13, 0.87) rotate(-1deg); filter: brightness(1.82); }
+      100% { transform: translate3d(0, 9px, 0) scale(1.16, 0.84) rotate(0deg); filter: brightness(2.05); }
+    }
+
+    .apex-cin-overlay.phase-open .apex-cin-box-wrap {
+      opacity: 1;
+      animation: apexCinOpenPop 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .apex-cin-overlay.phase-open #apexCinImgClosed { opacity: 0; }
+    .apex-cin-overlay.phase-open #apexCinImgOpen   { opacity: 1; transform: scale(1.0); }
+    .apex-cin-overlay.phase-open .apex-cin-floor-glow { transform: scale(1.35); opacity: 0.95; }
+    @keyframes apexCinOpenPop {
+      0%   { transform: translate3d(0, 8px, 0) scale(1.15, 0.88); filter: brightness(2.0); }
+      28%  { transform: translate3d(0, -10px, 0) scale(1.06, 1.04); filter: brightness(1.22); }
+      68%  { transform: translate3d(0, 2px, 0) scale(1.01, 0.99); filter: brightness(1.04); }
+      100% { transform: translate3d(0, 0, 0) scale(1.02, 1.02); filter: brightness(1.0); }
+    }
+
+    .apex-cin-overlay.phase-pop .apex-cin-box-wrap {
+      opacity: 1;
+      animation: apexCinRewardFrame 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .apex-cin-overlay.phase-pop #apexCinImgClosed { opacity: 0; }
+    .apex-cin-overlay.phase-pop #apexCinImgOpen   { opacity: 0; transform: translate3d(0, 28px, 0) scale(0.92); transition: opacity 0.5s ease, transform 0.65s ease; }
+    .apex-cin-overlay.phase-pop #apexCinImgReward {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1.0);
+      filter: drop-shadow(0 20px 36px rgba(245, 182, 56, 0.35)) drop-shadow(0 16px 24px rgba(0, 0, 0, 0.9));
+      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.18, 1.16, 0.32, 1);
+    }
+    @keyframes apexCinRewardFrame {
+      0%   { transform: translate3d(0, 6px, 0) scale(0.96); filter: brightness(1.75); }
+      46%  { transform: translate3d(0, -10px, 0) scale(1.06); filter: brightness(1.14); }
+      100% { transform: translate3d(0, 0, 0) scale(1.0); filter: brightness(1.0); }
+    }
+
+    .apex-cin-overlay.phase-ready .apex-cin-box-wrap {
+      opacity: 1;
+      animation: apexCinFloatIdle 3.2s ease-in-out infinite;
+    }
+    .apex-cin-overlay.phase-ready #apexCinImgClosed { opacity: 0; }
+    .apex-cin-overlay.phase-ready #apexCinImgOpen   { opacity: 0; }
+    .apex-cin-overlay.phase-ready #apexCinImgReward {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1.0);
+      filter: drop-shadow(0 22px 38px rgba(245, 182, 56, 0.34)) drop-shadow(0 14px 22px rgba(0, 0, 0, 0.92));
+    }
+    @keyframes apexCinFloatIdle {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50%      { transform: translate3d(0, -7px, 0); }
+    }
+
+    .apex-cin-status {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.12rem;
+      font-weight: 900;
+      letter-spacing: 0.09em;
+      background: linear-gradient(180deg, #fffbeb 0%, #fde68a 48%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-top: 4px;
+      filter: drop-shadow(0 4px 18px rgba(245, 158, 11, 0.4));
+      min-height: 1.4em;
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .apex-cin-overlay.has-entered .apex-cin-status {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    .apex-cin-desc {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: rgba(226, 232, 240, 0.86);
+      line-height: 1.42;
+      margin-top: 8px;
+      max-width: 332px;
+      min-height: 2.6em;
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.12s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+    }
+    .apex-cin-overlay.phase-pop .apex-cin-desc,
+    .apex-cin-overlay.phase-ready .apex-cin-desc {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    .apex-cin-stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 14px;
+      min-height: 28px;
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+    }
+    .apex-cin-overlay.phase-pop .apex-cin-stats,
+    .apex-cin-overlay.phase-ready .apex-cin-stats {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    .apex-cin-stats .apex-golden-stat-pill {
+      font-size: 0.64rem;
+      letter-spacing: 0.08em;
+      padding: 4px 11px;
+      background: rgba(18, 22, 32, 0.82);
+      border: 1px solid rgba(231, 201, 118, 0.42);
+      color: #fef3c7;
+    }
+    .apex-cin-continue-wrap {
+      width: 100%;
+      margin-top: 26px;
+      opacity: 0;
+      transform: translate3d(0, 16px, 0);
+      pointer-events: none;
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .apex-cin-overlay.phase-ready .apex-cin-continue-wrap {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      pointer-events: auto;
+    }
+    .apex-cin-continue-btn {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 14px;
+      border: 1px solid rgba(254, 243, 199, 0.78);
+      background: linear-gradient(135deg, #f7e1a0 0%, #d49b27 52%, #f3d078 100%);
+      color: #090b10;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      box-shadow: 0 0 36px rgba(212, 155, 39, 0.42), 0 12px 28px rgba(0, 0, 0, 0.75);
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+    .apex-cin-continue-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -65%;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+      animation: apexBtnSheen 2.8s ease-in-out infinite;
+    }
+    @keyframes apexBtnSheen {
+      0%, 55% { left: -65%; }
+      100%    { left: 135%; }
+    }
+    .apex-cin-continue-btn:active { transform: scale(0.97); }
     .apex-golden-pool-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin: 10px 0 12px;
+      gap: 7px;
+      margin: 7px 0 11px;
     }
     .apex-golden-pool-chip {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(251, 191, 36, 0.24);
-      border-radius: 10px;
-      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.05), rgba(10, 14, 24, 0.88));
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 12px;
+      padding: 5px 7px 5px 5px;
       text-align: left;
       font-family: 'Rajdhani', sans-serif;
-      font-size: 0.74rem;
-      line-height: 1.2;
+      font-size: 0.72rem;
+      line-height: 1.15;
+      cursor: pointer;
+      transition: border-color 0.16s ease, transform 0.16s ease, background 0.16s ease;
+    }
+    .apex-golden-pool-chip:active { transform: scale(0.97); }
+    .apex-golden-pool-thumb {
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      background: #070a12;
+    }
+    .apex-golden-pool-info {
+      min-width: 0;
+      flex: 1;
     }
     .apex-golden-pool-chip strong {
       display: block;
       color: #fde047;
-      font-size: 0.72rem;
+      font-size: 0.62rem;
       font-family: 'Orbitron', sans-serif;
+      letter-spacing: 0.04em;
+    }
+    .apex-golden-pool-name {
+      display: block;
+      color: #f8fafc;
+      font-weight: 700;
+      font-size: 0.74rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .apex-golden-pool-stat {
+      display: block;
+      color: #7dd3fc;
+      font-size: 0.66rem;
+      font-weight: 700;
+    }
+    .apex-golden-pool-chip.is-inspecting {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.16);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.3);
     }
     .apex-golden-pool-chip.is-winner {
       border-color: #fde047;
@@ -17729,7 +18245,7 @@
 
     function getTransparentSlotThumb(item) {
       if (!item) return "";
-      if (item.img && (item.img.includes("garage_parts") || item.img.includes("addons_120"))) {
+      if (item.img && (item.img.includes("garage_parts") || item.img.includes("addons_120") || item.img.includes("golden_founders"))) {
         return item.img;
       }
       if (item.thumbRef) {
@@ -21155,7 +21671,7 @@
 
       let rawItems = window.BOT_ADDONS_CATALOG[sd.cat] || [];
       const allowed5Ids = FEATURED_POOL_BY_SLOT[slotKey] || [];
-      let items = rawItems.filter(it => allowed5Ids.includes(it.id));
+      let items = rawItems.filter(it => allowed5Ids.includes(it.id) && (!it.isGoldenFounder || state.ownedIds.includes(it.id)));
       items = [...items].sort((a, b) => (a.cost || 0) - (b.cost || 0));
 
       updateShopLiveDeltaUI();
@@ -21293,12 +21809,18 @@
 
       const item = findAddonById(itemId);
       const sd = SLOT_DEFS.find(s => s.key === slotKey);
-      showShopToast(`🔩 ATTACHED ${item ? item.code : itemId} TO ${sd ? sd.label : slotKey}!`, "#34d399");
+      showShopToast(`🔩 ATTACHED ${item ? (item.name || item.code || itemId) : itemId} TO ${sd ? sd.label : slotKey}!`, "#34d399");
     }
 
     function buyAndEquip(slotKey, itemId, cost) {
       const price = Number(cost) || 0;
       const item = findAddonById(itemId);
+
+      if (item && item.isGoldenFounder && !state.ownedIds.includes(itemId)) {
+        if (typeof openApexGoldenBoxModal === "function") openApexGoldenBoxModal();
+        showShopToast("👑 Exclusive to the Wave 5 24K Golden Loot Box!", "#fde047");
+        return;
+      }
 
       if (!state.ownedIds.includes(itemId)) {
         if (state.scrap < price) {
@@ -34795,7 +35317,7 @@
         const isOwned = Array.isArray(state.ownedIds) && state.ownedIds.includes(item.id);
         const priceNum = Number(item.cost) || 250;
         const mountKey = item.mountRef || item.simRef || (typeof resolveMountKey === "function" ? resolveMountKey(item.id) : "wpn_01");
-        const artUrl = `assets/ui/garage_parts/part_art_${mountKey}.jpg?v=u120`;
+        const artUrl = (item.isGoldenFounder && item.img) ? item.img : `assets/ui/garage_parts/part_art_${mountKey}.jpg?v=u120`;
         const loadMode = Math.abs(idx - apexGarageFocusedIdx) <= 2 ? "eager" : "lazy";
         const statPill = getApexGaragePrimaryStatPill(item);
         const traitPill = item.traitBadge || (item.tier || "TIER 1").toUpperCase();
@@ -37705,7 +38227,8 @@
         name: "24K GOLD APEX TITAN TIRES", dynamicRole: "24K GOLD APEX TITAN TIRES",
         cost: 0, tier: "Founder 24K", mkLabel: "24K FOUNDER", traitBadge: "24K LIMITED",
         simRef: "tire_20", mountRef: "tire_20", isDynamicPick: true, isGoldenFounder: true,
-        img: "assets/ui/garage_parts/part_art_tire_20.jpg?v=u120",
+        img: "assets/ui/golden_founders/gold_tire_01.jpg?v=g24k",
+        topStat: "+18 SPD/AGI · +75 HP",
         stats: { speed: 18, agility: 18, hp: 75, power: 12 },
         effect: "Forged 24K gold founders tread delivers elite drift traction, +18 SPD/AGI, and heavy ram stability.",
         strength: "Forged 24K gold founders tread delivers elite drift traction, +18 SPD/AGI, and heavy ram stability.",
@@ -37716,7 +38239,8 @@
         name: "24K GOLD EMPEROR RIP-SAW", dynamicRole: "24K GOLD EMPEROR RIP-SAW",
         cost: 0, tier: "Founder 24K", mkLabel: "24K FOUNDER", traitBadge: "24K LIMITED",
         simRef: "wpn_20", mountRef: "wpn_20", isDynamicPick: true, isGoldenFounder: true,
-        img: "assets/ui/garage_parts/part_art_wpn_20.jpg?v=u120",
+        img: "assets/ui/golden_founders/gold_wpn_01.jpg?v=g24k",
+        topStat: "+24 PWR · +80 HP",
         stats: { power: 24, hp: 80, agility: 10, speed: 6 },
         effect: "24K gold-plated front rip-saw shreds rival armor on clash with +24 PWR and +80 HP.",
         strength: "24K gold-plated front rip-saw shreds rival armor on clash with +24 PWR and +80 HP.",
@@ -37727,7 +38251,8 @@
         name: "24K GOLD SUNBURST TURRET", dynamicRole: "24K GOLD SUNBURST TURRET",
         cost: 0, tier: "Founder 24K", mkLabel: "24K FOUNDER", traitBadge: "24K LIMITED",
         simRef: "rng_20", mountRef: "rng_20", isDynamicPick: true, isGoldenFounder: true,
-        img: "assets/ui/garage_parts/part_art_rng_20.jpg?v=u120",
+        img: "assets/ui/golden_founders/gold_rng_01.jpg?v=g24k",
+        topStat: "+24 PWR · +70 HP",
         stats: { power: 24, hp: 70, speed: 8, agility: 8 },
         effect: "Gold-anodized roof rail-turret locks onto targets at long range with +24 PWR and precision tracking.",
         strength: "Gold-anodized roof rail-turret locks onto targets at long range with +24 PWR and precision tracking.",
@@ -37738,7 +38263,8 @@
         name: "24K GOLD HYPER-NITRO THRUSTER", dynamicRole: "24K GOLD HYPER-NITRO THRUSTER",
         cost: 0, tier: "Founder 24K", mkLabel: "24K FOUNDER", traitBadge: "24K LIMITED",
         simRef: "bot_abil_20", mountRef: "bot_abil_20", isDynamicPick: true, isGoldenFounder: true,
-        img: "assets/ui/garage_parts/part_art_bot_abil_20.jpg?v=u120",
+        img: "assets/ui/golden_founders/gold_bot_abil_01.jpg?v=g24k",
+        topStat: "+22 SPD · +16 AGI",
         stats: { speed: 22, agility: 16, hp: 65, power: 10 },
         effect: "24K twin afterburners ignite instant burst dashes and high-velocity ring-out shoves (+22 SPD, +16 AGI).",
         strength: "24K twin afterburners ignite instant burst dashes and high-velocity ring-out shoves (+22 SPD, +16 AGI).",
@@ -37749,7 +38275,8 @@
         name: "24K GOLD AEGIS NANO-SHIELD", dynamicRole: "24K GOLD AEGIS NANO-SHIELD",
         cost: 0, tier: "Founder 24K", mkLabel: "24K FOUNDER", traitBadge: "24K LIMITED",
         simRef: "def_abil_20", mountRef: "def_abil_20", isDynamicPick: true, isGoldenFounder: true,
-        img: "assets/ui/garage_parts/part_art_def_abil_20.jpg?v=u120",
+        img: "assets/ui/golden_founders/gold_def_abil_01.jpg?v=g24k",
+        topStat: "+140 HP · +14 PWR",
         stats: { hp: 140, power: 14, agility: 8, speed: 6 },
         effect: "Reinforced 24K gold plasma barrier absorbs heavy collisions and boosts Max Hull by +140 HP.",
         strength: "Reinforced 24K gold plasma barrier absorbs heavy collisions and boosts Max Hull by +140 HP.",
@@ -37760,7 +38287,8 @@
         name: "24K GOLD SOLAR OVERDRIVE", dynamicRole: "24K GOLD SOLAR OVERDRIVE",
         cost: 0, tier: "Founder 24K", mkLabel: "24K FOUNDER", traitBadge: "24K LIMITED",
         simRef: "wpn_abil_20", mountRef: "wpn_abil_20", isDynamicPick: true, isGoldenFounder: true,
-        img: "assets/ui/garage_parts/part_art_wpn_abil_20.jpg?v=u120",
+        img: "assets/ui/golden_founders/gold_wpn_abil_01.jpg?v=g24k",
+        topStat: "+22 PWR · +12 SPD/AGI",
         stats: { power: 22, speed: 12, agility: 12, hp: 60 },
         effect: "Radiant 24K overdrive core supercharges weapon impact and combo multipliers (+22 PWR, +12 SPD/AGI).",
         strength: "Radiant 24K overdrive core supercharges weapon impact and combo multipliers (+22 PWR, +12 SPD/AGI).",
@@ -37942,6 +38470,48 @@
       } catch (_) {}
     }
 
+    const APEX_GOLDEN_CRATE_IMG = "assets/ui/golden_founders/golden_crate.jpg?v=g24k";
+    const APEX_GOLDEN_CRATE_OPEN_IMG = "assets/ui/golden_founders/golden_crate_open.jpg?v=g24k";
+    let apexGbInspectedItemId = null;
+
+    function spawnApexGoldenSparks(count) {
+      const layer = document.getElementById("apexGbSparks");
+      if (!layer) return;
+      layer.innerHTML = "";
+      const n = count || 24;
+      for (let i = 0; i < n; i++) {
+        const s = document.createElement("span");
+        s.className = "apex-golden-spark";
+        const angle = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.28;
+        const dist = 70 + Math.random() * 115;
+        const dx = Math.round(Math.cos(angle) * dist);
+        const dy = Math.round(Math.sin(angle) * dist - 18);
+        const sz = 4 + Math.round(Math.random() * 5);
+        s.style.width = sz + "px";
+        s.style.height = sz + "px";
+        s.style.setProperty("--dx", dx + "px");
+        s.style.setProperty("--dy", dy + "px");
+        s.style.setProperty("--dur", (0.65 + Math.random() * 0.45).toFixed(2) + "s");
+        layer.appendChild(s);
+      }
+    }
+
+    function formatGoldenItemStatPills(it) {
+      if (!it || !it.stats) return "";
+      const out = [];
+      if (it.stats.power) out.push(`+${it.stats.power} PWR`);
+      if (it.stats.hp) out.push(`+${it.stats.hp} HP`);
+      if (it.stats.speed) out.push(`+${it.stats.speed} SPD`);
+      if (it.stats.agility) out.push(`+${it.stats.agility} AGI`);
+      return out.map((s) => `<span class="apex-golden-stat-pill">${s}</span>`).join("");
+    }
+
+    function inspectApexGoldenItem(itemId) {
+      apexGbInspectedItemId = (apexGbInspectedItemId === itemId) ? null : itemId;
+      if (typeof BotPitAudio !== "undefined") { try { BotPitAudio.playCashChime(); } catch (_) {} }
+      renderApexGoldenBoxModalBody();
+    }
+
     function renderApexGoldenBoxModalBody() {
       const claim = apexPromoState.playerGoldenClaim || getLocalSavedGoldenClaim();
       const clearedW5 = hasPlayerClearedWave5();
@@ -37954,6 +38524,9 @@
       const barEl = document.getElementById("apexGbBarFill");
       const statusEl = document.getElementById("apexGbWaveStatus");
       const stageEl = document.getElementById("apexGbStage");
+      const heroImg = document.getElementById("apexGbHeroImg");
+      const stagePill = document.getElementById("apexGbStagePill");
+      const statPillsEl = document.getElementById("apexGbStatPills");
       const stageTitle = document.getElementById("apexGbStageTitle");
       const stageSub = document.getElementById("apexGbStageSub");
       const ctaBtn = document.getElementById("apexGbPrimaryCta");
@@ -37971,17 +38544,62 @@
       if (poolEl) {
         poolEl.innerHTML = APEX_GOLDEN_FOUNDER_ITEMS.map((it) => {
           const isWin = claim && claim.item_id === it.id;
-          return `<div class="apex-golden-pool-chip ${isWin ? "is-winner" : ""}">
-            <strong>${isWin ? "👑 " : "★ "}${it.slotLabel}</strong>
-            <span>${it.name.replace("24K GOLD ", "")}</span>
-          </div>`;
+          const isInsp = apexGbInspectedItemId === it.id;
+          const shortName = it.name.replace("24K GOLD ", "");
+          return `<button type="button" class="apex-golden-pool-chip ${isWin ? "is-winner" : ""} ${isInsp ? "is-inspecting" : ""}" onclick="inspectApexGoldenItem('${it.id}')">
+            <img class="apex-golden-pool-thumb" src="${it.img}" alt="${it.name}" loading="eager" />
+            <div class="apex-golden-pool-info">
+              <strong>${isWin ? "👑 " : "★ "}${it.slotLabel}</strong>
+              <span class="apex-golden-pool-name">${shortName}</span>
+              <span class="apex-golden-pool-stat">${it.topStat || "24K FOUNDER"}</span>
+            </div>
+          </button>`;
         }).join("");
+      }
+
+      const inspectedObj = apexGbInspectedItemId
+        ? APEX_GOLDEN_FOUNDER_ITEMS.find((x) => x.id === apexGbInspectedItemId)
+        : null;
+
+      if (inspectedObj) {
+        if (heroImg) { heroImg.src = inspectedObj.img; heroImg.alt = inspectedObj.name; }
+        if (stagePill) {
+          stagePill.style.display = "inline-block";
+          stagePill.textContent = claim ? "← MY DROP" : "← CRATE";
+          stagePill.onclick = () => inspectApexGoldenItem(null);
+        }
+        if (stageTitle) stageTitle.textContent = `★ ${inspectedObj.name}`;
+        if (stageSub) stageSub.textContent = inspectedObj.strength;
+        if (statPillsEl) statPillsEl.innerHTML = formatGoldenItemStatPills(inspectedObj);
+      } else if (claim) {
+        const wonObj = APEX_GOLDEN_FOUNDER_ITEMS.find((x) => x.id === claim.item_id) || APEX_GOLDEN_FOUNDER_ITEMS[0];
+        if (heroImg) { heroImg.src = wonObj.img; heroImg.alt = wonObj.name; }
+        if (stagePill) { stagePill.style.display = "inline-block"; stagePill.textContent = "24K UNLOCKED"; stagePill.onclick = null; }
+        if (stageTitle) stageTitle.textContent = `👑 FOUNDER #${claim.claim_number || 1}: ${wonObj.name}`;
+        if (stageSub) stageSub.textContent = wonObj.strength;
+        if (statPillsEl) statPillsEl.innerHTML = formatGoldenItemStatPills(wonObj);
+      } else if (rem <= 0) {
+        if (heroImg) { heroImg.src = APEX_GOLDEN_CRATE_IMG; heroImg.alt = "24K Golden Loot Crate"; }
+        if (stagePill) { stagePill.style.display = "inline-block"; stagePill.textContent = "SOLD OUT"; stagePill.onclick = null; }
+        if (stageTitle) stageTitle.textContent = "ALL 1,000 FOUNDERS BOXES CLAIMED";
+        if (stageSub) stageSub.textContent = "Stay tuned for the Jan 29 Top-Rated Championship Tournament!";
+        if (statPillsEl) statPillsEl.innerHTML = "";
+      } else if (clearedW5) {
+        if (heroImg) { heroImg.src = APEX_GOLDEN_CRATE_IMG; heroImg.alt = "24K Golden Loot Crate"; }
+        if (stagePill) { stagePill.style.display = "inline-block"; stagePill.textContent = "READY TO OPEN"; stagePill.onclick = null; }
+        if (stageTitle) stageTitle.textContent = "WAVE 5 CLEARED — CRATE UNLOCKED!";
+        if (stageSub) stageSub.textContent = "Tap any 24K drop below to inspect what's inside, or crack open your FREE Founders Crate!";
+        if (statPillsEl) statPillsEl.innerHTML = "";
+      } else {
+        if (heroImg) { heroImg.src = APEX_GOLDEN_CRATE_IMG; heroImg.alt = "24K Golden Loot Crate"; }
+        if (stagePill) { stagePill.style.display = "inline-block"; stagePill.textContent = "24K FOUNDER"; stagePill.onclick = null; }
+        if (stageTitle) stageTitle.textContent = "CLEAR WAVE 5 TO UNLOCK";
+        if (stageSub) stageSub.textContent = "Tap any 24K item below to preview what's inside. Beat Wave 5 to win 1 permanent Golden item (1-in-6 odds, free).";
+        if (statPillsEl) statPillsEl.innerHTML = "";
       }
 
       if (claim) {
         const wonObj = APEX_GOLDEN_FOUNDER_ITEMS.find((x) => x.id === claim.item_id) || APEX_GOLDEN_FOUNDER_ITEMS[0];
-        if (stageTitle) stageTitle.textContent = `👑 FOUNDER #${claim.claim_number || 1}: ${wonObj.name}`;
-        if (stageSub) stageSub.textContent = wonObj.strength;
         if (ctaBtn) {
           ctaBtn.disabled = false;
           ctaBtn.textContent = `⚡ EQUIP ${wonObj.slotLabel} IN GARAGE`;
@@ -37997,19 +38615,15 @@
           secBtn.onclick = closeApexGoldenBoxModal;
         }
       } else if (rem <= 0) {
-        if (stageTitle) stageTitle.textContent = "ALL 1,000 FOUNDERS BOXES CLAIMED";
-        if (stageSub) stageSub.textContent = "Stay tuned for the Jan 29 Top-Rated Championship Tournament!";
         if (ctaBtn) {
           ctaBtn.disabled = false;
           ctaBtn.textContent = "🏆 VIEW JAN 29 TOURNAMENT";
           ctaBtn.onclick = () => { closeApexGoldenBoxModal(); openApexTournamentModal(); };
         }
       } else if (clearedW5) {
-        if (stageTitle) stageTitle.textContent = "WAVE 5 CLEARED — CRATE UNLOCKED!";
-        if (stageSub) stageSub.textContent = "Tap below to open your FREE 24K Golden Loot Box (1-in-6 equal chance for a permanent Golden Vehicle Item).";
         if (ctaBtn) {
           ctaBtn.disabled = apexPromoState.claimingInFlight;
-          ctaBtn.textContent = apexPromoState.claimingInFlight ? "OPENING 24K CRATE..." : "🎁 OPEN GOLDEN LOOT BOX";
+          ctaBtn.textContent = apexPromoState.claimingInFlight ? "OPENING 24K CRATE..." : "⚡ CRACK OPEN 24K GOLDEN CRATE";
           ctaBtn.onclick = claimApexFounderGoldenBox;
         }
         if (secBtn) {
@@ -38017,8 +38631,6 @@
           secBtn.onclick = closeApexGoldenBoxModal;
         }
       } else {
-        if (stageTitle) stageTitle.textContent = "CLEAR WAVE 5 TO UNLOCK";
-        if (stageSub) stageSub.textContent = "Beat Quest 1 through Wave 5 (Quest 5) in Solo Campaign. First 1,000 pilots win 1 random permanent 24K Golden Vehicle Item (equal 1-in-6 odds, 100% free).";
         if (ctaBtn) {
           ctaBtn.disabled = false;
           ctaBtn.textContent = "⚔️ PLAY QUESTS (REACH WAVE 5)";
@@ -38038,6 +38650,8 @@
     function openApexGoldenBoxModal() {
       const m = document.getElementById("apexGoldenBoxModal");
       if (!m) return;
+      apexGbInspectedItemId = null;
+      try { const pre = new Image(); pre.src = APEX_GOLDEN_CRATE_OPEN_IMG; } catch (_) {}
       m.classList.add("open");
       renderApexGoldenBoxModalBody();
       syncApexPromosFromCloud(true);
@@ -38048,6 +38662,216 @@
       if (m) m.classList.remove("open");
     }
 
+    // 60 FPS AAA Volumetric Studio Lighting, Anamorphic Lens Flare & Gold Particle Engine
+    const apexCinFx = { rafId: null, particles: [], rings: [], active: false, w: 0, h: 0, cx: 0, cy: 0, ctx: null, beamIntensity: 0, targetBeam: 0, flareAlpha: 0 };
+
+    function getGoldenCutoutUrl(imgUrl) {
+      if (!imgUrl) return "assets/ui/golden_founders/golden_crate_cut.png?v=g24k2";
+      return imgUrl.replace(/\.jpg(\?.*)?$/i, "_cut.png?v=g24k2");
+    }
+
+    function startApexCinCanvasFx() {
+      const cvs = document.getElementById("apexCinFxCanvas");
+      if (!cvs) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = window.innerWidth || 412;
+      const h = window.innerHeight || 915;
+      cvs.width = Math.round(w * dpr);
+      cvs.height = Math.round(h * dpr);
+      const ctx = cvs.getContext("2d");
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      apexCinFx.ctx = ctx;
+      apexCinFx.w = w;
+      apexCinFx.h = h;
+      apexCinFx.cx = w * 0.5;
+      apexCinFx.cy = h * 0.41;
+      apexCinFx.particles = [];
+      apexCinFx.rings = [];
+      apexCinFx.beamIntensity = 0;
+      apexCinFx.targetBeam = 0.28;
+      apexCinFx.flareAlpha = 0;
+      apexCinFx.active = true;
+
+      for (let i = 0; i < 34; i++) {
+        apexCinFx.particles.push({
+          kind: "mote",
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.25,
+          vy: -0.22 - Math.random() * 0.48,
+          r: 0.9 + Math.random() * 1.9,
+          alpha: 0.16 + Math.random() * 0.45,
+          life: 9999,
+          maxLife: 9999
+        });
+      }
+
+      if (apexCinFx.rafId) cancelAnimationFrame(apexCinFx.rafId);
+      const tick = () => {
+        if (!apexCinFx.active) return;
+        const c = apexCinFx.ctx;
+        const { w: W, h: H, cx, cy } = apexCinFx;
+        c.clearRect(0, 0, W, H);
+
+        apexCinFx.beamIntensity += (apexCinFx.targetBeam - apexCinFx.beamIntensity) * 0.06;
+        apexCinFx.flareAlpha *= 0.935;
+
+        // 1. Soft Photographic Volumetric Overhead Light & Golden Aura (zero hard polygon edges!)
+        const b = apexCinFx.beamIntensity;
+        if (b > 0.01) {
+          c.save();
+          // Feathered vertical volumetric pillar using soft horizontal + vertical radial ellipses
+          c.save();
+          c.translate(cx, cy * 0.52);
+          c.scale(0.52 + b * 0.14, 1.35);
+          const colGrad = c.createRadialGradient(0, 0, 8, 0, 0, 260);
+          colGrad.addColorStop(0, `rgba(254, 240, 138, ${(0.24 * b).toFixed(3)})`);
+          colGrad.addColorStop(0.45, `rgba(245, 178, 52, ${(0.10 * b).toFixed(3)})`);
+          colGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          c.fillStyle = colGrad;
+          c.beginPath();
+          c.arc(0, 0, 260, 0, Math.PI * 2);
+          c.fill();
+          c.restore();
+
+          // Soft ambient volumetric halo directly behind floating 3D subject
+          const halo = c.createRadialGradient(cx, cy, 10, cx, cy, 220 + b * 65);
+          halo.addColorStop(0, `rgba(255, 244, 196, ${(0.34 * b).toFixed(3)})`);
+          halo.addColorStop(0.36, `rgba(234, 169, 44, ${(0.15 * b).toFixed(3)})`);
+          halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+          c.fillStyle = halo;
+          c.fillRect(0, 0, W, H);
+          c.restore();
+        }
+
+        // 2. Anamorphic Horizontal Studio Lens Flare
+        if (apexCinFx.flareAlpha > 0.015) {
+          const fa = apexCinFx.flareAlpha;
+          c.save();
+          const fGrad = c.createLinearGradient(0, cy, W, cy);
+          fGrad.addColorStop(0, "rgba(254, 240, 138, 0)");
+          fGrad.addColorStop(0.32, `rgba(245, 188, 66, ${(0.38 * fa).toFixed(3)})`);
+          fGrad.addColorStop(0.5, `rgba(255, 255, 240, ${(0.92 * fa).toFixed(3)})`);
+          fGrad.addColorStop(0.68, `rgba(245, 188, 66, ${(0.38 * fa).toFixed(3)})`);
+          fGrad.addColorStop(1, "rgba(254, 240, 138, 0)");
+          c.fillStyle = fGrad;
+          c.fillRect(0, cy - 2.2, W, 4.4);
+          const fWide = c.createLinearGradient(0, cy, W, cy);
+          fWide.addColorStop(0, "rgba(245, 158, 11, 0)");
+          fWide.addColorStop(0.5, `rgba(253, 224, 71, ${(0.28 * fa).toFixed(3)})`);
+          fWide.addColorStop(1, "rgba(245, 158, 11, 0)");
+          c.fillStyle = fWide;
+          c.fillRect(0, cy - 18, W, 36);
+          c.restore();
+        }
+
+        // 3. Expanding Soft Golden Shockwave Rings
+        for (let i = apexCinFx.rings.length - 1; i >= 0; i--) {
+          const rg = apexCinFx.rings[i];
+          rg.r += (rg.maxR - rg.r) * 0.075;
+          rg.alpha *= 0.935;
+          if (rg.alpha < 0.015) { apexCinFx.rings.splice(i, 1); continue; }
+          c.save();
+          c.beginPath();
+          c.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+          c.strokeStyle = `rgba(254, 240, 138, ${rg.alpha.toFixed(3)})`;
+          c.lineWidth = rg.lw;
+          c.shadowColor = "#f59e0b";
+          c.shadowBlur = 18;
+          c.stroke();
+          c.restore();
+        }
+
+        // 4. Particles (ambient studio gold dust + physics sparks with smooth trails)
+        for (let i = apexCinFx.particles.length - 1; i >= 0; i--) {
+          const pt = apexCinFx.particles[i];
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          if (pt.kind === "mote") {
+            if (pt.y < -10) { pt.y = H + 10; pt.x = Math.random() * W; }
+            c.beginPath();
+            c.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+            c.fillStyle = `rgba(247, 225, 160, ${pt.alpha.toFixed(2)})`;
+            c.fill();
+          } else {
+            pt.vx *= 0.968;
+            pt.vy = pt.vy * 0.968 + 0.075;
+            pt.life--;
+            if (pt.life <= 0) { apexCinFx.particles.splice(i, 1); continue; }
+            const a = Math.max(0, Math.min(1, pt.life / pt.maxLife));
+            c.save();
+            c.beginPath();
+            c.moveTo(pt.x, pt.y);
+            c.lineTo(pt.x - pt.vx * 2.6, pt.y - pt.vy * 2.6);
+            c.strokeStyle = `rgba(254, 243, 199, ${(a * 0.92).toFixed(3)})`;
+            c.lineWidth = pt.r;
+            c.lineCap = "round";
+            c.shadowColor = "#f59e0b";
+            c.shadowBlur = 10;
+            c.stroke();
+            c.restore();
+          }
+        }
+        apexCinFx.rafId = requestAnimationFrame(tick);
+      };
+      apexCinFx.rafId = requestAnimationFrame(tick);
+    }
+
+    function burstApexCinCanvasFx(sparkCount, withRing, withFlare) {
+      if (!apexCinFx.active) return;
+      const cx = apexCinFx.cx;
+      const cy = apexCinFx.cy;
+      if (withFlare) apexCinFx.flareAlpha = 1.0;
+      if (withRing) {
+        apexCinFx.rings.push({ x: cx, y: cy, r: 42, maxR: 340, alpha: 0.78, lw: 3.2 });
+        apexCinFx.rings.push({ x: cx, y: cy, r: 18, maxR: 220, alpha: 0.55, lw: 1.8 });
+      }
+      const n = sparkCount || 48;
+      for (let i = 0; i < n; i++) {
+        const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.26;
+        const spd = 2.6 + Math.random() * 8.8;
+        const life = 44 + Math.floor(Math.random() * 38);
+        apexCinFx.particles.push({
+          kind: "spark",
+          x: cx + Math.cos(ang) * 14,
+          y: cy + Math.sin(ang) * 14,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.8,
+          r: 1.4 + Math.random() * 2.4,
+          life,
+          maxLife: life
+        });
+      }
+    }
+
+    function stopApexCinCanvasFx() {
+      apexCinFx.active = false;
+      if (apexCinFx.rafId) { cancelAnimationFrame(apexCinFx.rafId); apexCinFx.rafId = null; }
+      apexCinFx.particles = [];
+      apexCinFx.rings = [];
+    }
+
+    let apexCinPendingSlotKey = null;
+
+    function finishApexGoldenCinematicToGarage() {
+      stopApexCinCanvasFx();
+      const ov = document.getElementById("apexGoldenCinematicOverlay");
+      if (ov) {
+        ov.classList.remove("is-black", "has-entered", "phase-fadein", "phase-shakes", "phase-open", "phase-pop", "phase-ready", "is-flashing");
+        ov.classList.remove("open");
+      }
+      closeApexGoldenBoxModal();
+      const targetSlot = apexCinPendingSlotKey || "wpn1";
+      if (typeof openApexGarageScreen === "function") {
+        openApexGarageScreen(targetSlot);
+      }
+      showShopToast("👑 Tap EQUIP 24K GOLD in the Garage to mount your new drop!", "#fde047");
+      if (typeof maybeTriggerApexInAppReview === "function") {
+        maybeTriggerApexInAppReview("golden_box", true, 2200);
+      }
+    }
+
     async function claimApexFounderGoldenBox() {
       if (apexPromoState.claimingInFlight) return;
       if (!hasPlayerClearedWave5()) {
@@ -38056,38 +38880,106 @@
       }
       if (typeof ensurePilotLoggedIn === "function") ensurePilotLoggedIn();
       apexPromoState.claimingInFlight = true;
-      renderApexGoldenBoxModalBody();
-      if (typeof BotPitAudio !== "undefined") { try { BotPitAudio.playCashChime(); } catch (_) {} }
+      apexGbInspectedItemId = null;
 
-      // Random 1-in-6 pick (equal odds)
-      const picked = APEX_GOLDEN_FOUNDER_ITEMS[Math.floor(Math.random() * APEX_GOLDEN_FOUNDER_ITEMS.length)];
+      // True uniform random 1-in-6 pick (equal 16.67% odds)
+      const pickedIdx = Math.floor(Math.random() * APEX_GOLDEN_FOUNDER_ITEMS.length);
+      const picked = APEX_GOLDEN_FOUNDER_ITEMS[pickedIdx];
       const pKey = getApexPromoPlayerKey();
       const callsign = (state && state.pilotCallsign && !state.pilotCallsign.includes("LOGIN")) ? state.pilotCallsign : "FOUNDER PILOT";
 
-      await new Promise((r) => setTimeout(r, 1200));
+      // Start Supabase claim RPC in parallel
+      const rpcPromise = callApexSupabaseRpc("claim_founder_golden_box", {
+        p_player_key: pKey,
+        p_callsign: callsign,
+        p_item_id: picked.id,
+        p_item_name: picked.name
+      }).catch(() => null);
 
-      let claimResult = null;
-      try {
-        claimResult = await callApexSupabaseRpc("claim_founder_golden_box", {
-          p_player_key: pKey,
-          p_callsign: callsign,
-          p_item_id: picked.id,
-          p_item_name: picked.name
-        });
-      } catch (_) {}
+      const ov = document.getElementById("apexGoldenCinematicOverlay");
+      const imgClosed = document.getElementById("apexCinImgClosed");
+      const imgOpen = document.getElementById("apexCinImgOpen");
+      const imgReward = document.getElementById("apexCinImgReward");
+      const kicker = document.getElementById("apexCinKicker");
+      const statusEl = document.getElementById("apexCinStatus");
+      const descEl = document.getElementById("apexCinDesc");
+      const statsEl = document.getElementById("apexCinStats");
+      const contBtn = document.getElementById("apexCinContinueBtn");
 
-      apexPromoState.claimingInFlight = false;
+      const setCinPhase = (phaseCls) => {
+        if (!ov) return;
+        ov.classList.remove("phase-fadein", "phase-shakes", "phase-open", "phase-pop", "phase-ready");
+        void ov.offsetWidth;
+        if (phaseCls) ov.classList.add(phaseCls);
+      };
+      const triggerCinFlash = () => {
+        if (!ov) return;
+        ov.classList.remove("is-flashing");
+        void ov.offsetWidth;
+        ov.classList.add("is-flashing");
+      };
 
+      // Preload all 3 borderless 3D cutout layers into GPU memory before fade-in
+      if (imgClosed) imgClosed.src = getGoldenCutoutUrl(APEX_GOLDEN_CRATE_IMG);
+      if (imgOpen) imgOpen.src = getGoldenCutoutUrl(APEX_GOLDEN_CRATE_OPEN_IMG);
+      if (imgReward) imgReward.src = getGoldenCutoutUrl(picked.img);
+
+      // STEP 1: Smooth fade to pure black + start 60fps volumetric studio lighting & gold dust
+      closeApexGoldenBoxModal();
+      if (kicker) kicker.textContent = "FOUNDERS EDITION";
+      if (statusEl) statusEl.textContent = "24K GOLDEN VAULT";
+      if (descEl) descEl.textContent = "";
+      if (statsEl) statsEl.innerHTML = "";
+      if (ov) {
+        ov.classList.remove("is-black", "has-entered", "phase-fadein", "phase-shakes", "phase-open", "phase-pop", "phase-ready", "is-flashing");
+        ov.classList.add("open");
+        void ov.offsetWidth;
+        ov.classList.add("is-black");
+      }
+      startApexCinCanvasFx();
+      await new Promise((r) => setTimeout(r, 700));
+
+      // STEP 2: Borderless 3D 24K Golden Box slowly fades in out of darkness (1.2s)
+      if (ov) ov.classList.add("has-entered");
+      apexCinFx.targetBeam = 0.45;
+      setCinPhase("phase-fadein");
+      await new Promise((r) => setTimeout(r, 1220));
+
+      // STEP 3: Continuous weighted 3-shake anticipation timeline (2.4s)
+      setCinPhase("phase-shakes");
+      setTimeout(() => { if (typeof BotPitAudio !== "undefined") { try { BotPitAudio.playCashChime(); } catch (_) {} } apexCinFx.targetBeam = 0.62; burstApexCinCanvasFx(10, false, false); }, 130);
+      setTimeout(() => { if (typeof BotPitAudio !== "undefined") { try { BotPitAudio.playCashChime(); } catch (_) {} } apexCinFx.targetBeam = 0.85; burstApexCinCanvasFx(18, false, false); }, 910);
+      setTimeout(() => { if (typeof BotPitAudio !== "undefined") { try { BotPitAudio.playEngineRev(true); } catch (_) {} } apexCinFx.targetBeam = 1.25; burstApexCinCanvasFx(28, true, true); }, 1720);
+      await new Promise((r) => setTimeout(r, 2410));
+
+      const claimResult = await rpcPromise;
       if (claimResult && claimResult.sold_out) {
+        apexPromoState.claimingInFlight = false;
         apexPromoState.goldenRemaining = 0;
+        stopApexCinCanvasFx();
+        if (ov) ov.classList.remove("open", "is-black", "has-entered");
         showShopToast("All 1,000 Founders Golden Boxes have been claimed!", "#fbbf24");
-        renderApexGoldenBoxModalBody();
+        openApexGoldenBoxModal();
         syncApexPromosUI();
         return;
       }
 
       const finalItemId = (claimResult && claimResult.item_id) || picked.id;
       const finalItemObj = APEX_GOLDEN_FOUNDER_ITEMS.find((x) => x.id === finalItemId) || picked;
+      apexCinPendingSlotKey = finalItemObj.slotKey;
+      if (imgReward) { imgReward.src = getGoldenCutoutUrl(finalItemObj.img); imgReward.alt = finalItemObj.name; }
+
+      // STEP 4: Seamless crossfade to Borderless Wide-Open 3D Vault + Volumetric Pillar + Anamorphic Flare!
+      apexCinFx.targetBeam = 1.55;
+      setCinPhase("phase-open");
+      triggerCinFlash();
+      burstApexCinCanvasFx(56, true, true);
+      if (statusEl) statusEl.textContent = "VAULT UNLOCKED";
+      if (typeof BotPitAudio !== "undefined") { try { BotPitAudio.playCashChime(); } catch (_) {} }
+      await new Promise((r) => setTimeout(r, 1020));
+
+      // Persist permanent ownership right as reward emerges
+      apexPromoState.claimingInFlight = false;
       const claimObj = {
         claim_number: (claimResult && claimResult.claim_number) || 1,
         item_id: finalItemObj.id,
@@ -38099,24 +38991,31 @@
       } else {
         apexPromoState.goldenRemaining = Math.max(0, apexPromoState.goldenRemaining - 1);
       }
-
       apexPromoState.playerGoldenClaim = claimObj;
       saveLocalGoldenClaim(claimObj);
-
       if (!Array.isArray(state.ownedIds)) state.ownedIds = [];
       if (!state.ownedIds.includes(finalItemObj.id)) {
         state.ownedIds.push(finalItemObj.id);
       }
       if (typeof persistWalletAndRig === "function") persistWalletAndRig();
-      if (typeof BotPitAudio !== "undefined") { try { BotPitAudio.playVictoryFanfare(); } catch (_) {} }
-      showShopToast(`👑 FOUNDER #${claimObj.claim_number}! Unlocked ${finalItemObj.name}!`, "#fde047");
-
-      renderApexGoldenBoxModalBody();
       syncApexPromosUI();
-      // Peak-moment Play Store native review sheet right after opening the Wave-5 Golden Loot Box
-      if (typeof maybeTriggerApexInAppReview === "function") {
-        maybeTriggerApexInAppReview("golden_box", true, 2200);
-      }
+
+      // STEP 5: Borderless 3D 24K Gold Reward glides smoothly UP out of the golden light pillar!
+      apexCinFx.targetBeam = 1.1;
+      setCinPhase("phase-pop");
+      triggerCinFlash();
+      burstApexCinCanvasFx(66, true, true);
+      const numPad = String(claimObj.claim_number || 1).padStart(3, "0");
+      if (kicker) kicker.textContent = `FOUNDER #${numPad} · 24K LEGENDARY`;
+      if (statusEl) statusEl.textContent = finalItemObj.name;
+      if (descEl) descEl.textContent = finalItemObj.strength;
+      if (statsEl) statsEl.innerHTML = formatGoldenItemStatPills(finalItemObj);
+      if (contBtn) contBtn.textContent = "CONTINUE TO GARAGE";
+      if (typeof BotPitAudio !== "undefined") { try { BotPitAudio.playVictoryFanfare(true); } catch (_) {} }
+
+      await new Promise((r) => setTimeout(r, 960));
+      apexCinFx.targetBeam = 0.72;
+      setCinPhase("phase-ready");
     }
 
     function maybeTriggerApexInAppReview(reason, bypassCooldown, delayMs) {
@@ -38156,8 +39055,7 @@
       if (!hasPlayerClearedWave5()) return;
       if (apexPromoState.goldenRemaining <= 0) return;
       apexPromoState.wave5AutoPopped = true;
-      showShopToast("🎁 WAVE 5 CLEARED! Your FREE Founders Golden Loot Box is ready!", "#fde047");
-      openApexGoldenBoxModal();
+      claimApexFounderGoldenBox();
     }
 
     function renderApexTournamentModalBody() {
@@ -38389,12 +39287,19 @@
       </div>
 
       <div class="apex-golden-crate-stage" id="apexGbStage">
-        <div class="apex-golden-crate-icon">🎁</div>
-        <div id="apexGbStageTitle" style="font-family:'Orbitron',sans-serif;font-size:0.86rem;font-weight:900;color:#fde047;margin-bottom:4px;">CLEAR WAVE 5 TO UNLOCK</div>
-        <div id="apexGbStageSub" style="font-family:'Rajdhani',sans-serif;font-size:0.84rem;color:#cbd5e1;line-height:1.35;">Equal 1-in-6 chance for 1 of 6 permanent 24K Golden Items (100% Free).</div>
+        <div class="apex-golden-sunburst" id="apexGbSunburst"></div>
+        <div class="apex-golden-sparks-layer" id="apexGbSparks"></div>
+        <div class="apex-golden-burst-flash" id="apexGbBurstFlash"></div>
+        <button type="button" class="apex-golden-stage-pill" id="apexGbStagePill">24K FOUNDER</button>
+        <div class="apex-golden-hero-frame">
+          <img id="apexGbHeroImg" class="apex-golden-hero-img" src="assets/ui/golden_founders/golden_crate.jpg?v=g24k" alt="24K Golden Loot Crate" />
+        </div>
+        <div id="apexGbStageTitle" style="font-family:'Orbitron',sans-serif;font-size:0.84rem;font-weight:900;color:#fde047;margin-bottom:4px;">CLEAR WAVE 5 TO UNLOCK</div>
+        <div id="apexGbStageSub" style="font-family:'Rajdhani',sans-serif;font-size:0.82rem;color:#cbd5e1;line-height:1.32;">Tap any 24K drop below to inspect what's inside (equal 1-in-6 odds, 100% Free).</div>
+        <div id="apexGbStatPills" class="apex-golden-stat-pills"></div>
       </div>
 
-      <div style="font-family:'Orbitron',sans-serif;font-size:0.62rem;letter-spacing:0.1em;color:#94a3b8;margin-bottom:4px;">POSSIBLE 24K GOLDEN DROPS (EQUAL 1-IN-6 ODDS)</div>
+      <div style="font-family:'Orbitron',sans-serif;font-size:0.60rem;letter-spacing:0.09em;color:#94a3b8;margin-bottom:2px;">WHAT'S INSIDE — TAP ANY 24K DROP TO INSPECT (1-IN-6 ODDS)</div>
       <div class="apex-golden-pool-grid" id="apexGbPoolGrid"></div>
 
       <button type="button" class="apex-event-cta" id="apexGbPrimaryCta">⚔️ PLAY QUESTS (REACH WAVE 5)</button>
@@ -38469,6 +39374,29 @@
 
       <button type="button" class="apex-event-cta cyan" id="apexApologyPrimaryCta" onclick="claimApexV117Wave5ApologyGift()">💎 CLAIM +200 DIAMONDS &amp; FREE REPAIR</button>
       <button type="button" class="apex-event-cta secondary" id="apexApologySecondaryCta" onclick="closeApexWave5ApologyModal()">LATER</button>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN BLACK CINEMATIC 24K GOLDEN LOOT BOX OPENING THEATER (AAA 60 FPS) -->
+  <div id="apexGoldenCinematicOverlay" class="apex-cin-overlay" role="dialog" aria-modal="true" aria-label="24K Golden Loot Box Opening">
+    <canvas id="apexCinFxCanvas" class="apex-cin-fx-canvas"></canvas>
+    <div class="apex-cin-flash"></div>
+    <div class="apex-cin-stage">
+      <div class="apex-cin-kicker" id="apexCinKicker">FOUNDERS EDITION</div>
+      <div class="apex-cin-box-wrap" id="apexCinBoxWrap">
+        <div class="apex-cin-floor-glow"></div>
+        <div class="apex-cin-box-inner">
+          <img id="apexCinImgClosed" class="apex-cin-layer-img" src="assets/ui/golden_founders/golden_crate_cut.png?v=g24k2" alt="24K Golden Loot Box" />
+          <img id="apexCinImgOpen" class="apex-cin-layer-img" src="assets/ui/golden_founders/golden_crate_open_cut.png?v=g24k2" alt="Opened 24K Golden Loot Box" />
+          <img id="apexCinImgReward" class="apex-cin-layer-img" src="assets/ui/golden_founders/gold_wpn_01_cut.png?v=g24k2" alt="24K Golden Reward" />
+        </div>
+      </div>
+      <div class="apex-cin-status" id="apexCinStatus"></div>
+      <div class="apex-cin-desc" id="apexCinDesc"></div>
+      <div class="apex-cin-stats" id="apexCinStats"></div>
+      <div class="apex-cin-continue-wrap">
+        <button type="button" class="apex-cin-continue-btn" id="apexCinContinueBtn" onclick="finishApexGoldenCinematicToGarage()">CONTINUE TO GARAGE</button>
+      </div>
     </div>
   </div>
 </body>
