@@ -8218,14 +8218,17 @@
       min-height: 160px;
     }
 
-    /* Home Screen Sleek Rewarded Video Ad Pill (+250 Free Diamonds) */
+    /* Home Screen Sleek Rewarded Video Ad Row (+250 Free Diamonds + 1x Daily 1K Drop) */
     .apex-home-ad-row {
       display: flex;
+      align-items: center;
       justify-content: center;
+      gap: 7px;
       padding: 0 14px 9px;
     }
     .apex-home-ad-btn {
-      width: 100%;
+      flex: 1 1 auto;
+      min-width: 0;
       height: 38px;
       border-radius: 11px;
       border: 1px solid rgba(52, 211, 153, 0.52);
@@ -8239,10 +8242,131 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 12px;
+      padding: 0 10px;
       cursor: pointer;
       color: #f8fafc;
       transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .apex-home-mega-btn {
+      flex: 0 0 auto;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 11px;
+      border: 1px solid rgba(251, 191, 36, 0.68);
+      background: linear-gradient(135deg, rgba(58, 40, 10, 0.92) 0%, rgba(20, 14, 8, 0.96) 100%);
+      box-shadow:
+        0 8px 18px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(254, 240, 138, 0.35),
+        0 0 14px rgba(251, 191, 36, 0.22);
+      color: #fef08a;
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(0.56rem, 2.5vw, 0.66rem);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.16s ease;
+    }
+    .apex-home-mega-btn:active { transform: scale(0.96); }
+    .apex-home-mega-btn.hidden { display: none !important; }
+
+    /* Daily 1,000 Diamond Mega Vault Modal (3-Step Opt-In) */
+    .apex-mega-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin: 10px 0 12px;
+    }
+    .apex-mega-step {
+      border-radius: 12px;
+      padding: 9px 6px;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      transition: all 0.2s ease;
+    }
+    .apex-mega-step.is-active {
+      border-color: rgba(251, 191, 36, 0.82);
+      background: linear-gradient(160deg, rgba(251, 191, 36, 0.2), rgba(15, 23, 42, 0.92));
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.22);
+    }
+    .apex-mega-step.is-done {
+      border-color: rgba(52, 211, 153, 0.72);
+      background: rgba(16, 185, 129, 0.16);
+    }
+    .apex-mega-step-lbl {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.54rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+    }
+    .apex-mega-step.is-active .apex-mega-step-lbl { color: #fde047; }
+    .apex-mega-step.is-done .apex-mega-step-lbl { color: #6ee7b7; }
+    .apex-mega-step-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: #f8fafc;
+      margin-top: 3px;
+    }
+    .apex-mega-step-sub {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+    .apex-mega-progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+      margin-bottom: 11px;
+    }
+    .apex-mega-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #34d399, #fde047);
+      transition: width 0.35s ease;
+    }
+
+    /* PvP Screen Dual Opt-In Ad Row (+15% Boost | 1x Daily Rating Shield) */
+    .apex-pvp-ad-row {
+      width: 100%;
+      max-width: 390px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin: 8px auto 0;
+    }
+    .apex-pvp-ad-row .apex-prebattle-boost-pill {
+      margin: 0 !important;
+      width: 100% !important;
+      padding: 7px 6px !important;
+      font-size: 0.54rem !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      justify-content: center;
+    }
+    .apex-pvp-shield-pill {
+      border-color: rgba(56, 189, 248, 0.56) !important;
+      background: linear-gradient(90deg, rgba(8, 30, 52, 0.88), rgba(10, 20, 34, 0.94)) !important;
+      color: #bae6fd !important;
+    }
+    .apex-pvp-shield-pill.is-armed {
+      border-color: rgba(52, 211, 153, 0.85) !important;
+      background: linear-gradient(90deg, rgba(6, 56, 42, 0.9), rgba(8, 34, 28, 0.95)) !important;
+      color: #a7f3d0 !important;
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.28) !important;
+    }
+    .apex-pvp-shield-pill.is-used {
+      opacity: 0.58;
+      border-color: rgba(148, 163, 184, 0.32) !important;
     }
     .apex-home-ad-btn:active {
       transform: scale(0.985);
@@ -15114,15 +15238,18 @@
           <button type="button" class="apex-home-ad-btn" id="apexHomeFree250AdBtn" onclick="watchHomeFree250DiamondsAd()" title="Watch one short rewarded video ad for +250 Free Diamonds">
             <span class="apex-home-ad-left">
               <span class="apex-home-ad-play" aria-hidden="true">▶</span>
-              <span id="apexHomeFree250AdLabel">WATCH AD · FREE DIAMONDS</span>
+              <span id="apexHomeFree250AdLabel">WATCH AD · FREE</span>
             </span>
             <span class="apex-home-ad-reward">
               <svg width="13" height="12" viewBox="0 0 24 22" fill="none" aria-hidden="true">
                 <polygon points="5,1 19,1 23,7 12,21 1,7" fill="#38bdf8"/>
                 <polygon points="5,1 19,1 16,7 8,7" fill="#a5f3fc"/>
               </svg>
-              +250 FREE
+              +250
             </span>
+          </button>
+          <button type="button" class="apex-home-mega-btn" id="apexHomeMegaDropBtn" onclick="openApexDailyMegaVaultModal()" title="Daily Mega Vault: Watch 3 optional ads for +1,000 Free Diamonds (1x Daily)">
+            <span id="apexHomeMegaDropLbl">⚡ 1K DROP</span>
           </button>
         </div>
 
@@ -15455,11 +15582,16 @@
           <span class="apex-pvp-map-cta">CHANGE ›</span>
         </button>
 
-        <!-- Optional Pre-Battle Overdrive Boost Pill -->
-        <button type="button" class="apex-prebattle-boost-pill" id="apexPvpBoostAdBtn" onclick="watchPreBattleOverdriveBoostAd()">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          <span>WATCH AD · +15% HP &amp; OVERDRIVE NEXT FIGHT</span>
-        </button>
+        <!-- Optional Dual Pre-Battle Rewarded Ad Row (+15% HP Boost | 1x Daily Rating Shield) -->
+        <div class="apex-pvp-ad-row">
+          <button type="button" class="apex-prebattle-boost-pill" id="apexPvpBoostAdBtn" onclick="watchPreBattleOverdriveBoostAd()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>AD · +15% HP BOOST</span>
+          </button>
+          <button type="button" class="apex-prebattle-boost-pill apex-pvp-shield-pill" id="apexPvpShieldAdBtn" onclick="watchApexPvpRatingShieldAd()">
+            <span id="apexPvpShieldAdLbl">🛡️ AD · RATING SHIELD</span>
+          </button>
+        </div>
 
         <!-- Primary Electric-Cyan FIND MATCH Button + Floor Reflection -->
         <div class="apex-pvp-cta-area">
@@ -20271,17 +20403,22 @@
         };
       } else {
         const rewardRes = awardBattleXpAndDiamonds({ baseXp: 130, baseDiamonds: basePvpDiamonds, won: false, gritBonus: false });
-        state.elo = Math.max(800, state.elo - 16);
+        const shieldSaved = typeof consumeApexPvpRatingShield === "function" && consumeApexPvpRatingShield();
+        if (!shieldSaved) {
+          state.elo = Math.max(800, state.elo - 16);
+        }
         state.pvpLosses++;
         persistWalletAndRig();
         const lvlUpNote = rewardRes.leveledUp ? ` · 🎉 LVL UP TO LVL.${rewardRes.newLevel} (+${rewardRes.levelUpDiamonds} 💎)!` : "";
+        const shieldNote = shieldSaved ? " · 🛡️ RATING SHIELD SAVED -16 PTS!" : "";
         state.postMatchSummary = {
           tag: "🌐 LIVE ONLINE PVP RESULT",
           banner: `💥 DEFEATED BY ${chObj.callsign}`,
           color: "#ff2a55",
-          desc: `+${rewardRes.xpAdded} ⚡ XP · +${rewardRes.totalDiamondsAdded} 💎 (20% Loss Payout)${staked > 0 ? ' · -' + staked.toLocaleString() + ' 💎 Arena Stake' : ''}${lvlUpNote}`
+          desc: `+${rewardRes.xpAdded} ⚡ XP · +${rewardRes.totalDiamondsAdded} 💎 (20% Loss Payout)${staked > 0 ? ' · -' + staked.toLocaleString() + ' 💎 Arena Stake' : ''}${shieldNote}${lvlUpNote}`
         };
       }
+      if (typeof recordApexMatchCompletedToday === "function") recordApexMatchCompletedToday();
 
       if (livePvp.activeRoomId) {
         pitSpectator.activeMatches.delete(livePvp.activeRoomId);
@@ -25275,14 +25412,18 @@
               desc: `+⚡ ${rewardRes.xpEarned} XP · +💎 ${totalDiamonds.toLocaleString()} · +28 🏆 ELO${lvlUpNotice}`
             };
           } else {
-            state.elo = Math.max(800, state.elo - 16);
+            const shieldSaved = typeof consumeApexPvpRatingShield === "function" && consumeApexPvpRatingShield();
+            if (!shieldSaved) {
+              state.elo = Math.max(800, state.elo - 16);
+            }
             state.pvpLosses++;
             persistWalletAndRig();
+            const eloLossTxt = shieldSaved ? "🛡️ RATING SHIELD SAVED (-0 PTS)" : "-16 🏆 ELO";
             state.postMatchSummary = {
               tag: "🌐 LIVE ONLINE PVP RESULT",
               banner: `💥 DEFEATED BY ${chObj.callsign}`,
               color: "#ff2a55",
-              desc: `+⚡ ${rewardRes.xpEarned} XP · +💎 ${rewardRes.totalDiamondsAdded}${staked > 0 ? ' · -' + staked.toLocaleString() + ' 💎 Arena Stake' : ''} · -16 🏆 ELO${lvlUpNotice}`
+              desc: `+⚡ ${rewardRes.xpEarned} XP · +💎 ${rewardRes.totalDiamondsAdded}${staked > 0 ? ' · -' + staked.toLocaleString() + ' 💎 Arena Stake' : ''} · ${eloLossTxt}${lvlUpNotice}`
             };
           }
           if (!state.customFriendChallenger) {
@@ -25291,6 +25432,7 @@
         }
 
         if (state.postMatchSummary) {
+          if (typeof recordApexMatchCompletedToday === "function") recordApexMatchCompletedToday();
           const pMax = Math.max(1, Number(pBot && pBot.maxHp) || 1250);
           const eMax = Math.max(1, Number(eBot && eBot.maxHp) || 1250);
           const pCur = Math.max(0, Math.round(Number(pBot && pBot.hp) || 0));
@@ -34525,6 +34667,8 @@
       else if (opts && opts.garageRepair) msg = `🔧 FREE PIT REPAIR COMPLETE! 100% HULL + ${addAmt.toLocaleString()} 💎!`;
       else if (opts && opts.doubleVictory) msg = `🏆 2× VICTORY BONUS CLAIMED! +${addAmt.toLocaleString()} 💎 ADDED!`;
       else if (opts && opts.preBattleBoost) msg = `⚡ OVERDRIVE BOOST ARMED! +15% MAX HP & FULL OVERDRIVE NEXT FIGHT!`;
+      else if (opts && opts.pvpRatingShield) msg = `🛡️ PVP RATING SHIELD ARMED! YOUR NEXT RANKED LOSS IS PROTECTED (-0 PTS)!`;
+      else if (opts && opts.dailyMegaStep) msg = `⚡ DAILY MEGA VAULT (${opts.dailyMegaStep}/3)! +${addAmt.toLocaleString()} 💎 ADDED!`;
       else if (opts && opts.daily3x) msg = `🎁 3× DAILY BONUS CLAIMED! +${addAmt.toLocaleString()} 💎 ADDED (+300 TOTAL)!`;
       showShopToast(msg, "#34d399");
       if (typeof syncApexHomeScreenStats === "function") syncApexHomeScreenStats();
@@ -34551,7 +34695,241 @@
       } finally {
         apexHomeAdBusy = false;
         if (btn) btn.disabled = false;
-        if (lbl) lbl.textContent = "WATCH AD · FREE DIAMONDS";
+        if (lbl) lbl.textContent = "WATCH AD · FREE";
+      }
+    }
+
+    // =========================================================================
+    // v1.1.8 NON-INTRUSIVE OPT-IN REWARDED AD UPGRADES:
+    // 1) DAILY 1,000 DIAMOND MEGA VAULT (3 OPT-IN ADS, 1x DAILY)
+    // 2) TOURNAMENT PVP RATING SHIELD (1 OPT-IN AD, 1x DAILY — PROTECTS -16 LOSS)
+    // =========================================================================
+    function getApexTodayDateKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function getApexDailyMegaStorageKey() {
+      const uKey = (state && state.loggedInUserKey) ? String(state.loggedInUserKey).toLowerCase() : getApexPromoPlayerKey();
+      return `apex_daily_mega_vault_v1_${uKey}_${getApexTodayDateKey()}`;
+    }
+
+    function getApexDailyMegaState() {
+      try {
+        const raw = localStorage.getItem(getApexDailyMegaStorageKey());
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            return {
+              stepsDone: Math.max(0, Math.min(3, Number(parsed.stepsDone) || 0)),
+              autoPrompted: Boolean(parsed.autoPrompted)
+            };
+          }
+        }
+      } catch (_) {}
+      return { stepsDone: 0, autoPrompted: false };
+    }
+
+    function saveApexDailyMegaState(st) {
+      try {
+        localStorage.setItem(getApexDailyMegaStorageKey(), JSON.stringify({
+          stepsDone: Math.max(0, Math.min(3, Number(st.stepsDone) || 0)),
+          autoPrompted: Boolean(st.autoPrompted)
+        }));
+      } catch (_) {}
+    }
+
+    function recordApexMatchCompletedToday() {
+      try {
+        const k = `apex_matches_today_v1_${getApexTodayDateKey()}`;
+        const n = (Number(localStorage.getItem(k)) || 0) + 1;
+        localStorage.setItem(k, String(n));
+      } catch (_) {}
+    }
+
+    function getApexMatchesCompletedToday() {
+      try {
+        return Number(localStorage.getItem(`apex_matches_today_v1_${getApexTodayDateKey()}`)) || 0;
+      } catch (_) { return 0; }
+    }
+
+    function syncApexDailyMegaUI() {
+      const st = getApexDailyMegaState();
+      const homeBtn = document.getElementById("apexHomeMegaDropBtn");
+      const homeLbl = document.getElementById("apexHomeMegaDropLbl");
+      if (homeBtn) {
+        homeBtn.classList.toggle("hidden", st.stepsDone >= 3);
+      }
+      if (homeLbl) {
+        homeLbl.textContent = st.stepsDone === 0 ? "⚡ 1K DROP" : `⚡ ${st.stepsDone}/3 · 1K`;
+      }
+
+      const steps = [
+        { idx: 1, reward: 250, label: "AD 1 OF 3", sub: "Instant" },
+        { idx: 2, reward: 250, label: "AD 2 OF 3", sub: "Instant" },
+        { idx: 3, reward: 500, label: "AD 3 OF 3", sub: "Final Bonus!" }
+      ];
+      steps.forEach((s) => {
+        const card = document.getElementById(`apexMegaStepCard_${s.idx}`);
+        if (!card) return;
+        const isDone = st.stepsDone >= s.idx;
+        const isAct = st.stepsDone + 1 === s.idx;
+        card.classList.toggle("is-done", isDone);
+        card.classList.toggle("is-active", isAct);
+        const subEl = card.querySelector(".apex-mega-step-sub");
+        if (subEl) subEl.textContent = isDone ? "✓ Claimed" : (isAct ? "Up Next" : s.sub);
+      });
+
+      const earned = st.stepsDone === 0 ? 0 : (st.stepsDone === 1 ? 250 : (st.stepsDone === 2 ? 500 : 1000));
+      const fill = document.getElementById("apexMegaProgressFill");
+      if (fill) fill.style.width = `${Math.round((earned / 1000) * 100)}%`;
+
+      const progTxt = document.getElementById("apexMegaProgressTxt");
+      if (progTxt) {
+        progTxt.textContent = st.stepsDone >= 3
+          ? "✓ ALL +1,000 FREE DIAMONDS CLAIMED TODAY! RESETS TOMORROW."
+          : `Claimed ${earned.toLocaleString()} / 1,000 💎 Today · Each ad is optional & 1 tap`;
+      }
+
+      const cta = document.getElementById("apexMegaPrimaryCta");
+      if (cta) {
+        if (st.stepsDone >= 3) {
+          cta.textContent = "✓ DAILY 1,000 💎 VAULT COMPLETE!";
+          cta.disabled = true;
+          cta.style.opacity = "0.65";
+        } else {
+          const nextStep = st.stepsDone + 1;
+          const nextAmt = nextStep === 3 ? 500 : 250;
+          cta.textContent = nextStep === 3
+            ? `🎬 WATCH FINAL AD 3 OF 3 (+500 💎 BONUS!)`
+            : `🎬 WATCH AD ${nextStep} OF 3 (+${nextAmt} 💎)`;
+          cta.disabled = false;
+          cta.style.opacity = "1";
+        }
+      }
+    }
+
+    function openApexDailyMegaVaultModal() {
+      syncApexDailyMegaUI();
+      const m = document.getElementById("apexDailyMegaVaultModal");
+      if (m) m.classList.add("open");
+    }
+
+    function closeApexDailyMegaVaultModal() {
+      const m = document.getElementById("apexDailyMegaVaultModal");
+      if (m) m.classList.remove("open");
+    }
+
+    function maybeAutoOpenApexDailyMegaVault() {
+      try {
+        const home = document.getElementById("apexHomeScreen");
+        if (!home || home.classList.contains("hidden")) return;
+        const st = getApexDailyMegaState();
+        if (st.stepsDone >= 3 || st.autoPrompted) return;
+        if (getApexMatchesCompletedToday() < 2) return;
+        const busyIds = ["apexWave5ApologyModal", "apexGoldenBoxModal", "apexGoldenCinematicOverlay", "apexTourRoot"];
+        for (const id of busyIds) {
+          const el = document.getElementById(id);
+          if (el && (el.classList.contains("open") || el.classList.contains("is-open"))) return;
+        }
+        st.autoPrompted = true;
+        saveApexDailyMegaState(st);
+        openApexDailyMegaVaultModal();
+      } catch (_) {}
+    }
+
+    let apexMegaAdBusy = false;
+    async function watchApexDailyMegaVaultNextAd() {
+      if (apexMegaAdBusy) return;
+      const st = getApexDailyMegaState();
+      if (st.stepsDone >= 3) {
+        syncApexDailyMegaUI();
+        return;
+      }
+      const nextStep = st.stepsDone + 1;
+      const rewardAmt = nextStep === 3 ? 500 : 250;
+      apexMegaAdBusy = true;
+      const cta = document.getElementById("apexMegaPrimaryCta");
+      if (cta) { cta.disabled = true; cta.textContent = "LOADING REWARDED AD..."; }
+      try {
+        const ok = await watchAdMobRewardedVideo(rewardAmt, { dailyMegaStep: nextStep });
+        if (ok) {
+          st.stepsDone = nextStep;
+          st.autoPrompted = true;
+          saveApexDailyMegaState(st);
+          if (nextStep === 3) {
+            showShopToast("🏆 DAILY MEGA VAULT COMPLETE! +1,000 FREE DIAMONDS CLAIMED!", "#fde047");
+          }
+        }
+      } finally {
+        apexMegaAdBusy = false;
+        syncApexDailyMegaUI();
+      }
+    }
+
+    function getApexPvpShieldStorageKey() {
+      const uKey = (state && state.loggedInUserKey) ? String(state.loggedInUserKey).toLowerCase() : getApexPromoPlayerKey();
+      return `apex_pvp_rating_shield_v1_${uKey}_${getApexTodayDateKey()}`;
+    }
+
+    function getApexPvpShieldState() {
+      try {
+        const v = localStorage.getItem(getApexPvpShieldStorageKey());
+        if (v === "armed" || v === "used") return v;
+      } catch (_) {}
+      return "available";
+    }
+
+    function isApexPvpRatingShieldArmed() {
+      return getApexPvpShieldState() === "armed";
+    }
+
+    function consumeApexPvpRatingShield() {
+      if (!isApexPvpRatingShieldArmed()) return false;
+      try { localStorage.setItem(getApexPvpShieldStorageKey(), "used"); } catch (_) {}
+      syncApexPvpShieldPillUI();
+      return true;
+    }
+
+    function syncApexPvpShieldPillUI() {
+      const btn = document.getElementById("apexPvpShieldAdBtn");
+      const lbl = document.getElementById("apexPvpShieldAdLbl");
+      if (!btn || !lbl) return;
+      const status = getApexPvpShieldState();
+      btn.classList.toggle("is-armed", status === "armed");
+      btn.classList.toggle("is-used", status === "used");
+      if (status === "armed") {
+        btn.disabled = true;
+        lbl.textContent = "✓ SHIELD ARMED (-0 LOSS)";
+      } else if (status === "used") {
+        btn.disabled = true;
+        lbl.textContent = "✓ SHIELD USED TODAY";
+      } else {
+        btn.disabled = false;
+        lbl.textContent = "🛡️ AD · RATING SHIELD";
+      }
+    }
+
+    let apexPvpShieldBusy = false;
+    async function watchApexPvpRatingShieldAd() {
+      if (apexPvpShieldBusy) return;
+      if (getApexPvpShieldState() !== "available") {
+        syncApexPvpShieldPillUI();
+        return;
+      }
+      apexPvpShieldBusy = true;
+      const btn = document.getElementById("apexPvpShieldAdBtn");
+      const lbl = document.getElementById("apexPvpShieldAdLbl");
+      if (btn) btn.disabled = true;
+      if (lbl) lbl.textContent = "LOADING REWARDED AD...";
+      try {
+        const ok = await watchAdMobRewardedVideo(0, { pvpRatingShield: true });
+        if (ok) {
+          try { localStorage.setItem(getApexPvpShieldStorageKey(), "armed"); } catch (_) {}
+        }
+      } finally {
+        apexPvpShieldBusy = false;
+        syncApexPvpShieldPillUI();
       }
     }
 
@@ -34594,7 +34972,9 @@
             ? `100% FREE REPAIR + ${rewardAmt} 💎`
             : (opts && opts.preBattleBoost)
               ? `+15% MAX HP & OVERDRIVE BOOST`
-              : (opts && opts.doubleVictory)
+              : (opts && opts.pvpRatingShield)
+                ? `🛡️ PVP RATING SHIELD (NO -16 LOSS)`
+                : (opts && opts.doubleVictory)
                 ? `2× VICTORY BONUS (+${rewardAmt} 💎)`
                 : (opts && opts.daily3x)
                   ? `3× DAILY BONUS (+${rewardAmt} 💎)`
@@ -34992,8 +35372,12 @@
       }
       const el = document.getElementById("apexHomeScreen");
       if (el) el.classList.remove("hidden");
+      if (typeof syncApexDailyMegaUI === "function") syncApexDailyMegaUI();
       if (typeof maybeShowFirstTimeControlsTutorial === "function") {
         setTimeout(maybeShowFirstTimeControlsTutorial, 450);
+      }
+      if (typeof maybeAutoOpenApexDailyMegaVault === "function") {
+        setTimeout(maybeAutoOpenApexDailyMegaVault, 900);
       }
     }
 
@@ -35463,6 +35847,7 @@
       state.gameMode = "pvp";
       syncApexHomeScreenStats();
       syncApexPvpLobbyUI();
+      if (typeof syncApexPvpShieldPillUI === "function") syncApexPvpShieldPillUI();
       if (typeof renderArenaMapSelector === "function") renderArenaMapSelector();
       const el = document.getElementById("apexPvpScreen");
       if (el) el.classList.remove("hidden");
@@ -37955,9 +38340,13 @@
         el.classList.toggle("armed", armed);
         const sp = el.querySelector("span");
         if (sp) {
-          sp.textContent = armed
-            ? "OVERDRIVE ARMED · +15% HP NEXT FIGHT"
-            : "WATCH AD · +15% HP & OVERDRIVE NEXT FIGHT";
+          if (id === "apexPvpBoostAdBtn") {
+            sp.textContent = armed ? "✓ +15% HP ARMED" : "AD · +15% HP BOOST";
+          } else {
+            sp.textContent = armed
+              ? "OVERDRIVE ARMED · +15% HP NEXT FIGHT"
+              : "WATCH AD · +15% HP & OVERDRIVE NEXT FIGHT";
+          }
         }
       }
     }
@@ -40480,6 +40869,46 @@
 
       <button type="button" class="apex-event-cta cyan" id="apexApologyPrimaryCta" onclick="claimApexV117Wave5ApologyGift()">💎 CLAIM +200 DIAMONDS &amp; FREE REPAIR</button>
       <button type="button" class="apex-event-cta secondary" id="apexApologySecondaryCta" onclick="closeApexWave5ApologyModal()">LATER</button>
+    </div>
+  </div>
+
+  <!-- v1.1.8 DAILY 1,000 DIAMOND MEGA VAULT MODAL (3 OPT-IN ADS, 1x DAILY) -->
+  <div id="apexDailyMegaVaultModal" class="apex-event-modal-backdrop" onclick="if(event.target===this)closeApexDailyMegaVaultModal();">
+    <div class="apex-event-modal-card">
+      <button type="button" class="apex-event-close" onclick="closeApexDailyMegaVaultModal()" aria-label="Close">✕</button>
+      <div class="apex-event-badge">⚡ 1× DAILY BONUS · OPT-IN</div>
+      <div class="apex-event-title" style="color:#fef08a;">DAILY +1,000 💎 MEGA VAULT</div>
+      <div class="apex-event-sub">
+        Watch up to <strong>3 short optional ads</strong> today (1 tap each — never forced) to unlock <strong>+1,000 Free Diamonds</strong> straight into your Vault!
+      </div>
+
+      <div class="apex-mega-steps">
+        <div class="apex-mega-step is-active" id="apexMegaStepCard_1">
+          <div class="apex-mega-step-lbl">AD 1 OF 3</div>
+          <div class="apex-mega-step-val">+250 💎</div>
+          <div class="apex-mega-step-sub">Up Next</div>
+        </div>
+        <div class="apex-mega-step" id="apexMegaStepCard_2">
+          <div class="apex-mega-step-lbl">AD 2 OF 3</div>
+          <div class="apex-mega-step-val">+250 💎</div>
+          <div class="apex-mega-step-sub">Instant</div>
+        </div>
+        <div class="apex-mega-step" id="apexMegaStepCard_3">
+          <div class="apex-mega-step-lbl">AD 3 OF 3</div>
+          <div class="apex-mega-step-val">+500 💎</div>
+          <div class="apex-mega-step-sub">Final Bonus!</div>
+        </div>
+      </div>
+
+      <div class="apex-mega-progress-track">
+        <div class="apex-mega-progress-fill" id="apexMegaProgressFill" style="width:0%;"></div>
+      </div>
+      <div id="apexMegaProgressTxt" style="font-family:'Rajdhani',sans-serif;font-size:0.80rem;font-weight:700;color:#cbd5e1;text-align:center;margin-bottom:12px;">
+        Claimed 0 / 1,000 💎 Today · Each ad is optional &amp; 1 tap
+      </div>
+
+      <button type="button" class="apex-event-cta" id="apexMegaPrimaryCta" onclick="watchApexDailyMegaVaultNextAd()">🎬 WATCH AD 1 OF 3 (+250 💎)</button>
+      <button type="button" class="apex-event-cta secondary" onclick="closeApexDailyMegaVaultModal()">NOT NOW</button>
     </div>
   </div>
 

@@ -2,7 +2,7 @@
   "name": "Apex Wreckers: 3D Battle Cars",
   "short_name": "Apex Wreckers",
   "description": "Season 1: Build your 6-Slot 3D Combat Car with 120+ upgrades, unlock the Wave 5 24K Golden Vault, and compete in the 1,000-Slot Jan 29 Championship.",
-  "start_url": "./shibuya_bot_pit.html?app=1&v=117",
+  "start_url": "./shibuya_bot_pit.html?app=1&v=118",
   "scope": "./shibuya_bot_pit.html",
   "display": "standalone",
   "orientation": "any",
