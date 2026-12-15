@@ -7905,7 +7905,7 @@
     #apexHomeScreen .apex-home-ambient {
       position: absolute;
       inset: -24px;
-      background: url("assets/ui/home_showroom_03_bg.jpg") center center / cover no-repeat;
+      background: url("assets/ui/home_showroom_season1_bg.jpg") center center / cover no-repeat;
       filter: blur(28px) brightness(0.32) saturate(1.1);
       transform: scale(1.08);
       pointer-events: none;
@@ -7921,7 +7921,7 @@
       max-width: 100%;
       background:
         linear-gradient(180deg, rgba(4, 5, 8, 0.72) 0%, rgba(4, 5, 8, 0.06) 26%, rgba(4, 5, 8, 0.0) 56%, rgba(5, 7, 11, 0.76) 84%, rgba(5, 7, 11, 0.96) 100%),
-        url("assets/ui/home_showroom_03_bg.jpg") center 48% / cover no-repeat;
+        url("assets/ui/home_showroom_season1_bg.jpg") center 48% / cover no-repeat;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -8035,10 +8035,93 @@
       color: #ffffff;
     }
 
+    /* #1 Top Live Notification Ticker Strip (Frosted Luxury Pill under Topbar) */
+    .apex-home-live-ticker {
+      margin: 9px 14px 0;
+      min-height: 32px;
+      padding: 3px 10px 3px 6px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(16, 20, 30, 0.86) 0%, rgba(8, 10, 16, 0.94) 100%);
+      border: 1px solid rgba(245, 210, 122, 0.44);
+      box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(255, 246, 214, 0.2);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      position: relative;
+      z-index: 4;
+      overflow: hidden;
+    }
+    .apex-home-ticker-badge {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: linear-gradient(180deg, #fef08a 0%, #eab308 100%);
+      color: #090d16;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.50rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      padding: 3px 7px;
+      border-radius: 999px;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.35);
+    }
+    .apex-home-ticker-badge-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #047857;
+      animation: apexTourneyDotPulse 1.5s infinite;
+    }
+    .apex-home-ticker-items {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .apex-home-ticker-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 2px 3px;
+      margin: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(0.68rem, 3.05vw, 0.78rem);
+      font-weight: 700;
+      line-height: 1.1;
+      white-space: nowrap;
+      color: #f8fafc;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+    .apex-home-ticker-btn:active { transform: scale(0.96); opacity: 0.85; }
+    .apex-home-ticker-btn.gold { color: #fde68a; }
+    .apex-home-ticker-btn.gold.is-ready {
+      color: #fef08a;
+      text-shadow: 0 0 10px rgba(250, 204, 21, 0.75);
+    }
+    .apex-home-ticker-btn.tourney { color: #bae6fd; }
+    .apex-home-ticker-sep {
+      flex: 0 0 auto;
+      color: rgba(255, 255, 255, 0.28);
+      font-weight: 800;
+      font-size: 0.75rem;
+      pointer-events: none;
+    }
+
     /* Metallic Silver-to-24K-Gold Title Logo */
     .apex-home-logo-wrap {
       text-align: center;
-      padding: clamp(18px, 3.4vh, 34px) 16px 0;
+      padding: clamp(10px, 2vh, 22px) 16px 0;
       position: relative;
       z-index: 3;
       pointer-events: none;
@@ -8078,11 +8161,132 @@
       padding-left: 0.32em;
       white-space: nowrap;
     }
+    .apex-home-season-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .apex-home-season-line {
+      width: clamp(34px, 11vw, 56px);
+      height: 1px;
+      background: linear-gradient(90deg, rgba(245, 210, 122, 0) 0%, rgba(245, 210, 122, 0.78) 100%);
+    }
+    .apex-home-season-line.right {
+      background: linear-gradient(90deg, rgba(245, 210, 122, 0.78) 0%, rgba(245, 210, 122, 0) 100%);
+    }
+    .apex-home-season-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 15px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(44, 34, 15, 0.88) 0%, rgba(14, 12, 9, 0.94) 100%);
+      border: 1px solid rgba(245, 210, 122, 0.68);
+      box-shadow:
+        0 4px 18px rgba(0, 0, 0, 0.78),
+        0 0 20px rgba(245, 197, 66, 0.25),
+        inset 0 1px 0 rgba(255, 246, 214, 0.4);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .apex-home-season-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #fde047;
+      box-shadow: 0 0 8px rgba(253, 224, 71, 0.95);
+    }
+    .apex-home-season-text {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(0.70rem, 3vw, 0.86rem);
+      letter-spacing: 0.28em;
+      padding-left: 0.28em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #fffbe8 0%, #f7d982 52%, #c99636 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.9));
+    }
 
     /* Open Hero Showroom Center */
     .apex-home-hero-spacer {
       flex: 1;
       min-height: 160px;
+    }
+
+    /* Home Screen Sleek Rewarded Video Ad Pill (+250 Free Diamonds) */
+    .apex-home-ad-row {
+      display: flex;
+      justify-content: center;
+      padding: 0 14px 9px;
+    }
+    .apex-home-ad-btn {
+      width: 100%;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid rgba(52, 211, 153, 0.52);
+      background: linear-gradient(90deg, rgba(6, 36, 28, 0.88) 0%, rgba(10, 22, 34, 0.92) 55%, rgba(6, 32, 38, 0.90) 100%);
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(167, 243, 208, 0.24),
+        0 0 16px rgba(16, 185, 129, 0.16);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      cursor: pointer;
+      color: #f8fafc;
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .apex-home-ad-btn:active {
+      transform: scale(0.985);
+      border-color: rgba(110, 231, 183, 0.88);
+    }
+    .apex-home-ad-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+    .apex-home-ad-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(0.60rem, 2.7vw, 0.72rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #ecfdf5;
+    }
+    .apex-home-ad-play {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      color: #04130d;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.45);
+    }
+    .apex-home-ad-reward {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.48);
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(0.62rem, 2.75vw, 0.72rem);
+      font-weight: 900;
+      color: #7dd3fc;
+      white-space: nowrap;
     }
 
     /* Bottom Action Cluster: Smoked-Glass QUESTS & PVP Cards + 4-Icon Dock */
@@ -8176,18 +8380,19 @@
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
     }
 
-    /* Bottom 5-Icon Dock: GARAGE · FIGHT · LIVE · SKILLS · SHOP */
+    /* Bottom 6-Icon Dock: GARAGE · FIGHT · TOURNEY · LIVE · SKILLS · SHOP */
     .apex-home-dock {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       background: linear-gradient(180deg, rgba(18, 22, 30, 0.88) 0%, rgba(8, 10, 14, 0.98) 100%);
       border-top: 1px solid rgba(255, 255, 255, 0.16);
       box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.65);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      padding: 10px 6px max(11px, env(safe-area-inset-bottom));
+      padding: 9px 3px max(10px, env(safe-area-inset-bottom));
     }
     .apex-home-dock-btn {
+      position: relative;
       background: transparent;
       border: none;
       color: #f1f5f9;
@@ -8195,25 +8400,456 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      padding: 4px 2px;
+      gap: 4px;
+      padding: 4px 1px;
       cursor: pointer;
       transition: transform 0.14s ease, color 0.16s ease, opacity 0.16s ease;
     }
     .apex-home-dock-btn svg {
-      width: 23px;
-      height: 23px;
+      width: 21px;
+      height: 21px;
       fill: currentColor;
       filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.7));
     }
     .apex-home-dock-btn span {
       font-family: 'Rajdhani', 'Orbitron', sans-serif;
-      font-size: 0.64rem;
+      font-size: 0.57rem;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       color: rgba(235, 240, 248, 0.92);
+      white-space: nowrap;
     }
+    .apex-dock-tourney-dot {
+      position: absolute;
+      top: 2px;
+      right: calc(50% - 14px);
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8, 0 0 14px rgba(56, 189, 248, 0.75);
+      animation: apexTourneyDotPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes apexTourneyDotPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50%      { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    /* =========================================================================
+       DEDICATED JAN 29 CHAMPIONSHIP TOURNAMENT TAB (#apexTourneyScreen)
+       ========================================================================= */
+    #apexTourneyScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 99986;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.22), transparent 46%),
+        radial-gradient(circle at 85% 24%, rgba(251, 191, 36, 0.12), transparent 42%),
+        linear-gradient(180deg, #070b14 0%, #05070e 100%);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #apexTourneyScreen.hidden { display: none !important; }
+    .apex-trn-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 6px 14px 16px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .apex-trn-hero {
+      border-radius: 18px;
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      background:
+        radial-gradient(circle at 88% 14%, rgba(251, 191, 36, 0.16), transparent 44%),
+        linear-gradient(160deg, rgba(15, 25, 44, 0.94), rgba(8, 12, 22, 0.98));
+      padding: 13px 14px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+    .apex-trn-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .apex-trn-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.55rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      border-radius: 999px;
+      padding: 3px 8px;
+    }
+    .apex-trn-live-dot {
+      width: 6px;
+      height: 6px;
+      flex: 0 0 6px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+      animation: apexTourneyDotPulse 1.5s infinite;
+    }
+    .apex-trn-date-pill {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.55rem;
+      font-weight: 900;
+      letter-spacing: 0.07em;
+      white-space: nowrap;
+      color: #fde047;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      border-radius: 999px;
+      padding: 3px 8px;
+    }
+    .apex-trn-hero-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.06rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #f8fafc;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+    .apex-trn-hero-sub {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      line-height: 1.32;
+      margin-bottom: 10px;
+    }
+    .apex-trn-cd-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .apex-trn-cd-box {
+      background: rgba(6, 10, 19, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      border-radius: 12px;
+      padding: 7px 4px;
+      text-align: center;
+    }
+    .apex-trn-cd-box strong {
+      display: block;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #e0f2fe;
+      line-height: 1.1;
+    }
+    .apex-trn-cd-box span {
+      display: block;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.52rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: #7dd3fc;
+      margin-top: 2px;
+    }
+    .apex-trn-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+    .apex-trn-you-meta {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.80rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      line-height: 1.25;
+    }
+    .apex-trn-you-meta strong {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.70rem;
+      color: #fde047;
+    }
+    .apex-trn-you-badge {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.58rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.85);
+      color: #cbd5e1;
+    }
+    .apex-trn-you-badge.is-entered {
+      border-color: rgba(52, 211, 153, 0.6);
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+    }
+    .apex-trn-cta-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+    .apex-trn-cta-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(125, 211, 252, 0.72);
+      background: linear-gradient(135deg, #7dd3fc 0%, #0284c7 100%);
+      color: #041019;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.32);
+    }
+    .apex-trn-cta-btn.gold {
+      border-color: rgba(254, 240, 138, 0.75);
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
+      color: #090d16;
+      box-shadow: 0 6px 20px rgba(251, 191, 36, 0.28);
+    }
+    .apex-trn-cta-btn:active { transform: scale(0.98); }
+
+    .apex-trn-panel {
+      background: linear-gradient(175deg, rgba(15, 22, 36, 0.94), rgba(8, 12, 20, 0.98));
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .apex-trn-panel.hidden { display: none !important; }
+    .apex-trn-tracker-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .apex-trn-tracker-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #7dd3fc;
+    }
+    .apex-trn-refresh-btn {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.56rem;
+      font-weight: 800;
+      color: #e2e8f0;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+      padding: 3px 9px;
+      cursor: pointer;
+    }
+    .apex-trn-progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin: 6px 0 8px;
+    }
+    .apex-trn-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #fde047);
+      transition: width 0.4s ease;
+    }
+    .apex-trn-tracker-sub {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .apex-trn-roster-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .apex-trn-roster-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+    .apex-trn-roster-row.is-you {
+      border-color: rgba(56, 189, 248, 0.65);
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .apex-trn-roster-row.is-top3 {
+      border-color: rgba(251, 191, 36, 0.44);
+    }
+    .apex-trn-rank-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 900;
+      background: rgba(30, 41, 59, 0.9);
+      color: #cbd5e1;
+      flex: 0 0 28px;
+    }
+    .apex-trn-rank-badge.r1 { background: linear-gradient(135deg, #fef08a, #d97706); color: #090d16; }
+    .apex-trn-rank-badge.r2 { background: linear-gradient(135deg, #f1f5f9, #94a3b8); color: #090d16; }
+    .apex-trn-rank-badge.r3 { background: linear-gradient(135deg, #fed7aa, #b45309); color: #090d16; }
+    .apex-trn-pilot-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .apex-trn-pilot-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .apex-trn-pilot-sub {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+    .apex-trn-pilot-elo {
+      text-align: right;
+      flex: 0 0 auto;
+    }
+    .apex-trn-pilot-elo strong {
+      display: block;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #7dd3fc;
+    }
+    .apex-trn-seed-tag {
+      display: inline-block;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.50rem;
+      font-weight: 900;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      border-radius: 999px;
+      padding: 1px 6px;
+      margin-top: 2px;
+    }
+
+    /* How It Works Step Cards */
+    .apex-trn-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+    .apex-trn-step-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.74);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: 13px;
+      padding: 10px 11px;
+    }
+    .apex-trn-step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      flex: 0 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #7dd3fc, #0284c7);
+      color: #041019;
+    }
+    .apex-trn-step-body > strong {
+      display: block;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.70rem;
+      font-weight: 900;
+      color: #fde047;
+      margin-bottom: 3px;
+      letter-spacing: 0.04em;
+    }
+    .apex-trn-step-body p {
+      margin: 0;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      line-height: 1.38;
+    }
+    .apex-trn-step-body p strong {
+      display: inline;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: 0;
+      margin: 0;
+    }
+    #apexTrnTabBtn_signups .apex-lb-dot-live {
+      background: #34d399;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.75);
+    }
+    #apexTrnTabBtn_signups.is-active .apex-lb-dot-live {
+      background: #047857;
+      box-shadow: 0 0 0 2px rgba(4, 120, 87, 0.24);
+    }
+    .apex-trn-prizes-box {
+      border-radius: 13px;
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      background: linear-gradient(155deg, rgba(251, 191, 36, 0.13), rgba(15, 23, 42, 0.88));
+      padding: 10px 12px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      line-height: 1.38;
+    }
+    .apex-trn-prizes-box h4 {
+      margin: 0 0 5px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.66rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: #fde047;
+    }
+    .apex-trn-prizes-box ul {
+      margin: 0;
+      padding-left: 16px;
+    }
+    .apex-trn-prizes-box li { margin-bottom: 3px; }
     .apex-home-dock-btn:hover,
     .apex-home-dock-btn:active {
       color: #e8c77b;
@@ -14438,26 +15074,55 @@
         <button type="button" class="apex-home-settings-item" onclick="toggleApexHomeSettings(false);openAccountSafetyMenuModal();">⚙️ Account &amp; Privacy</button>
       </div>
 
-      <!-- Metallic APEX WRECKERS: 3D BATTLE CARS Logo -->
+      <!-- #1 Top Live Notification Ticker Strip (Tap either alert directly) -->
+      <div class="apex-home-live-ticker" id="apexHomePromoStrip" role="region" aria-label="Live Season 1 Notifications">
+        <span class="apex-home-ticker-badge"><span class="apex-home-ticker-badge-dot"></span>LIVE</span>
+        <div class="apex-home-ticker-items">
+          <button type="button" class="apex-home-ticker-btn gold" id="apexHomeGoldenBoxPill" onclick="openApexGoldenBoxModal()" title="Wave 5 24K Golden Loot Box">
+            <span id="apexHomeGoldenKicker">🎁 Box:</span>
+            <span id="apexHomeGoldenSub">1,000 Left</span>
+          </button>
+          <span class="apex-home-ticker-sep" aria-hidden="true">·</span>
+          <button type="button" class="apex-home-ticker-btn tourney" id="apexHomeTourneyPill" onclick="openApexTournamentModal()" title="Jan 29 Season 1 Championship">
+            <span id="apexHomeTourneySub">🏆 Jan 29: 3/1,000 Slots</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Metallic APEX WRECKERS: 3D BATTLE CARS — SEASON 1 Logo -->
       <div class="apex-home-logo-wrap">
         <div class="apex-home-logo-line1">APEX</div>
         <div class="apex-home-logo-line2">WRECKERS</div>
         <div class="apex-home-logo-sub">3D BATTLE CARS</div>
+        <div class="apex-home-season-row" aria-label="Season 1">
+          <span class="apex-home-season-line"></span>
+          <span class="apex-home-season-badge">
+            <span class="apex-home-season-dot"></span>
+            <span class="apex-home-season-text">SEASON 1</span>
+            <span class="apex-home-season-dot"></span>
+          </span>
+          <span class="apex-home-season-line right"></span>
+        </div>
       </div>
 
       <!-- Unobstructed Center Showcase for Carbon & 24K Gold Turntable Supercar -->
       <div class="apex-home-hero-spacer" onclick="toggleApexHomeSettings(false)"></div>
 
-      <!-- Primary Dual Mode Launch Buttons + Live Event Promo Strip + Bottom Dock -->
+      <!-- Primary Dual Mode Launch Buttons + Free +250 Diamonds Ad Pill + Bottom Dock -->
       <div class="apex-home-bottom-cluster">
-        <div class="apex-home-promo-strip" id="apexHomePromoStrip">
-          <button type="button" class="apex-promo-pill gold" id="apexHomeGoldenBoxPill" onclick="openApexGoldenBoxModal()">
-            <span class="apex-promo-kicker" id="apexHomeGoldenKicker">🎁 GOLDEN LOOT BOX</span>
-            <span class="apex-promo-sub" id="apexHomeGoldenSub">Wave 5 · 1,000 Left</span>
-          </button>
-          <button type="button" class="apex-promo-pill tourney" id="apexHomeTourneyPill" onclick="openApexTournamentModal()">
-            <span class="apex-promo-kicker">🏆 JAN 29 TOURNAMENT</span>
-            <span class="apex-promo-sub" id="apexHomeTourneySub">Top Rated PvP · Enter ›</span>
+        <div class="apex-home-ad-row">
+          <button type="button" class="apex-home-ad-btn" id="apexHomeFree250AdBtn" onclick="watchHomeFree250DiamondsAd()" title="Watch one short rewarded video ad for +250 Free Diamonds">
+            <span class="apex-home-ad-left">
+              <span class="apex-home-ad-play" aria-hidden="true">▶</span>
+              <span id="apexHomeFree250AdLabel">WATCH AD · FREE DIAMONDS</span>
+            </span>
+            <span class="apex-home-ad-reward">
+              <svg width="13" height="12" viewBox="0 0 24 22" fill="none" aria-hidden="true">
+                <polygon points="5,1 19,1 23,7 12,21 1,7" fill="#38bdf8"/>
+                <polygon points="5,1 19,1 16,7 8,7" fill="#a5f3fc"/>
+              </svg>
+              +250 FREE
+            </span>
           </button>
         </div>
 
@@ -14482,6 +15147,13 @@
               <path d="M6.9 3 12 8.1 17.1 3H21v3.9L15.9 12l2.6 2.6 1.4-1.4 1.5 1.5-2.1 2.1 2.2 2.2-1.8 1.8-2.2-2.2-2.1 2.1-1.5-1.5 1.4-1.4L12 14.5l-3.3 3.3 1.4 1.4-1.5 1.5-2.1-2.1-2.2 2.2-1.8-1.8 2.2-2.2-2.1-2.1 1.5-1.5 1.4 1.4L8.1 12 3 6.9V3h3.9Z"/>
             </svg>
             <span>FIGHT</span>
+          </button>
+          <button type="button" class="apex-home-dock-btn" onclick="openApexHomeTarget('tourney')">
+            <span class="apex-dock-tourney-dot" aria-hidden="true"></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 2H6v2H2v5c0 2.76 2.24 5 5 5h.18A5.99 5.99 0 0 0 11 17.91V20H7v2h10v-2h-4v-2.09A5.99 5.99 0 0 0 16.82 14H17c2.76 0 5-2.24 5-5V4h-4V2Zm-12 7c-1.1 0-2-.9-2-2V6h2v3Zm14-2c0 1.1-.9 2-2 2V6h2v1Z"/>
+            </svg>
+            <span>TOURNEY</span>
           </button>
           <button type="button" class="apex-home-dock-btn" onclick="openApexHomeTarget('live')">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -14596,6 +15268,13 @@
           </svg>
           <span>FIGHT</span>
         </button>
+        <button type="button" class="apex-home-dock-btn" onclick="openApexQuestsDockTarget('tourney')">
+          <span class="apex-dock-tourney-dot" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 2H6v2H2v5c0 2.76 2.24 5 5 5h.18A5.99 5.99 0 0 0 11 17.91V20H7v2h10v-2h-4v-2.09A5.99 5.99 0 0 0 16.82 14H17c2.76 0 5-2.24 5-5V4h-4V2Zm-12 7c-1.1 0-2-.9-2-2V6h2v3Zm14-2c0 1.1-.9 2-2 2V6h2v1Z"/>
+          </svg>
+          <span>TOURNEY</span>
+        </button>
         <button type="button" class="apex-home-dock-btn" onclick="openApexQuestsDockTarget('live')">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm-4.95-2.95-1.42-1.42a9 9 0 0 0 0 12.74l1.42-1.42a7 7 0 0 1 0-9.9Zm9.9 0a7 7 0 0 1 0 9.9l1.42 1.42a9 9 0 0 0 0-12.74l-1.42 1.42Zm-7.07 2.83-1.42-1.42a5 5 0 0 0 0 7.08l1.42-1.42a3 3 0 0 1 0-4.24Zm4.24 0a3 3 0 0 1 0 4.24l1.42 1.42a5 5 0 0 0 0-7.08l-1.42 1.42Z"/>
@@ -14682,7 +15361,7 @@
       <button type="button" class="apex-pvp-tourney-banner" id="apexPvpTourneyBanner" onclick="openApexTournamentModal()">
         <div class="apex-pvp-tourney-banner-txt">
           <strong>🏆 JAN 29 TOP-RATED CHAMPIONSHIP</strong>
-          <span id="apexPvpTourneySub">Climb ELO now to qualify · Tap for bracket info</span>
+          <span id="apexPvpTourneySub">Climb your PvP Rating to lock a top seed · Tap for info</span>
         </div>
         <span class="apex-pvp-tourney-banner-cta" id="apexPvpTourneyCta">DETAILS ›</span>
       </button>
@@ -14802,6 +15481,13 @@
             <path d="M6.9 3 12 8.1 17.1 3H21v3.9L15.9 12l2.6 2.6 1.4-1.4 1.5 1.5-2.1 2.1 2.2 2.2-1.8 1.8-2.2-2.2-2.1 2.1-1.5-1.5 1.4-1.4L12 14.5l-3.3 3.3 1.4 1.4-1.5 1.5-2.1-2.1-2.2 2.2-1.8-1.8 2.2-2.2-2.1-2.1 1.5-1.5 1.4 1.4L8.1 12 3 6.9V3h3.9Z"/>
           </svg>
           <span>FIGHT</span>
+        </button>
+        <button type="button" class="apex-home-dock-btn" onclick="openApexPvpDockTarget('tourney')">
+          <span class="apex-dock-tourney-dot" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 2H6v2H2v5c0 2.76 2.24 5 5 5h.18A5.99 5.99 0 0 0 11 17.91V20H7v2h10v-2h-4v-2.09A5.99 5.99 0 0 0 16.82 14H17c2.76 0 5-2.24 5-5V4h-4V2Zm-12 7c-1.1 0-2-.9-2-2V6h2v3Zm14-2c0 1.1-.9 2-2 2V6h2v1Z"/>
+          </svg>
+          <span>TOURNEY</span>
         </button>
         <button type="button" class="apex-home-dock-btn" onclick="openApexPvpDockTarget('live')">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -14961,6 +15647,13 @@
           </svg>
           <span>FIGHT</span>
         </button>
+        <button type="button" class="apex-home-dock-btn" onclick="openApexGarageDockTarget('tourney')">
+          <span class="apex-dock-tourney-dot" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 2H6v2H2v5c0 2.76 2.24 5 5 5h.18A5.99 5.99 0 0 0 11 17.91V20H7v2h10v-2h-4v-2.09A5.99 5.99 0 0 0 16.82 14H17c2.76 0 5-2.24 5-5V4h-4V2Zm-12 7c-1.1 0-2-.9-2-2V6h2v3Zm14-2c0 1.1-.9 2-2 2V6h2v1Z"/>
+          </svg>
+          <span>TOURNEY</span>
+        </button>
         <button type="button" class="apex-home-dock-btn" onclick="openApexGarageDockTarget('live')">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm-4.95-2.95-1.42-1.42a9 9 0 0 0 0 12.74l1.42-1.42a7 7 0 0 1 0-9.9Zm9.9 0a7 7 0 0 1 0 9.9l1.42 1.42a9 9 0 0 0 0-12.74l-1.42 1.42Zm-7.07 2.83-1.42-1.42a5 5 0 0 0 0 7.08l1.42-1.42a3 3 0 0 1 0-4.24Zm4.24 0a3 3 0 0 1 0 4.24l1.42 1.42a5 5 0 0 0 0-7.08l-1.42 1.42Z"/>
@@ -15084,6 +15777,13 @@
           </svg>
           <span>FIGHT</span>
         </button>
+        <button type="button" class="apex-home-dock-btn" onclick="openApexShopDockTarget('tourney')">
+          <span class="apex-dock-tourney-dot" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 2H6v2H2v5c0 2.76 2.24 5 5 5h.18A5.99 5.99 0 0 0 11 17.91V20H7v2h10v-2h-4v-2.09A5.99 5.99 0 0 0 16.82 14H17c2.76 0 5-2.24 5-5V4h-4V2Zm-12 7c-1.1 0-2-.9-2-2V6h2v3Zm14-2c0 1.1-.9 2-2 2V6h2v1Z"/>
+          </svg>
+          <span>TOURNEY</span>
+        </button>
         <button type="button" class="apex-home-dock-btn" onclick="openApexShopDockTarget('live')">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm-4.95-2.95-1.42-1.42a9 9 0 0 0 0 12.74l1.42-1.42a7 7 0 0 1 0-9.9Zm9.9 0a7 7 0 0 1 0 9.9l1.42 1.42a9 9 0 0 0 0-12.74l-1.42 1.42Zm-7.07 2.83-1.42-1.42a5 5 0 0 0 0 7.08l1.42-1.42a3 3 0 0 1 0-4.24Zm4.24 0a3 3 0 0 1 0 4.24l1.42 1.42a5 5 0 0 0 0-7.08l-1.42 1.42Z"/>
@@ -15201,6 +15901,13 @@
             <path d="M6.9 3 12 8.1 17.1 3H21v3.9L15.9 12l2.6 2.6 1.4-1.4 1.5 1.5-2.1 2.1 2.2 2.2-1.8 1.8-2.2-2.2-2.1 2.1-1.5-1.5 1.4-1.4L12 14.5l-3.3 3.3 1.4 1.4-1.5 1.5-2.1-2.1-2.2 2.2-1.8-1.8 2.2-2.2-2.1-2.1 1.5-1.5 1.4 1.4L8.1 12 3 6.9V3h3.9Z"/>
           </svg>
           <span>FIGHT</span>
+        </button>
+        <button type="button" class="apex-home-dock-btn" onclick="openApexSkillsDockTarget('tourney')">
+          <span class="apex-dock-tourney-dot" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 2H6v2H2v5c0 2.76 2.24 5 5 5h.18A5.99 5.99 0 0 0 11 17.91V20H7v2h10v-2h-4v-2.09A5.99 5.99 0 0 0 16.82 14H17c2.76 0 5-2.24 5-5V4h-4V2Zm-12 7c-1.1 0-2-.9-2-2V6h2v3Zm14-2c0 1.1-.9 2-2 2V6h2v1Z"/>
+          </svg>
+          <span>TOURNEY</span>
         </button>
         <button type="button" class="apex-home-dock-btn" onclick="openApexSkillsDockTarget('live')">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -15348,6 +16055,13 @@
           </svg>
           <span>FIGHT</span>
         </button>
+        <button type="button" class="apex-home-dock-btn" onclick="openApexLiveDockTarget('tourney')">
+          <span class="apex-dock-tourney-dot" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 2H6v2H2v5c0 2.76 2.24 5 5 5h.18A5.99 5.99 0 0 0 11 17.91V20H7v2h10v-2h-4v-2.09A5.99 5.99 0 0 0 16.82 14H17c2.76 0 5-2.24 5-5V4h-4V2Zm-12 7c-1.1 0-2-.9-2-2V6h2v3Zm14-2c0 1.1-.9 2-2 2V6h2v1Z"/>
+          </svg>
+          <span>TOURNEY</span>
+        </button>
         <button type="button" class="apex-home-dock-btn is-active" onclick="syncApexLiveScreen()">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm-4.95-2.95-1.42-1.42a9 9 0 0 0 0 12.74l1.42-1.42a7 7 0 0 1 0-9.9Zm9.9 0a7 7 0 0 1 0 9.9l1.42 1.42a9 9 0 0 0 0-12.74l-1.42 1.42Zm-7.07 2.83-1.42-1.42a5 5 0 0 0 0 7.08l1.42-1.42a3 3 0 0 1 0-4.24Zm4.24 0a3 3 0 0 1 0 4.24l1.42 1.42a5 5 0 0 0 0-7.08l-1.42 1.42Z"/>
@@ -15361,6 +16075,193 @@
           <span>SKILLS</span>
         </button>
         <button type="button" class="apex-home-dock-btn" onclick="openApexLiveDockTarget('shop')">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM6.2 6l-.8-3H2v2h2l2.6 9.6c.2.8.9 1.4 1.8 1.4h9.8c.8 0 1.5-.5 1.8-1.3L22 7.5a1 1 0 0 0-.9-1.5H6.2Z"/>
+          </svg>
+          <span>SHOP</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       DEDICATED JAN 29 CHAMPIONSHIP TOURNAMENT TAB (#apexTourneyScreen)
+       ======================================================================= -->
+  <div id="apexTourneyScreen" class="hidden" aria-label="Apex Championship Tournament Hub">
+    <div class="apex-home-stage">
+      <div class="apex-home-topbar">
+        <button type="button" class="apex-home-gear-btn" onclick="openApexHomeScreen()" title="Back to Fight Hub" aria-label="Back to Fight Hub">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
+
+        <div class="apex-home-status-pill">
+          <div class="apex-home-xp-fill" id="apexTourneyXpFill"></div>
+          <div class="apex-home-lvl-group" onclick="openApexTourneyDockTarget('quests')" title="Your Pilot Rig Level">
+            <span class="apex-home-lvl-lbl">LVL</span>
+            <span class="apex-home-lvl-num" id="apexTourneyPlayerLevel">1</span>
+          </div>
+          <div class="apex-home-dia-group" onclick="openApexTourneyDockTarget('shop')" title="Open Diamond Vault">
+            <svg width="20" height="18" viewBox="0 0 24 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <polygon points="5,1 19,1 23,7 12,21 1,7" fill="#38bdf8"/>
+              <polygon points="5,1 19,1 16,7 8,7" fill="#a5f3fc"/>
+              <polygon points="8,7 16,7 12,21" fill="#0ea5e9"/>
+              <polygon points="1,7 8,7 12,21" fill="#0284c7"/>
+              <polygon points="16,7 23,7 12,21" fill="#38bdf8"/>
+            </svg>
+            <span class="apex-home-dia-num" id="apexTourneyDiamonds">0</span>
+          </div>
+        </div>
+
+        <button type="button" class="apex-home-gear-btn" onclick="refreshApexTourneyScreenNow()" title="Refresh Live Signups" aria-label="Refresh Live Signups">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <polyline points="21 3 21 9 15 9"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="apex-trn-scroll">
+        <!-- Hero Countdown & Live Registration Card -->
+        <div class="apex-trn-hero">
+          <div class="apex-trn-hero-top">
+            <span class="apex-trn-live-badge"><span class="apex-trn-live-dot"></span><span id="apexTrnScreenLiveCnt">SIGNUPS OPEN · LIVE</span></span>
+            <span class="apex-trn-date-pill">JAN 29 · 7 PM EST</span>
+          </div>
+          <div class="apex-trn-hero-title">APEX CHAMPIONSHIP TOURNAMENT</div>
+          <div class="apex-trn-hero-sub">Limited to <strong>1,000 free slotted entries</strong>! Claim your slot before they fill up and boost your <strong>PvP Rating</strong> in Online PvP before <strong>January 29</strong> to lock in a top Championship seed.</div>
+
+          <div class="apex-trn-cd-grid">
+            <div class="apex-trn-cd-box"><strong id="apexTrnScrDays">--</strong><span>DAYS</span></div>
+            <div class="apex-trn-cd-box"><strong id="apexTrnScrHrs">--</strong><span>HRS</span></div>
+            <div class="apex-trn-cd-box"><strong id="apexTrnScrMins">--</strong><span>MIN</span></div>
+            <div class="apex-trn-cd-box"><strong id="apexTrnScrSecs">--</strong><span>SEC</span></div>
+          </div>
+
+          <div class="apex-trn-status-bar">
+            <div class="apex-trn-you-meta">
+              <div><strong id="apexTrnScrMyCallsign">@PILOT</strong> · <strong id="apexTrnScrMyElo">1,000 PvP Rating</strong></div>
+              <div id="apexTrnScrMySeedHint" style="color:#94a3b8;font-size:0.75rem;">Sign up free to track your live bracket seed</div>
+            </div>
+            <span class="apex-trn-you-badge" id="apexTrnScrMyStatusPill">NOT ENTERED</span>
+          </div>
+
+          <div class="apex-trn-cta-row">
+            <button type="button" class="apex-trn-cta-btn" id="apexTrnScrPrimaryBtn" onclick="registerForApexJan29Tournament()">🏆 SIGN UP FOR JAN 29 TOURNAMENT (FREE)</button>
+            <button type="button" class="apex-trn-cta-btn gold" onclick="openApexTourneyDockTarget('pvp')">⚔️ BOOST PVP RATING NOW</button>
+          </div>
+        </div>
+
+        <!-- 2-Pill Segmented Sub-Tab Switcher: LIVE SIGNUPS vs HOW IT WORKS -->
+        <div class="apex-lb-seg" style="margin:0 0 10px;">
+          <button type="button" class="apex-lb-seg-btn is-active" id="apexTrnTabBtn_signups" onclick="switchApexTourneySubTab('signups')">
+            <span class="apex-lb-dot-live"></span>
+            <span id="apexTrnTabSignupsLbl">LIVE SIGNUPS (0)</span>
+          </button>
+          <button type="button" class="apex-lb-seg-btn" id="apexTrnTabBtn_rules" onclick="switchApexTourneySubTab('rules')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm1 15h-2v-6h2Zm0-8h-2V7h2Z"/></svg>
+            <span>HOW IT WORKS</span>
+          </button>
+        </div>
+
+        <!-- SUB-TAB 1: LIVE SIGNUPS TRACKER & SEEDING ROSTER -->
+        <div class="apex-trn-panel" id="apexTrnPanel_signups">
+          <div class="apex-trn-tracker-head">
+            <span class="apex-trn-tracker-title">LIVE REGISTERED CONTENDERS</span>
+            <button type="button" class="apex-trn-refresh-btn" onclick="refreshApexTourneyScreenNow()">↻ REFRESH</button>
+          </div>
+          <div class="apex-trn-progress-track">
+            <div class="apex-trn-progress-fill" id="apexTrnScrFill" style="width:18%;"></div>
+          </div>
+          <div class="apex-trn-tracker-sub">
+            <span id="apexTrnScrBracketFillTxt">0 / 1,000 Entry Slots Filled</span>
+            <span id="apexTrnScrLastSyncTxt">Live Cloud Sync</span>
+          </div>
+          <div class="apex-trn-roster-list" id="apexTrnScrRosterList"></div>
+        </div>
+
+        <!-- SUB-TAB 2: HOW THE TOURNAMENT WORKS & RULES -->
+        <div class="apex-trn-panel hidden" id="apexTrnPanel_rules">
+          <div class="apex-trn-tracker-head" style="margin-bottom:10px;">
+            <span class="apex-trn-tracker-title">HOW THE JAN 29 CHAMPIONSHIP WORKS</span>
+          </div>
+          <div class="apex-trn-steps">
+            <div class="apex-trn-step-card">
+              <div class="apex-trn-step-num">1</div>
+              <div class="apex-trn-step-body">
+                <strong>CLAIM 1 OF 1,000 FREE ENTRY SLOTS</strong>
+                <p>Tap <strong>Claim Free Slot</strong> above to lock in one of the <strong>1,000 open tournament entries</strong> before slots fill up or registration closes on <strong>Jan 29, 2027 (7:00 PM EST)</strong>. Entry is 100% free — first come, first served.</p>
+              </div>
+            </div>
+            <div class="apex-trn-step-card">
+              <div class="apex-trn-step-num">2</div>
+              <div class="apex-trn-step-body">
+                <strong>BOOST YOUR PVP RATING FOR TOP SEEDS</strong>
+                <p>Battle real rivals in <strong>Online PvP</strong> to raise your <strong>PvP Rating</strong> (everyone starts at <strong>1,000</strong> · <strong>+28</strong> per PvP win, <strong>-16</strong> per loss). Tap <strong>Sync My Rating</strong> after wins to update your official seed across the <strong>1,000-slot Championship field</strong>.</p>
+              </div>
+            </div>
+            <div class="apex-trn-step-card">
+              <div class="apex-trn-step-num">3</div>
+              <div class="apex-trn-step-body">
+                <strong>BRING YOUR FULL 6-SLOT GARAGE RIG</strong>
+                <p>Your exact Chassis, Tires, Melee, Ranged, Abilities, Weapon Mod, Skill Tree, and <strong>Wave 5 24K Golden Item</strong> enter the arena with you. Repair parts to 100% before kickoff for peak combat stats!</p>
+              </div>
+            </div>
+            <div class="apex-trn-step-card">
+              <div class="apex-trn-step-num">4</div>
+              <div class="apex-trn-step-body">
+                <strong>LIVE KNOCKOUT ROUNDS ON JAN 29</strong>
+                <p>Registered pilots compete through seeded knockout rounds starting <strong>Jan 29 at 7:00 PM EST</strong> — marquee battles and the Championship Finals can be spectated live in the <strong>LIVE</strong> tab with Global Pit Chat cheering you on!</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="apex-trn-prizes-box">
+            <h4>🏆 CHAMPIONSHIP REWARDS &amp; FAIR PLAY</h4>
+            <ul>
+              <li><strong>1st Place Champion:</strong> Season 1 Crown Title, Massive Diamond Vault Prize &amp; permanent Hall-of-Fame spotlight.</li>
+              <li><strong>Top Finalists:</strong> Exclusive Championship Diamond payouts &amp; featured live match replays.</li>
+              <li><strong>Fair Play Rule:</strong> 1,000 free slotted entries, zero pay-to-enter gates, and live cloud PvP Rating verification for every registered pilot.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unified 6-Icon Bottom Dock (TOURNEY highlighted in 24K Gold!) -->
+      <nav class="apex-home-dock" aria-label="Tournament Navigation">
+        <button type="button" class="apex-home-dock-btn" onclick="openApexTourneyDockTarget('garage')">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3 2 9v12h3v-9h14v9h3V9L12 3Zm-5 11v-1.5h10V14H7Zm1.6 1.5L7.4 18H7v3h1.8v-1.2h6.4V21H17v-3h-.4l-1.2-2.5H8.6Zm1 1.3h4.8l.6 1.2H9l.6-1.2Z"/>
+          </svg>
+          <span>GARAGE</span>
+        </button>
+        <button type="button" class="apex-home-dock-btn" onclick="openApexTourneyDockTarget('fight')">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6.9 3 12 8.1 17.1 3H21v3.9L15.9 12l2.6 2.6 1.4-1.4 1.5 1.5-2.1 2.1 2.2 2.2-1.8 1.8-2.2-2.2-2.1 2.1-1.5-1.5 1.4-1.4L12 14.5l-3.3 3.3 1.4 1.4-1.5 1.5-2.1-2.1-2.2 2.2-1.8-1.8 2.2-2.2-2.1-2.1 1.5-1.5 1.4 1.4L8.1 12 3 6.9V3h3.9Z"/>
+          </svg>
+          <span>FIGHT</span>
+        </button>
+        <button type="button" class="apex-home-dock-btn is-active" onclick="refreshApexTourneyScreenNow()">
+          <span class="apex-dock-tourney-dot" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 2H6v2H2v5c0 2.76 2.24 5 5 5h.18A5.99 5.99 0 0 0 11 17.91V20H7v2h10v-2h-4v-2.09A5.99 5.99 0 0 0 16.82 14H17c2.76 0 5-2.24 5-5V4h-4V2Zm-12 7c-1.1 0-2-.9-2-2V6h2v3Zm14-2c0 1.1-.9 2-2 2V6h2v1Z"/>
+          </svg>
+          <span>TOURNEY</span>
+        </button>
+        <button type="button" class="apex-home-dock-btn" onclick="openApexTourneyDockTarget('live')">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm-4.95-2.95-1.42-1.42a9 9 0 0 0 0 12.74l1.42-1.42a7 7 0 0 1 0-9.9Zm9.9 0a7 7 0 0 1 0 9.9l1.42 1.42a9 9 0 0 0 0-12.74l-1.42 1.42Zm-7.07 2.83-1.42-1.42a5 5 0 0 0 0 7.08l1.42-1.42a3 3 0 0 1 0-4.24Zm4.24 0a3 3 0 0 1 0 4.24l1.42 1.42a5 5 0 0 0 0-7.08l-1.42 1.42Z"/>
+          </svg>
+          <span>LIVE</span>
+        </button>
+        <button type="button" class="apex-home-dock-btn" onclick="openApexTourneyDockTarget('skills')">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19.8 4.2c-3.7-.3-7.1 1-9.6 3.5L7.8 10H4.5L2.6 13l3.6 1.2 3.6 3.6L11 21.4l3-1.9v-3.3l2.3-2.4c2.5-2.5 3.8-5.9 3.5-9.6Zm-5.1 7.5a2 2 0 1 1 0-4 2 2 0 0 1 0 4ZM5.4 18.6c-1.1.3-2.1.6-2.9.9.3-.8.6-1.8.9-2.9.4-.4 1.1-.4 1.6 0l.4.4c.4.5.4 1.2 0 1.6Z"/>
+          </svg>
+          <span>SKILLS</span>
+        </button>
+        <button type="button" class="apex-home-dock-btn" onclick="openApexTourneyDockTarget('shop')">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM6.2 6l-.8-3H2v2h2l2.6 9.6c.2.8.9 1.4 1.8 1.4h9.8c.8 0 1.5-.5 1.8-1.3L22 7.5a1 1 0 0 0-.9-1.5H6.2Z"/>
           </svg>
@@ -19575,6 +20476,7 @@
       if (typeof closeApexShopScreen === "function") closeApexShopScreen();
       if (typeof closeApexSkillsScreen === "function") closeApexSkillsScreen();
       if (typeof closeApexLiveScreen === "function") closeApexLiveScreen();
+      if (typeof closeApexTourneyScreen === "function") closeApexTourneyScreen();
       document.body.classList.add("mobile-play-active");
       document.body.classList.remove("mobile-chat-open");
       const chatBtn = document.getElementById("btnMobileChatToggle");
@@ -21225,6 +22127,7 @@
         if (typeof closeApexGarageScreen === "function") closeApexGarageScreen();
       } else if (apexMapSelectorReturnTarget === "live") {
         if (typeof closeApexLiveScreen === "function") closeApexLiveScreen();
+      if (typeof closeApexTourneyScreen === "function") closeApexTourneyScreen();
       } else if (apexMapSelectorReturnTarget === "skills") {
         if (typeof closeApexSkillsScreen === "function") closeApexSkillsScreen();
       } else if (apexMapSelectorReturnTarget === "shop") {
@@ -33635,6 +34538,23 @@
       }
     }
 
+    let apexHomeAdBusy = false;
+    async function watchHomeFree250DiamondsAd() {
+      if (apexHomeAdBusy) return;
+      apexHomeAdBusy = true;
+      const btn = document.getElementById("apexHomeFree250AdBtn");
+      const lbl = document.getElementById("apexHomeFree250AdLabel");
+      if (btn) btn.disabled = true;
+      if (lbl) lbl.textContent = "LOADING REWARDED AD...";
+      try {
+        await watchAdMobRewardedVideo(250, { source: "home_free_250" });
+      } finally {
+        apexHomeAdBusy = false;
+        if (btn) btn.disabled = false;
+        if (lbl) lbl.textContent = "WATCH AD · FREE DIAMONDS";
+      }
+    }
+
     async function watchAdMobRewardedVideo(rewardAmt = 250, opts = {}) {
       ensurePilotLoggedIn();
       const admobPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
@@ -34048,6 +34968,12 @@
         if (lvXpEl) lvXpEl.style.width = pct + "%";
         const lvDiaEl = document.getElementById("apexLiveDiamonds");
         if (lvDiaEl) lvDiaEl.textContent = (Number(state.scrap) || 0).toLocaleString();
+        const trLvlEl = document.getElementById("apexTourneyPlayerLevel");
+        if (trLvlEl) trLvlEl.textContent = String(lvl);
+        const trXpEl = document.getElementById("apexTourneyXpFill");
+        if (trXpEl) trXpEl.style.width = pct + "%";
+        const trDiaEl = document.getElementById("apexTourneyDiamonds");
+        if (trDiaEl) trDiaEl.textContent = (Number(state.scrap) || 0).toLocaleString();
       } catch (_) {}
     }
 
@@ -34058,6 +34984,7 @@
       if (typeof closeApexShopScreen === "function") closeApexShopScreen();
       if (typeof closeApexSkillsScreen === "function") closeApexSkillsScreen();
       if (typeof closeApexLiveScreen === "function") closeApexLiveScreen();
+      if (typeof closeApexTourneyScreen === "function") closeApexTourneyScreen();
       syncApexHomeScreenStats();
       toggleApexHomeSettings(false);
       if (document.body.classList.contains("mobile-play-active")) {
@@ -34105,6 +35032,8 @@
         openApexGarageScreen("cars");
       } else if (target === "live") {
         openApexLiveScreen();
+      } else if (target === "tourney") {
+        openApexTourneyScreen();
       } else if (target === "skills") {
         openApexSkillsScreen();
       } else if (target === "shop") {
@@ -34173,6 +35102,7 @@
       if (typeof closeApexShopScreen === "function") closeApexShopScreen();
       if (typeof closeApexSkillsScreen === "function") closeApexSkillsScreen();
       if (typeof closeApexLiveScreen === "function") closeApexLiveScreen();
+      if (typeof closeApexTourneyScreen === "function") closeApexTourneyScreen();
       toggleApexQuestsSettings(false);
       if (document.body.classList.contains("mobile-play-active")) {
         if (typeof exitMobilePlayMode === "function") exitMobilePlayMode(true);
@@ -34524,6 +35454,7 @@
       if (typeof closeApexShopScreen === "function") closeApexShopScreen();
       if (typeof closeApexSkillsScreen === "function") closeApexSkillsScreen();
       if (typeof closeApexLiveScreen === "function") closeApexLiveScreen();
+      if (typeof closeApexTourneyScreen === "function") closeApexTourneyScreen();
       toggleApexPvpSettings(false);
       if (document.body.classList.contains("mobile-play-active")) {
         if (typeof exitMobilePlayMode === "function") exitMobilePlayMode(true);
@@ -34981,6 +35912,7 @@
       if (typeof closeApexShopScreen === "function") closeApexShopScreen();
       if (typeof closeApexSkillsScreen === "function") closeApexSkillsScreen();
       if (typeof closeApexLiveScreen === "function") closeApexLiveScreen();
+      if (typeof closeApexTourneyScreen === "function") closeApexTourneyScreen();
       toggleApexGarageSettings(false);
       if (document.body.classList.contains("mobile-play-active")) {
         if (typeof exitMobilePlayMode === "function") exitMobilePlayMode(true);
@@ -35778,6 +36710,7 @@
       if (typeof closeApexGarageScreen === "function") closeApexGarageScreen();
       if (typeof closeApexShopScreen === "function") closeApexShopScreen();
       if (typeof closeApexLiveScreen === "function") closeApexLiveScreen();
+      if (typeof closeApexTourneyScreen === "function") closeApexTourneyScreen();
       toggleApexSkillsSettings(false);
       if (document.body.classList.contains("mobile-play-active")) {
         if (typeof exitMobilePlayMode === "function") exitMobilePlayMode(true);
@@ -38423,40 +39356,41 @@
         const clearedW5 = hasPlayerClearedWave5();
         const rem = Math.max(0, Number(apexPromoState.goldenRemaining));
 
-        // 1. Home Screen Golden Box Pill
+        // 1. Home Screen Top Live Ticker — Golden Box Alert
         const gPill = document.getElementById("apexHomeGoldenBoxPill");
         const gKick = document.getElementById("apexHomeGoldenKicker");
         const gSub = document.getElementById("apexHomeGoldenSub");
         if (gPill && gKick && gSub) {
           gPill.classList.toggle("is-ready", clearedW5 && !localClaim && rem > 0);
           if (localClaim) {
-            gKick.textContent = `👑 FOUNDER #${localClaim.claim_number || 1}`;
-            gSub.textContent = "24K Gold Item Unlocked!";
+            gKick.textContent = "👑 24K";
+            gSub.textContent = `Founder #${localClaim.claim_number || 1}`;
           } else if (rem <= 0) {
-            gKick.textContent = "🎁 GOLDEN BOX";
-            gSub.textContent = "All 1,000 Claimed!";
+            gKick.textContent = "🎁 Box:";
+            gSub.textContent = "Sold Out";
           } else if (clearedW5) {
-            gKick.textContent = "✨ OPEN GOLDEN BOX!";
-            gSub.textContent = `Wave 5 Clear · ${rem.toLocaleString()} Left`;
+            gKick.textContent = "✨ Open";
+            gSub.textContent = `24K Box (${rem.toLocaleString()})`;
           } else {
-            gKick.textContent = "🎁 GOLDEN LOOT BOX";
-            gSub.textContent = `Wave 5 · ${rem.toLocaleString()}/1,000 Left`;
+            gKick.textContent = "🎁 Box:";
+            gSub.textContent = `${rem.toLocaleString()} Left`;
           }
         }
 
-        // 2. Home Screen & PvP Jan 29 Tournament Pill / Banner
+        // 2. Home Screen Top Live Ticker & PvP Banner — Jan 29 Championship
         const cd = computeTourneyCountdown();
+        const trnReg = Math.max(0, Number(apexPromoState.tourneyTotalRegistered) || 0);
         const tSub = document.getElementById("apexHomeTourneySub");
         if (tSub) {
           tSub.textContent = apexPromoState.tourneyIsRegistered
-            ? `✓ Entered · ${cd.days}d ${cd.hrs}h Left`
-            : `Top Rated · ${cd.days}d ${cd.hrs}h Left`;
+            ? `🏆 Jan 29: ✓ Locked (${trnReg.toLocaleString()}/1K)`
+            : `🏆 Jan 29: ${trnReg.toLocaleString()}/1,000 Slots`;
         }
         const pvpSub = document.getElementById("apexPvpTourneySub");
         const pvpCta = document.getElementById("apexPvpTourneyCta");
         if (pvpSub) {
           const curElo = Math.round(Number(state && state.elo) || 1000);
-          pvpSub.textContent = `Starts in ${cd.days}d ${cd.hrs}h · Your ELO: ${curElo.toLocaleString()}`;
+          pvpSub.textContent = `${trnReg.toLocaleString()}/1,000 Slots · ${cd.days}d ${cd.hrs}h · Rating: ${curElo.toLocaleString()}`;
         }
         if (pvpCta) {
           pvpCta.textContent = apexPromoState.tourneyIsRegistered ? "✓ ENTERED" : "ENTER ›";
@@ -39097,12 +40031,176 @@
       }
     }
 
+    const APEX_TOURNAMENT_MAX_SLOTS = 1000;
+    let apexTourneySubTab = "signups";
+    let apexTourneyPollTimer = null;
+
+    function switchApexTourneySubTab(tab) {
+      apexTourneySubTab = (tab === "rules") ? "rules" : "signups";
+      const bSign = document.getElementById("apexTrnTabBtn_signups");
+      const bRules = document.getElementById("apexTrnTabBtn_rules");
+      const pSign = document.getElementById("apexTrnPanel_signups");
+      const pRules = document.getElementById("apexTrnPanel_rules");
+      if (bSign) bSign.classList.toggle("is-active", apexTourneySubTab === "signups");
+      if (bRules) bRules.classList.toggle("is-active", apexTourneySubTab === "rules");
+      if (pSign) pSign.classList.toggle("hidden", apexTourneySubTab !== "signups");
+      if (pRules) pRules.classList.toggle("hidden", apexTourneySubTab !== "rules");
+      if (typeof BotPitAudio !== "undefined") { try { BotPitAudio.playCashChime(); } catch (_) {} }
+    }
+
+    function renderApexTourneyScreen() {
+      const cd = computeTourneyCountdown();
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt("apexTrnScrDays", String(cd.days).padStart(2, "0"));
+      setTxt("apexTrnScrHrs", String(cd.hrs).padStart(2, "0"));
+      setTxt("apexTrnScrMins", String(cd.mins).padStart(2, "0"));
+      setTxt("apexTrnScrSecs", String(cd.secs).padStart(2, "0"));
+
+      const maxSlots = APEX_TOURNAMENT_MAX_SLOTS;
+      const totalReg = Math.max(0, Number(apexPromoState.tourneyTotalRegistered) || 0);
+      const slotsLeft = Math.max(0, maxSlots - totalReg);
+      const isFull = totalReg >= maxSlots;
+      const isReg = Boolean(apexPromoState.tourneyIsRegistered);
+      const myElo = Math.round(Number(state && state.elo) || 1000);
+      const myCs = (state && state.pilotCallsign && !state.pilotCallsign.includes("LOGIN")) ? state.pilotCallsign : "APEX PILOT";
+
+      setTxt("apexTrnScreenLiveCnt", isFull
+        ? `ALL ${maxSlots.toLocaleString()} SLOTS FILLED`
+        : `${totalReg.toLocaleString()} / ${maxSlots.toLocaleString()} SLOTS FILLED`);
+      setTxt("apexTrnTabSignupsLbl", `LIVE SIGNUPS (${totalReg.toLocaleString()}/${maxSlots.toLocaleString()})`);
+      setTxt("apexTrnScrMyCallsign", myCs);
+      setTxt("apexTrnScrMyElo", `${myElo.toLocaleString()} RATING`);
+
+      const statusPill = document.getElementById("apexTrnScrMyStatusPill");
+      if (statusPill) {
+        statusPill.textContent = isReg ? "✓ LOCKED IN" : (isFull ? "SLOTS FULL" : "NOT ENTERED");
+        statusPill.classList.toggle("is-entered", isReg);
+      }
+
+      const list = Array.isArray(apexPromoState.tourneyTopPilots) ? apexPromoState.tourneyTopPilots : [];
+      const myIdx = list.findIndex((p) => String(p.pilot_callsign || "").toUpperCase() === myCs.toUpperCase());
+      const seedHint = document.getElementById("apexTrnScrMySeedHint");
+      if (seedHint) {
+        if (isReg && myIdx >= 0) {
+          seedHint.textContent = `Slot Locked · Current Seed #${myIdx + 1} of ${Math.max(totalReg, myIdx + 1).toLocaleString()} (1,000-Slot Field)`;
+          seedHint.style.color = "#6ee7b7";
+        } else if (isReg) {
+          seedHint.textContent = "Slot Locked! Tap Sync My Rating after PvP wins.";
+          seedHint.style.color = "#6ee7b7";
+        } else if (isFull) {
+          seedHint.textContent = "All 1,000 free entry slots are currently filled!";
+          seedHint.style.color = "#fca5a5";
+        } else {
+          seedHint.textContent = `Claim 1 of ${slotsLeft.toLocaleString()} remaining free slots & track your live seed!`;
+          seedHint.style.color = "#94a3b8";
+        }
+      }
+
+      const pBtn = document.getElementById("apexTrnScrPrimaryBtn");
+      if (pBtn) {
+        if (isReg) {
+          pBtn.textContent = "✓ REGISTERED — SYNC MY PVP RATING";
+          pBtn.disabled = false;
+          pBtn.style.opacity = "1";
+        } else if (isFull) {
+          pBtn.textContent = "🔒 ALL 1,000 ENTRY SLOTS FILLED";
+          pBtn.disabled = true;
+          pBtn.style.opacity = "0.55";
+        } else {
+          pBtn.textContent = `🏆 CLAIM FREE SLOT (${slotsLeft.toLocaleString()} / ${maxSlots.toLocaleString()} LEFT)`;
+          pBtn.disabled = false;
+          pBtn.style.opacity = "1";
+        }
+      }
+
+      const fillEl = document.getElementById("apexTrnScrFill");
+      if (fillEl) {
+        const rawPct = (Math.min(maxSlots, totalReg) / maxSlots) * 100;
+        const pct = totalReg > 0 ? Math.max(4, Math.min(100, Math.round(rawPct * 10) / 10)) : 0;
+        fillEl.style.width = pct + "%";
+      }
+      setTxt("apexTrnScrBracketFillTxt", isFull
+        ? `${maxSlots.toLocaleString()} / ${maxSlots.toLocaleString()} Entry Slots Filled · FULL`
+        : `${totalReg.toLocaleString()} / ${maxSlots.toLocaleString()} Entry Slots Filled · ${slotsLeft.toLocaleString()} Left`);
+
+      const rosterEl = document.getElementById("apexTrnScrRosterList");
+      if (rosterEl) {
+        if (!list.length) {
+          rosterEl.innerHTML = `<div style="text-align:center;color:#94a3b8;font-family:'Rajdhani',sans-serif;font-size:0.88rem;padding:18px 8px;">Be the first pilot to claim 1 of 1,000 slots for the Jan 29 Championship!</div>`;
+        } else {
+          rosterEl.innerHTML = list.map((p, i) => {
+            const rank = i + 1;
+            const csRaw = String(p.pilot_callsign || "APEX PILOT");
+            const csEsc = csRaw.replace(/</g, "&lt;");
+            const isYou = csRaw.toUpperCase() === myCs.toUpperCase();
+            const rCls = rank === 1 ? "r1" : (rank === 2 ? "r2" : (rank === 3 ? "r3" : ""));
+            const seedTag = `<span class="apex-trn-seed-tag">SLOT LOCKED</span>`;
+            return `<div class="apex-trn-roster-row ${isYou ? "is-you" : ""} ${rank <= 3 ? "is-top3" : ""}">
+              <div class="apex-trn-rank-badge ${rCls}">#${rank}</div>
+              <div class="apex-trn-pilot-info">
+                <div class="apex-trn-pilot-name">${csEsc}${isYou ? " (YOU)" : ""}</div>
+                <div class="apex-trn-pilot-sub">Bot Level ${Math.max(1, Number(p.bot_level) || 1)} · Registered Contender</div>
+              </div>
+              <div class="apex-trn-pilot-elo">
+                <strong>${Number(p.elo || 1000).toLocaleString()} PTS</strong>
+                ${seedTag}
+              </div>
+            </div>`;
+          }).join("");
+        }
+      }
+    }
+
+    async function refreshApexTourneyScreenNow() {
+      const syncLbl = document.getElementById("apexTrnScrLastSyncTxt");
+      if (syncLbl) syncLbl.textContent = "Syncing...";
+      await syncApexPromosFromCloud(true);
+      renderApexTourneyScreen();
+      if (syncLbl) {
+        const now = new Date();
+        syncLbl.textContent = `Live · ${now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+      }
+    }
+
+    function openApexTourneyScreen(initialSubTab) {
+      if (typeof closeApexHomeScreen === "function") closeApexHomeScreen();
+      if (typeof closeApexQuestsScreen === "function") closeApexQuestsScreen();
+      if (typeof closeApexPvpScreen === "function") closeApexPvpScreen();
+      if (typeof closeApexGarageScreen === "function") closeApexGarageScreen();
+      if (typeof closeApexShopScreen === "function") closeApexShopScreen();
+      if (typeof closeApexSkillsScreen === "function") closeApexSkillsScreen();
+      if (typeof closeApexLiveScreen === "function") closeApexLiveScreen();
+      if (document.body.classList.contains("mobile-play-active")) {
+        if (typeof exitMobilePlayMode === "function") exitMobilePlayMode(true);
+      }
+      if (initialSubTab) switchApexTourneySubTab(initialSubTab);
+      const scr = document.getElementById("apexTourneyScreen");
+      if (scr) scr.classList.remove("hidden");
+      syncApexHomeScreenStats();
+      renderApexTourneyScreen();
+      refreshApexTourneyScreenNow();
+      if (apexTourneyPollTimer) clearInterval(apexTourneyPollTimer);
+      apexTourneyPollTimer = setInterval(() => {
+        const el = document.getElementById("apexTourneyScreen");
+        if (el && !el.classList.contains("hidden")) {
+          refreshApexTourneyScreenNow();
+        }
+      }, 15000);
+    }
+
+    function closeApexTourneyScreen() {
+      if (apexTourneyPollTimer) { clearInterval(apexTourneyPollTimer); apexTourneyPollTimer = null; }
+      const scr = document.getElementById("apexTourneyScreen");
+      if (scr) scr.classList.add("hidden");
+    }
+
+    function openApexTourneyDockTarget(target) {
+      closeApexTourneyScreen();
+      openApexHomeTarget(target);
+    }
+
     function openApexTournamentModal() {
-      const m = document.getElementById("apexTournamentModal");
-      if (!m) return;
-      m.classList.add("open");
-      renderApexTournamentModalBody();
-      syncApexPromosFromCloud(true);
+      openApexTourneyScreen();
     }
 
     function closeApexTournamentModal() {
@@ -39112,6 +40210,11 @@
 
     async function registerForApexJan29Tournament() {
       if (typeof ensurePilotLoggedIn === "function") ensurePilotLoggedIn();
+      if (!apexPromoState.tourneyIsRegistered && (Number(apexPromoState.tourneyTotalRegistered) || 0) >= APEX_TOURNAMENT_MAX_SLOTS) {
+        showShopToast("🔒 All 1,000 Jan 29 tournament entry slots are currently filled!", "#fca5a5");
+        if (typeof renderApexTourneyScreen === "function") renderApexTourneyScreen();
+        return;
+      }
       const pKey = getApexPromoPlayerKey();
       const callsign = (state && state.pilotCallsign && !state.pilotCallsign.includes("LOGIN")) ? state.pilotCallsign : "APEX PILOT";
       const myElo = Math.round(Number(state && state.elo) || 1000);
@@ -39129,8 +40232,9 @@
         apexPromoState.tourneyIsRegistered = true;
         if (typeof res.total_registered === "number") apexPromoState.tourneyTotalRegistered = res.total_registered;
         if (typeof BotPitAudio !== "undefined") { try { BotPitAudio.playCashChime(); } catch (_) {} }
-        showShopToast(`🏆 Callsign locked in for Jan 29 Championship (${myElo.toLocaleString()} ELO)!`, "#38bdf8");
+        showShopToast(`🏆 Callsign locked in for Jan 29 Championship (${myElo.toLocaleString()} PvP Rating)!`, "#38bdf8");
         await syncApexPromosFromCloud(true);
+        if (typeof renderApexTourneyScreen === "function") renderApexTourneyScreen();
       } else {
         showShopToast("Check your internet connection and tap again to register.", "#fbbf24");
       }
@@ -39264,6 +40368,8 @@
     setInterval(() => {
       const tModal = document.getElementById("apexTournamentModal");
       if (tModal && tModal.classList.contains("open")) renderApexTournamentModalBody();
+      const tScr = document.getElementById("apexTourneyScreen");
+      if (tScr && !tScr.classList.contains("hidden") && typeof renderApexTourneyScreen === "function") renderApexTourneyScreen();
     }, 1000);
 
   </script>
