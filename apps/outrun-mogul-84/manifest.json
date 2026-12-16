@@ -1,0 +1,25 @@
+{
+  "name": "Outrun Mogul '84 — Synthwave Idle Empire",
+  "short_name": "Outrun Mogul '84",
+  "description": "5-World 1984 Synthwave Idle Tycoon by RetroCanopy Studios",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0318",
+  "theme_color": "#120624",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
