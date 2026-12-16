@@ -1,0 +1,1003 @@
+/* ============================================================================
+   RetroCanopy — Hyper-Realistic 3D 12-Game App Select (Concept 1 Stadium Stand)
+   True 3/4-perspective molded polycarbonate shells, obsidian mirror reflections,
+   3-tier atmospheric depth lighting, and ZERO-MOVEMENT power-on illumination.
+   ============================================================================ */
+
+:root {
+  --rc12-gold: #e6bd62;
+  --rc12-gold-bright: #ffe094;
+  --rc12-gold-dark: #9c7426;
+  --rc12-obsidian: #050608;
+  --rc12-border: rgba(226, 182, 86, 0.62);
+}
+
+/* Modal Backdrop */
+.rc12-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(2, 3, 7, 0.90);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+  font-family: "Outfit", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.rc12-modal-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Main Stage Frame (Concept 1: 3-Tier Museum Stadium Stand) */
+.rc12-stage-wrap {
+  position: relative;
+  width: min(1240px, 96vw);
+  aspect-ratio: 1344 / 756;
+  container-type: inline-size;
+  border-radius: 24px;
+  background-color: var(--rc12-obsidian);
+  background-image: url("assets/stage_stadium_3x4_empty.jpg");
+  background-size: cover;
+  background-position: center;
+  border: 2px solid var(--rc12-border);
+  box-shadow:
+    0 0 60px rgba(255, 178, 36, 0.20),
+    0 40px 110px rgba(0, 0, 0, 0.98),
+    inset 0 0 0 1px rgba(255, 224, 148, 0.14);
+  overflow: hidden;
+  user-select: none;
+  --mx: 50%;
+  --my: 42%;
+}
+
+/* Dynamic physical overhead glass specular gleam (reacts subtly to cursor light) */
+.rc12-stage-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 41;
+  pointer-events: none;
+  background: radial-gradient(
+    46cqw circle at var(--mx) var(--my),
+    rgba(255, 224, 148, 0.055) 0%,
+    rgba(255, 210, 120, 0.015) 38%,
+    transparent 70%
+  );
+  mix-blend-mode: screen;
+}
+
+/* Deep studio vignette framing */
+.rc12-stage-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 52% 48%,
+    transparent 46%,
+    rgba(0, 0, 0, 0.48) 100%
+  );
+  z-index: 42;
+}
+
+/* Brushed-Gold Close Plaque (Top Right) */
+.rc12-close-plaque {
+  position: absolute;
+  top: 3.4%;
+  right: 2.8%;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45cqw;
+  padding: 0.65cqw 1.55cqw;
+  border-radius: 0.55cqw;
+  border: 1px solid rgba(255, 232, 168, 0.85);
+  background: linear-gradient(180deg, #f3d280 0%, #c99738 48%, #a67822 100%);
+  color: #141008;
+  font-family: "Orbitron", "Outfit", sans-serif;
+  font-size: 1.0cqw;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  box-shadow:
+    0 4px 18px rgba(0, 0, 0, 0.78),
+    0 0 18px rgba(230, 189, 98, 0.30),
+    inset 0 1px 0 rgba(255, 250, 224, 0.75);
+  transition: box-shadow 0.22s ease, filter 0.22s ease;
+}
+
+.rc12-close-plaque:hover {
+  filter: brightness(1.12);
+  box-shadow:
+    0 4px 22px rgba(0, 0, 0, 0.88),
+    0 0 28px rgba(255, 210, 102, 0.72),
+    inset 0 1px 0 rgba(255, 252, 235, 0.95);
+}
+
+/* Top-Left Studio Status Pill */
+.rc12-status-pill {
+  position: absolute;
+  top: 3.4%;
+  left: 2.8%;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55cqw;
+  padding: 0.55cqw 1.25cqw;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 182, 86, 0.45);
+  background: rgba(8, 9, 13, 0.80);
+  backdrop-filter: blur(8px);
+  color: #f4d898;
+  font-family: "Orbitron", "Outfit", sans-serif;
+  font-size: 0.80cqw;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+}
+
+.rc12-status-dot {
+  width: 0.55cqw;
+  height: 0.55cqw;
+  border-radius: 50%;
+  background: #42f59b;
+  box-shadow: 0 0 8px #42f59b;
+}
+
+/* ============================================================================
+   12-SLOT 3-TIER HYPER-REALISTIC STADIUM DECK
+   ============================================================================ */
+.rc12-deck-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+}
+
+/* Individual 3D Dock Slot Anchor */
+.rc12-slot {
+  position: absolute;
+  left: var(--slot-x);
+  top: var(--slot-y);
+  width: var(--slot-w);
+  transform: translate(-50%, -92%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: var(--slot-z, 10);
+}
+
+/* Atmospheric Depth Grading per Tier (real camera distance light falloff) */
+.rc12-slot.tier-front .rc12-cart-visual {
+  filter: brightness(1.0) contrast(1.05);
+}
+
+.rc12-slot.tier-middle .rc12-cart-visual {
+  filter: brightness(0.84) contrast(1.04) saturate(0.92);
+}
+
+.rc12-slot.tier-top .rc12-cart-visual {
+  filter: brightness(0.72) contrast(1.03) saturate(0.86);
+}
+
+/* On Hover: Bring depth exposure to full illuminated clarity — ZERO movement! */
+.rc12-slot:hover .rc12-cart-visual,
+.rc12-slot:focus-within .rc12-cart-visual {
+  filter: brightness(1.06) contrast(1.06) saturate(1.12);
+}
+
+/* Physical Ambient Occlusion Contact Shadow (anchors pins deep inside obsidian dock) */
+.rc12-contact-ao {
+  position: absolute;
+  bottom: 3%;
+  left: 52%;
+  width: 96%;
+  height: 15%;
+  transform: translateX(-50%) skewY(-7.2deg);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.96) 0%,
+    rgba(0, 0, 0, 0.72) 52%,
+    transparent 78%
+  );
+  filter: blur(4px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Angled Cast Shadow onto the Obsidian Terrace Behind/Left of Each Cartridge */
+.rc12-cast-shadow {
+  position: absolute;
+  bottom: 10%;
+  left: 34%;
+  width: 90%;
+  height: 24%;
+  transform: translateX(-50%) skewX(38deg) skewY(-7.5deg);
+  border-radius: 30%;
+  background: radial-gradient(
+    ellipse at 60% 60%,
+    rgba(0, 0, 0, 0.85) 0%,
+    rgba(0, 0, 0, 0.42) 56%,
+    transparent 82%
+  );
+  filter: blur(6px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Dock-Slot Internal LED Underglow Spill onto Glossy Obsidian Shelf */
+.rc12-slot-glow {
+  position: absolute;
+  bottom: -2%;
+  left: 52%;
+  width: 118%;
+  height: 26%;
+  transform: translateX(-50%) skewY(-7.5deg);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    var(--cart-glow, rgba(255, 190, 42, 0.85)) 0%,
+    var(--cart-glow-soft, rgba(255, 190, 42, 0.28)) 42%,
+    transparent 74%
+  );
+  opacity: 0.22;
+  filter: blur(8px);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.28s ease;
+}
+
+.rc12-slot.is-locked .rc12-slot-glow {
+  opacity: 0.08;
+}
+
+.rc12-slot:hover .rc12-slot-glow,
+.rc12-slot:focus-within .rc12-slot-glow {
+  opacity: 1;
+}
+
+/* True Mirror Reflection of the 3D Cartridge on the Piano-Black Obsidian Shelf */
+.rc12-floor-reflection {
+  position: absolute;
+  top: 86%;
+  left: 48%;
+  width: 96%;
+  aspect-ratio: 560 / 513;
+  transform: translateX(-50%) scaleY(-0.42) skewX(-16deg);
+  transform-origin: center top;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.22;
+  filter: blur(2px) saturate(1.25);
+  mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.25) 36%, transparent 72%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.25) 36%, transparent 72%);
+  transition: opacity 0.28s ease, filter 0.28s ease;
+}
+
+.rc12-slot.is-locked .rc12-floor-reflection {
+  opacity: 0.10;
+}
+
+.rc12-slot.tier-middle .rc12-floor-reflection,
+.rc12-slot.tier-top .rc12-floor-reflection {
+  opacity: 0.14;
+}
+
+.rc12-slot:hover .rc12-floor-reflection,
+.rc12-slot:focus-within .rc12-floor-reflection {
+  opacity: 0.62;
+  filter: blur(1.6px) saturate(1.45) brightness(1.3);
+}
+
+.rc12-floor-reflection img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* ============================================================================
+   HYPER-REALISTIC 3D CARTRIDGE BUTTON — LOCKED IN PLACE (ZERO MOVEMENT!)
+   ============================================================================ */
+.rc12-cart-btn {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  aspect-ratio: 560 / 513;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  /* Physically locked in dock slot — ZERO translate / ZERO scale on hover */
+  transform: none;
+  outline: none;
+}
+
+.rc12-cart-visual {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.88));
+  transition: filter 0.28s ease;
+}
+
+/* Volumetric Neon Aura on Hover — ZERO physical shift */
+.rc12-slot:hover .rc12-cart-visual,
+.rc12-slot:focus-within .rc12-cart-visual {
+  filter:
+    brightness(1.06)
+    contrast(1.06)
+    saturate(1.14)
+    drop-shadow(0 8px 14px rgba(0, 0, 0, 0.92))
+    drop-shadow(0 0 12px var(--cart-glow, rgba(255, 190, 42, 0.85)))
+    drop-shadow(0 0 28px var(--cart-glow-soft, rgba(255, 190, 42, 0.45)));
+}
+
+/* Standby 3D Shell PNG (Base Physical Layer) */
+.rc12-shell-img {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Energized Internal Light-Up 3D Shell PNG (Fades IN cleanly on hover — ZERO movement!) */
+.rc12-shell-lit {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rc12-slot:hover .rc12-shell-lit,
+.rc12-slot:focus-within .rc12-shell-lit {
+  opacity: 0.88;
+}
+
+.rc12-slot.is-locked:hover .rc12-shell-lit,
+.rc12-slot.is-locked:focus-within .rc12-shell-lit {
+  opacity: 0.68;
+}
+
+/* Subtle passive ambient heartbeat on live active cartridges so they feel powered */
+.rc12-slot.is-active .rc12-shell-lit {
+  opacity: 0.14;
+}
+
+.rc12-slot.is-active:hover .rc12-shell-lit,
+.rc12-slot.is-active:focus-within .rc12-shell-lit {
+  opacity: 0.92;
+}
+
+/* ============================================================================
+   EXACT 3D RECESSED LABEL BAY (Calibrated to mirrored 3/4 3D shell quad!)
+   TL (19.8%, 19.0%), TR (89.3%, 11.5%), BR (88.8%, 44.3%), BL (19.8%, 53.3%)
+   ============================================================================ */
+.rc12-label-bay {
+  position: absolute;
+  left: 20.1%;
+  top: 15.6%;
+  width: 68.4%;
+  height: 33.2%;
+  z-index: 4;
+  transform: skewY(-6.3deg);
+  border-radius: 3.5%;
+  overflow: hidden;
+  background: #0a0a0e;
+  box-shadow:
+    inset 0 2px 7px rgba(0, 0, 0, 0.92),
+    inset 2px 0 6px rgba(0, 0, 0, 0.72),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 4.5% 5.5% 4.5%;
+  text-align: center;
+  transition: box-shadow 0.26s ease;
+}
+
+/* Subtle backlit OLED glow inside the recessed label bay when cartridge powers on */
+.rc12-slot:hover .rc12-label-bay,
+.rc12-slot:focus-within .rc12-label-bay {
+  box-shadow:
+    inset 0 1px 5px rgba(0, 0, 0, 0.65),
+    inset 0 0 0 1px var(--cart-glow, rgba(255, 220, 128, 0.78)),
+    0 0 10px var(--cart-glow-soft, rgba(255, 190, 42, 0.35));
+}
+
+/* Game Cover Art inside Recessed 3D Label Bay — ZERO zoom/movement, lights up cleanly */
+.rc12-label-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.92) saturate(1.10) contrast(1.08);
+  transition: filter 0.26s ease;
+}
+
+.rc12-slot:hover .rc12-label-art,
+.rc12-slot:focus-within .rc12-label-art {
+  filter: brightness(1.18) saturate(1.24) contrast(1.10);
+}
+
+/* Gradient readability scrim over label art */
+.rc12-label-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 5, 12, 0.80) 0%,
+    rgba(6, 5, 12, 0.14) 44%,
+    rgba(6, 5, 12, 0.16) 66%,
+    rgba(6, 5, 12, 0.86) 100%
+  );
+  pointer-events: none;
+}
+
+/* Physical polycarbonate glass Fresnel sheen over the recessed decal */
+.rc12-label-bay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    126deg,
+    rgba(255, 255, 255, 0.20) 0%,
+    rgba(255, 255, 255, 0.05) 32%,
+    transparent 50%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Crisp HTML Typography inside Label Bay */
+.rc12-label-head {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.05cqw;
+}
+
+.rc12-label-title {
+  font-family: "Orbitron", "Outfit", sans-serif;
+  font-size: var(--title-sz, 0.54cqw);
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: 0.015em;
+  color: #ffffff;
+  text-transform: uppercase;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.98),
+    0 0 10px rgba(0, 0, 0, 0.92);
+  transition: text-shadow 0.25s ease;
+}
+
+.rc12-slot:hover .rc12-label-title {
+  text-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.98),
+    0 0 10px var(--cart-glow, rgba(255, 224, 148, 0.8));
+}
+
+.rc12-label-sub {
+  font-family: "Outfit", sans-serif;
+  font-size: var(--sub-sz, 0.37cqw);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #ffd98a;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.98);
+}
+
+/* Bottom Badges */
+.rc12-label-badges {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  width: 100%;
+}
+
+.rc12-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 3px;
+  border-radius: 2.5px;
+  background: rgba(8, 8, 14, 0.88);
+  border: 1px solid rgba(255, 224, 148, 0.62);
+  color: #fff6d8;
+  font-family: "Orbitron", sans-serif;
+  font-size: var(--badge-sz, 0.29cqw);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.rc12-badge.is-live {
+  border-color: #48ff9b;
+  color: #7bffb8;
+  box-shadow: 0 0 6px rgba(72, 255, 155, 0.38);
+}
+
+/* Vault Locked Label Interior */
+.rc12-vault-interior {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4%;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(226, 182, 86, 0.13) 0%, rgba(8, 8, 12, 0.96) 76%);
+  transition: background 0.26s ease;
+}
+
+.rc12-slot.is-locked:hover .rc12-vault-interior {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255, 206, 98, 0.28) 0%, rgba(12, 11, 16, 0.94) 76%);
+}
+
+.rc12-vault-lock-icon {
+  width: 18%;
+  height: auto;
+  color: #d8af54;
+  opacity: 0.82;
+  filter: drop-shadow(0 0 5px rgba(230, 189, 98, 0.42));
+  transition: color 0.25s ease, filter 0.25s ease, opacity 0.25s ease;
+}
+
+.rc12-slot.is-locked:hover .rc12-vault-lock-icon {
+  color: #ffe59e;
+  opacity: 1;
+  filter: drop-shadow(0 0 10px rgba(255, 214, 108, 0.92));
+}
+
+.rc12-vault-title {
+  font-family: "Orbitron", sans-serif;
+  font-size: var(--vault-sz, 0.52cqw);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #dcb65e;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92);
+  transition: color 0.25s ease, text-shadow 0.25s ease;
+}
+
+.rc12-slot.is-locked:hover .rc12-vault-title {
+  color: #ffeaad;
+  text-shadow: 0 0 10px rgba(255, 214, 112, 0.78);
+}
+
+.rc12-vault-slot-code {
+  font-family: "Outfit", sans-serif;
+  font-size: var(--vault-sub-sz, 0.40cqw);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: rgba(240, 224, 182, 0.62);
+}
+
+/* ============================================================================
+   BRUSHED 24K GOLD LAUNCH PLAQUE (Front Tier — Illuminates Without Moving!)
+   ============================================================================ */
+.rc12-plaque-btn {
+  margin-top: 2%;
+  margin-left: 16%;
+  position: relative;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 62%;
+  padding: 2.8% 8%;
+  border-radius: 3px;
+  text-decoration: none;
+  border: 1px solid rgba(255, 234, 174, 0.78);
+  background: linear-gradient(180deg, #ecd084 0%, #bf8e32 52%, #8e6318 100%);
+  color: #161108;
+  font-family: "Orbitron", "Outfit", sans-serif;
+  font-size: var(--plaque-sz, 0.62cqw);
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  /* Seated physically on the front obsidian bezel — ZERO movement on hover */
+  transform: skewX(26deg) skewY(-8.2deg);
+  box-shadow:
+    0 5px 12px rgba(0, 0, 0, 0.94),
+    0 2px 0 #4d3309,
+    inset 0 1px 0 rgba(255, 250, 224, 0.72);
+  transition: box-shadow 0.24s ease, filter 0.24s ease, border-color 0.24s ease;
+}
+
+.rc12-plaque-btn:hover,
+.rc12-slot:hover .rc12-plaque-btn,
+.rc12-slot:focus-within .rc12-plaque-btn {
+  filter: brightness(1.18);
+  border-color: #fff3c4;
+  box-shadow:
+    0 5px 16px rgba(0, 0, 0, 0.95),
+    0 2px 0 #5b3d0d,
+    0 0 18px var(--cart-glow, rgba(255, 214, 94, 0.85)),
+    0 0 34px var(--cart-glow-soft, rgba(255, 190, 42, 0.48)),
+    inset 0 1px 0 rgba(255, 255, 240, 0.95);
+}
+
+.rc12-plaque-btn.is-locked {
+  background: linear-gradient(180deg, #322d26 0%, #1a1814 55%, #0e0d0b 100%);
+  border-color: rgba(226, 182, 86, 0.36);
+  color: rgba(230, 189, 98, 0.72);
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.90),
+    0 2px 0 #080706;
+}
+
+.rc12-slot.is-locked:hover .rc12-plaque-btn.is-locked {
+  border-color: rgba(255, 220, 130, 0.85);
+  color: #ffe6a3;
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.95),
+    0 0 16px rgba(245, 198, 92, 0.45);
+}
+
+/* Middle & Top stadium tiers don't crowd the risers with tiny plaques */
+.rc12-slot.tier-middle .rc12-plaque-btn,
+.rc12-slot.tier-top .rc12-plaque-btn {
+  display: none;
+}
+
+/* ============================================================================
+   SECONDARY CONSOLE DOCK INSPECTOR OVERLAY (On Cartridge Click)
+   ============================================================================ */
+.rc12-dock-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4%;
+  background: rgba(3, 4, 8, 0.93);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease;
+}
+
+.rc12-dock-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.rc12-dock-card {
+  position: relative;
+  width: min(840px, 94%);
+  display: grid;
+  grid-template-columns: 0.98fr 1.12fr;
+  gap: 28px;
+  align-items: center;
+  padding: 30px 34px;
+  border-radius: 20px;
+  background: linear-gradient(155deg, rgba(22, 20, 28, 0.97) 0%, rgba(7, 7, 11, 0.99) 100%);
+  border: 1.5px solid rgba(226, 182, 86, 0.62);
+  box-shadow:
+    0 24px 85px rgba(0, 0, 0, 0.98),
+    0 0 52px var(--dock-glow, rgba(255, 190, 42, 0.28));
+}
+
+.rc12-dock-back {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 182, 86, 0.55);
+  background: rgba(12, 11, 16, 0.88);
+  color: #f4d898;
+  font-family: "Orbitron", sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.rc12-dock-back:hover {
+  background: rgba(226, 182, 86, 0.18);
+  box-shadow: 0 0 14px rgba(226, 182, 86, 0.35);
+}
+
+.rc12-dock-hero {
+  position: relative;
+  width: 100%;
+  max-width: 315px;
+  margin: 22px auto 0;
+  --title-sz: 14px;
+  --sub-sz: 9px;
+  --badge-sz: 8px;
+  --vault-sz: 12px;
+  --vault-sub-sz: 9px;
+}
+
+.rc12-dock-hero .rc12-cart-visual {
+  filter:
+    drop-shadow(0 20px 28px rgba(0, 0, 0, 0.94))
+    drop-shadow(0 0 28px var(--dock-glow, rgba(255, 190, 42, 0.52)));
+}
+
+.rc12-dock-hero .rc12-shell-lit {
+  opacity: 0.62;
+}
+
+.rc12-dock-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 16px;
+}
+
+.rc12-dock-status {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 182, 86, 0.55);
+  background: rgba(226, 182, 86, 0.12);
+  color: #ffd98a;
+  font-family: "Orbitron", sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.rc12-dock-title {
+  margin: 0;
+  font-family: "Orbitron", sans-serif;
+  font-size: clamp(20px, 2.5vw, 30px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.rc12-dock-subtitle {
+  margin: -6px 0 0;
+  font-family: "Outfit", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #e6bd62;
+  text-transform: uppercase;
+}
+
+.rc12-dock-desc {
+  margin: 2px 0 6px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+
+.rc12-dock-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.rc12-dock-launch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 26px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 236, 182, 0.85);
+  background: linear-gradient(180deg, #f5d484 0%, #c89635 54%, #9c6f1d 100%);
+  color: #140f06;
+  font-family: "Orbitron", sans-serif;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(230, 189, 98, 0.34);
+  transition: filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rc12-dock-launch:hover {
+  filter: brightness(1.12);
+  box-shadow: 0 8px 30px rgba(255, 206, 98, 0.65);
+}
+
+.rc12-dock-launch.is-disabled {
+  background: linear-gradient(180deg, #2d2924 0%, #171512 100%);
+  border-color: rgba(226, 182, 86, 0.4);
+  color: rgba(230, 189, 98, 0.72);
+  cursor: default;
+  box-shadow: none;
+}
+
+.rc12-dock-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f1f5f9;
+  font-family: "Orbitron", sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.rc12-dock-secondary:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+/* ============================================================================
+   MOBILE RESPONSIVE FALLBACK (<= 768px)
+   ============================================================================ */
+.rc12-mobile-grid {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .rc12-modal-backdrop {
+    padding: 10px;
+    justify-content: flex-start;
+    overflow-y: auto;
+  }
+
+  .rc12-stage-wrap {
+    width: 100%;
+    aspect-ratio: auto;
+    min-height: 90vh;
+    border-radius: 18px;
+    background-size: 100% auto;
+    background-position: top center;
+    background-repeat: no-repeat;
+    overflow: visible;
+    padding-bottom: 18px;
+  }
+
+  .rc12-deck-layer {
+    display: none;
+  }
+
+  .rc12-close-plaque {
+    top: 12px;
+    right: 12px;
+    padding: 8px 14px;
+    font-size: 11px;
+    border-radius: 8px;
+  }
+
+  .rc12-status-pill {
+    top: 12px;
+    left: 12px;
+    padding: 6px 11px;
+    font-size: 10px;
+  }
+
+  .rc12-status-dot {
+    width: 7px;
+    height: 7px;
+  }
+
+  .rc12-mobile-grid {
+    position: relative;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding: 48vw 14px 10px;
+  }
+
+  .rc12-mobile-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(16, 15, 22, 0.94) 0%, rgba(7, 7, 11, 0.97) 100%);
+    border: 1px solid rgba(226, 182, 86, 0.36);
+    --title-sz: 9.5px;
+    --sub-sz: 6.5px;
+    --badge-sz: 6px;
+    --vault-sz: 8px;
+    --vault-sub-sz: 6.5px;
+  }
+
+  .rc12-mobile-card .rc12-plaque-btn {
+    margin-top: 8px;
+    margin-left: 0;
+    width: 100%;
+    padding: 7px 8px;
+    font-size: 11px;
+    transform: none;
+  }
+
+  .rc12-dock-card {
+    grid-template-columns: 1fr;
+    text-align: center;
+    padding: 48px 18px 22px;
+    gap: 16px;
+  }
+
+  .rc12-dock-status {
+    align-self: center;
+  }
+
+  .rc12-dock-actions {
+    justify-content: center;
+  }
+
+  /* Inline mode inside retrocanopy.com keeps the 16:9 3-tier stand crisp above the mobile launch dock */
+  .rc12-stage-wrap.rc12-inline-mode {
+    width: 96vw !important;
+    aspect-ratio: 1344 / 756 !important;
+    min-height: 0 !important;
+    padding-bottom: 0 !important;
+    border-radius: 16px !important;
+    background-size: cover !important;
+    background-position: center !important;
+    overflow: hidden !important;
+  }
+
+  .rc12-stage-wrap.rc12-inline-mode .rc12-deck-layer {
+    display: block !important;
+  }
+
+  .rc12-stage-wrap.rc12-inline-mode .rc12-close-plaque {
+    top: 3.4%;
+    right: 2.8%;
+    padding: 0.7cqw 1.6cqw;
+    font-size: 1.5cqw;
+    border-radius: 0.6cqw;
+  }
+
+  .rc12-stage-wrap.rc12-inline-mode .rc12-status-pill {
+    top: 3.4%;
+    left: 2.8%;
+    padding: 0.6cqw 1.3cqw;
+    font-size: 1.25cqw;
+  }
+}
