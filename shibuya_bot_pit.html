@@ -12626,6 +12626,32 @@
       color: #a7f3d0;
       box-shadow: none;
     }
+    .apex-pb-btn.mystery-crate {
+      border: 1.5px solid #fde047;
+      background: linear-gradient(180deg, #facc15 0%, #f59e0b 55%, #b45309 100%);
+      color: #1c1002;
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.42), 0 6px 16px rgba(0, 0, 0, 0.72);
+    }
+    .apex-pb-btn.mystery-crate.claimed {
+      border-color: rgba(52, 211, 153, 0.65);
+      background: rgba(6, 78, 59, 0.72);
+      color: #a7f3d0;
+      box-shadow: none;
+    }
+    .apex-shop-noads-pill {
+      margin: 2px auto 4px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #6ee7b7;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.56rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-align: center;
+      max-width: 92%;
+    }
     .apex-prebattle-boost-pill {
       display: inline-flex;
       align-items: center;
@@ -15939,6 +15965,7 @@
       </div>
 
       <!-- Concept #03 Sleek Compact Free Supply Capsule Bar -->
+      <div class="apex-shop-noads-pill" id="apexShopNoAdsPill">🛡️ NO FORCED ADS FOREVER WITH ANY VAULT</div>
       <div class="apex-shop-free-pill" onclick="toggleApexShopSettings(false)">
         <div class="apex-shop-free-pill-inner">
           <button type="button" class="apex-sf-pill-btn ad" onclick="watchAdMobRewardedVideo(250)">
@@ -17101,6 +17128,7 @@
             <div class="apex-pb-actions">
               <button type="button" class="apex-pb-btn double-ad" id="apexPbDoubleAdBtn" style="display:none;" onclick="apexPostBattleWatchDoubleVictoryAd()">WATCH AD · 2× DIAMONDS</button>
               <button type="button" class="apex-pb-btn comeback-ad" id="apexPbComebackAdBtn" style="display:none;" onclick="apexPostBattleWatchComebackAd()">WATCH AD · +250 &amp; FREE REPAIR</button>
+              <button type="button" class="apex-pb-btn mystery-crate" id="apexPbMysteryCrateBtn" onclick="apexPostBattleWatchMysteryCrateAd()">🎁 FREE MYSTERY CRATE (1 AD)</button>
               <button type="button" class="apex-pb-btn repair" id="apexPbRepairBtn" onclick="apexPostBattleRepair()">🛠️ REPAIR</button>
               <button type="button" class="apex-pb-btn primary" id="apexPbPrimaryBtn" onclick="apexPostBattlePrimaryAction()">NEXT QUEST ›</button>
               <button type="button" class="apex-pb-btn dark" onclick="apexPostBattleGoGarage()">GARAGE</button>
@@ -18603,6 +18631,7 @@
         v117Wave5ApologyClaimed: true,
         ultimate4kDropSteps: 0,
         ultimate4kDropClaimed: false,
+        noForcedAds: false,
         updatedAt: Date.now()
       };
     }
@@ -18760,6 +18789,7 @@
         v117Wave5ApologyClaimed: Boolean(state.v117Wave5ApologyClaimed),
         ultimate4kDropSteps: Math.max(0, Math.min(3, Number(state.ultimate4kDropSteps) || 0)),
         ultimate4kDropClaimed: Boolean(state.ultimate4kDropClaimed),
+        noForcedAds: Boolean(state.noForcedAds),
         updatedAt: Date.now()
       };
 
@@ -18879,6 +18909,10 @@
       state.v117Wave5ApologyClaimed = Boolean(bp.v117Wave5ApologyClaimed || record.v117Wave5ApologyClaimed);
       state.ultimate4kDropSteps = Math.max(0, Math.min(3, Number(bp.ultimate4kDropSteps || record.ultimate4kDropSteps) || 0));
       state.ultimate4kDropClaimed = Boolean(bp.ultimate4kDropClaimed || record.ultimate4kDropClaimed || state.ultimate4kDropSteps >= 3);
+      let savedNoAds = false;
+      try { savedNoAds = localStorage.getItem("rc_apex_no_forced_ads_v1") === "1"; } catch (_) {}
+      state.noForcedAds = Boolean(bp.noForcedAds || record.noForcedAds || savedNoAds);
+      if (typeof syncApexNoAdsBadgeUI === "function") syncApexNoAdsBadgeUI();
       state.isAllInWager = false;
       // Set currentLevel to the next uncleared Quest (1..10)
       let nextQuest = 1;
@@ -30426,6 +30460,8 @@
         initialize: (opts) => callNative("admobInitialize", opts),
         prepareRewardVideoAd: (opts) => callNative("admobPrepareRewarded", opts),
         showRewardVideoAd: () => callNative("admobShowRewarded", {}),
+        prepareInterstitial: (opts) => callNative("admobPrepareInterstitial", opts),
+        showInterstitial: () => callNative("admobShowInterstitial", {}),
       };
       window.Capacitor.Plugins.InAppReview = {
         requestReview: () => callNative("requestInAppReview", {}),
@@ -30788,6 +30824,10 @@
     }
 
     function showCompletedPackUi(pk, totalCredited, customPriceText) {
+      if (state) state.noForcedAds = true;
+      try { localStorage.setItem("rc_apex_no_forced_ads_v1", "1"); } catch (_) {}
+      if (typeof persistWalletAndRig === "function") { try { persistWalletAndRig(); } catch (_) {} }
+      if (typeof syncApexNoAdsBadgeUI === "function") syncApexNoAdsBadgeUI();
       const vaultEl = document.getElementById("diamondStoreVaultReadout");
       if (vaultEl) vaultEl.textContent = `💎 ${state.scrap.toLocaleString()}`;
       if (!document.getElementById("shopModalBackdrop").classList.contains("hidden")) {
@@ -34672,8 +34712,83 @@
     const ADMOB_REWARDED_CONFIG = {
       appId: "ca-app-pub-3027167132320964~7025931479",
       rewardedAdUnitId: "ca-app-pub-3027167132320964/5521278118",
+      interstitialAdUnitId: "ca-app-pub-3027167132320964/8213073375",
       rewardAmount: 250
     };
+
+    let apexLastAnyAdTs = 0;
+    let apexInterstitialInFlight = false;
+
+    function syncApexNoAdsBadgeUI() {
+      const el = document.getElementById("apexShopNoAdsPill");
+      if (!el) return;
+      if (state && state.noForcedAds) {
+        el.textContent = "✓ AD-FREE VIP ACTIVE · NO FORCED ADS FOREVER";
+        el.style.borderColor = "rgba(52, 211, 153, 0.85)";
+        el.style.color = "#a7f3d0";
+      } else {
+        el.textContent = "🛡️ NO FORCED ADS FOREVER WITH ANY VAULT";
+      }
+    }
+
+    function getApexLifetimeMatchesCount() {
+      let n = 0;
+      try { n = Number(localStorage.getItem("rc_apex_lifetime_matches_v1")) || 0; } catch (_) {}
+      const cleared = Array.isArray(state && state.clearedLevels) ? state.clearedLevels.length : 0;
+      const pvp = (Number(state && state.pvpWins) || 0) + (Number(state && state.pvpLosses) || 0);
+      return Math.max(n, cleared + pvp);
+    }
+
+    async function maybeShowGentlePostMatchInterstitial() {
+      try {
+        if (apexInterstitialInFlight) return false;
+        if (state && state.noForcedAds) return false;
+        if (typeof isAndroidPlayOrAppShell !== "function" || !isAndroidPlayOrAppShell()) return false;
+        const admobPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+        if (!admobPlugin || typeof admobPlugin.prepareInterstitial !== "function") return false;
+        const totalMatches = getApexLifetimeMatchesCount();
+        // NEVER on Match 1 or 2; strictly every 3rd finished match AND min 3 minutes since any ad
+        if (totalMatches < 3 || totalMatches % 3 !== 0) return false;
+        const now = Date.now();
+        if (apexLastAnyAdTs > 0 && (now - apexLastAnyAdTs) < 180000) return false;
+        apexInterstitialInFlight = true;
+        await admobPlugin.initialize({ initializeForTesting: false });
+        await admobPlugin.prepareInterstitial({ adId: ADMOB_REWARDED_CONFIG.interstitialAdUnitId });
+        await admobPlugin.showInterstitial();
+        apexLastAnyAdTs = Date.now();
+        return true;
+      } catch (_) {
+        return false;
+      } finally {
+        apexInterstitialInFlight = false;
+      }
+    }
+
+    function grantApexFreeStarterWeaponReward() {
+      try {
+        const weapons = (window.BOT_ADDONS_CATALOG && Array.isArray(window.BOT_ADDONS_CATALOG.weapons))
+          ? window.BOT_ADDONS_CATALOG.weapons : [];
+        if (!Array.isArray(state.ownedIds)) state.ownedIds = [];
+        const preferredIds = ["wpn_04", "wpn_03", "wpn_05", "wpn_02", "wpn_06", "wpn_01"];
+        let chosen = null;
+        for (const pid of preferredIds) {
+          const item = weapons.find((w) => w && w.id === pid);
+          if (item && !state.ownedIds.includes(item.id)) { chosen = item; break; }
+        }
+        if (!chosen) {
+          chosen = weapons.find((w) => w && !w.isGoldenFounder && !state.ownedIds.includes(w.id)) || null;
+        }
+        if (!chosen) return null;
+        state.ownedIds.push(chosen.id);
+        if (!state.loadout) state.loadout = { ...EMPTY_LOADOUT };
+        state.loadout.wpn1 = chosen.id;
+        if (typeof persistWalletAndRig === "function") persistWalletAndRig();
+        if (typeof updatePlayerUI === "function") updatePlayerUI();
+        return chosen;
+      } catch (_) {
+        return null;
+      }
+    }
 
     function recordApexAdMobTelemetry(rewardAmt, opts = {}) {
       try {
@@ -34681,6 +34796,7 @@
         const placement = opts && opts.freeRepair ? "comeback_repair"
           : opts && opts.garageRepair ? "garage_repair"
           : opts && opts.doubleVictory ? "double_victory"
+          : opts && opts.mysteryCrate ? "mystery_crate"
           : opts && opts.preBattleBoost ? "pre_battle_boost"
           : opts && opts.daily3x ? "daily_3x"
           : opts && opts.shortfallHelper ? "shortfall_helper"
@@ -34833,6 +34949,8 @@
         const k = `apex_matches_today_v1_${getApexTodayDateKey()}`;
         const n = (Number(localStorage.getItem(k)) || 0) + 1;
         localStorage.setItem(k, String(n));
+        const lt = (Number(localStorage.getItem("rc_apex_lifetime_matches_v1")) || 0) + 1;
+        localStorage.setItem("rc_apex_lifetime_matches_v1", String(lt));
       } catch (_) {}
     }
 
@@ -34855,6 +34973,7 @@
       let claimed = Boolean(state && state.ultimate4kDropClaimed) || steps >= 3;
       let autoPrompted = false;
       let v119AutoPrompted = false;
+      let v120AutoPrompted = false;
       try {
         const raw = localStorage.getItem(getApexUltimate4kStorageKey());
         if (raw) {
@@ -34864,10 +34983,11 @@
             claimed = claimed || Boolean(parsed.claimed) || steps >= 3;
             autoPrompted = Boolean(parsed.autoPrompted);
             v119AutoPrompted = Boolean(parsed.v119AutoPrompted);
+            v120AutoPrompted = Boolean(parsed.v120AutoPrompted);
           }
         }
       } catch (_) {}
-      return { stepsDone: claimed ? 3 : steps, claimed, autoPrompted, v119AutoPrompted };
+      return { stepsDone: claimed ? 3 : steps, claimed, autoPrompted, v119AutoPrompted, v120AutoPrompted };
     }
 
     function saveApexUltimate4kState(st) {
@@ -34882,7 +35002,8 @@
           stepsDone: claimed ? 3 : stepsDone,
           claimed,
           autoPrompted: Boolean(st.autoPrompted),
-          v119AutoPrompted: Boolean(st.v119AutoPrompted)
+          v119AutoPrompted: Boolean(st.v119AutoPrompted),
+          v120AutoPrompted: Boolean(st.v120AutoPrompted)
         }));
       } catch (_) {}
       if (claimed && typeof apexCancelPushNotif === "function") {
@@ -34958,9 +35079,11 @@
         } else {
           const nextStep = u4k.stepsDone + 1;
           const nextAmt = nextStep === 3 ? 2000 : 1000;
-          cta.textContent = nextStep === 3
-            ? `🎬 WATCH FINAL AD 3 OF 3 (+2,000 💎 BONUS!)`
-            : `🎬 WATCH AD ${nextStep} OF 3 (+${nextAmt.toLocaleString()} 💎)`;
+          cta.textContent = nextStep === 1
+            ? "🔫 WATCH 1 AD → FREE WEAPON + 1,000 💎"
+            : (nextStep === 3
+              ? "🎬 WATCH FINAL AD 3 OF 3 (+2,000 💎 BONUS!)"
+              : `🎬 WATCH AD ${nextStep} OF 3 (+${nextAmt.toLocaleString()} 💎)`);
           cta.disabled = false;
           cta.style.opacity = "1";
         }
@@ -34985,7 +35108,7 @@
         const home = document.getElementById("apexHomeScreen");
         if (!allowAnyScreen && (!home || home.classList.contains("hidden"))) return;
         const u4k = getApexUltimate4kState();
-        if (u4k.claimed || u4k.v119AutoPrompted) return;
+        if (u4k.claimed || u4k.v120AutoPrompted) return;
         let tutorialAlreadySeen = false;
         try { tutorialAlreadySeen = localStorage.getItem(APEX_TUTORIAL_SEEN_KEY) === "1"; } catch (_) {}
         const playedAnyMatch = getApexMatchesCompletedToday() >= 1
@@ -35003,6 +35126,7 @@
         }
         u4k.autoPrompted = true;
         u4k.v119AutoPrompted = true;
+        u4k.v120AutoPrompted = true;
         saveApexUltimate4kState(u4k);
         openApexUltimate4kDropModal();
       } catch (_) {}
@@ -35028,8 +35152,16 @@
           u4k.claimed = nextStep >= 3;
           u4k.autoPrompted = true;
           u4k.v119AutoPrompted = true;
+          u4k.v120AutoPrompted = true;
           saveApexUltimate4kState(u4k);
-          if (u4k.claimed) {
+          if (nextStep === 1) {
+            const wpn = grantApexFreeStarterWeaponReward();
+            if (wpn) {
+              showShopToast(`🔫 UNLOCKED & EQUIPPED ${wpn.name.toUpperCase()} + 1,000 💎!`, "#fde047");
+            } else {
+              showShopToast("🔥 AD 1 COMPLETE! +1,000 💎 BANKED!", "#fde047");
+            }
+          } else if (u4k.claimed) {
             showShopToast("🔥 ONE-TIME ULTIMATE DROP COMPLETE! +4,000 💎 BANKED FOREVER!", "#fde047");
             setTimeout(() => {
               closeApexUltimate4kDropModal();
@@ -35242,6 +35374,7 @@
           await admobPlugin.initialize({ initializeForTesting: false });
           await admobPlugin.prepareRewardVideoAd({ adId: ADMOB_REWARDED_CONFIG.rewardedAdUnitId });
           await admobPlugin.showRewardVideoAd();
+          apexLastAnyAdTs = Date.now();
           applyAdMobRewardGrant(rewardAmt, opts);
           return true;
         } catch (err) {
@@ -38494,6 +38627,21 @@
         }
       }
 
+      // v1.2.0 Post-Battle Free Mystery Supply Crate button (shown on every match!)
+      const crateBtn = document.getElementById("apexPbMysteryCrateBtn");
+      if (crateBtn) {
+        crateBtn.style.display = "inline-flex";
+        if (sum.mysteryCrateClaimed) {
+          crateBtn.classList.add("claimed");
+          crateBtn.disabled = true;
+          crateBtn.textContent = sum.mysteryCrateLabel || "🎁 MYSTERY CRATE CLAIMED!";
+        } else {
+          crateBtn.classList.remove("claimed");
+          crateBtn.disabled = false;
+          crateBtn.textContent = "🎁 FREE MYSTERY CRATE (1 AD)";
+        }
+      }
+
       // Auto-pop the Defeat Comeback Rewarded Ad prompt once per loss
       if (!won && !sum.comebackAdClaimed && !sum._comebackPromptShown) {
         sum._comebackPromptShown = true;
@@ -39146,8 +39294,77 @@
       renderApexPostBattleCard();
     }
 
-    function apexPostBattlePrimaryAction() {
+    let _apexMysteryCrateBusy = false;
+    async function apexPostBattleWatchMysteryCrateAd() {
+      if (_apexMysteryCrateBusy) return;
+      const sum = state.postMatchSummary;
+      if (!sum || sum.mysteryCrateClaimed) return;
+      _apexMysteryCrateBusy = true;
+      const btn = document.getElementById("apexPbMysteryCrateBtn");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "LOADING MYSTERY CRATE AD...";
+      }
+      try {
+        let prizePart = null;
+        let prizeSlot = null;
+        if (!Array.isArray(state.ownedIds)) state.ownedIds = [];
+        const tryPartRoll = state.ownedIds.length < 6 && Math.random() < 0.35 && window.BOT_ADDONS_CATALOG;
+        if (tryPartRoll) {
+          const pools = [
+            { cat: "tires", slot: "tire", ids: ["tire_01", "tire_02", "tire_03", "tire_04"] },
+            { cat: "weapons", slot: "wpn1", ids: ["wpn_01", "wpn_02", "wpn_03", "wpn_04"] },
+            { cat: "ranged", slot: "wpn2", ids: ["rng_01", "rng_02", "rng_03", "rng_04"] },
+            { cat: "bot_abilities", slot: "botAbil1", ids: ["bot_abil_01", "bot_abil_02", "bot_abil_03"] }
+          ];
+          const candidates = [];
+          for (const p of pools) {
+            const arr = window.BOT_ADDONS_CATALOG[p.cat] || [];
+            for (const id of p.ids) {
+              const found = arr.find((x) => x && x.id === id);
+              if (found && !state.ownedIds.includes(found.id)) {
+                candidates.push({ item: found, slot: p.slot });
+              }
+            }
+          }
+          if (candidates.length > 0) {
+            const pick = candidates[Math.floor(Math.random() * candidates.length)];
+            prizePart = pick.item;
+            prizeSlot = pick.slot;
+          }
+        }
+        const roll = Math.random();
+        const diaAmt = prizePart ? 250 : (roll < 0.12 ? 1000 : (roll < 0.35 ? 750 : (roll < 0.70 ? 500 : 350)));
+        const rewarded = await watchAdMobRewardedVideo(diaAmt, { mysteryCrate: true });
+        if (rewarded) {
+          sum.mysteryCrateClaimed = true;
+          if (prizePart) {
+            state.ownedIds.push(prizePart.id);
+            if (!state.loadout) state.loadout = { ...EMPTY_LOADOUT };
+            if (!state.loadout[prizeSlot]) state.loadout[prizeSlot] = prizePart.id;
+            if (typeof persistWalletAndRig === "function") persistWalletAndRig();
+            if (typeof updatePlayerUI === "function") updatePlayerUI();
+            sum.mysteryCrateLabel = `🎁 WON ${prizePart.name.toUpperCase()} + 250 💎!`;
+            showShopToast(`🎁 MYSTERY CRATE: ${prizePart.name.toUpperCase()} + 250 💎!`, "#fde047");
+          } else {
+            sum.mysteryCrateLabel = diaAmt >= 1000
+              ? `🎁 JACKPOT! +${diaAmt.toLocaleString()} 💎 CLAIMED!`
+              : `🎁 CRATE CLAIMED · +${diaAmt.toLocaleString()} 💎`;
+            showShopToast(`🎁 MYSTERY CRATE OPENED: +${diaAmt.toLocaleString()} 💎!`, "#fde047");
+          }
+          renderApexPostBattleCard();
+        } else if (btn && !sum.mysteryCrateClaimed) {
+          btn.disabled = false;
+          renderApexPostBattleCard();
+        }
+      } finally {
+        _apexMysteryCrateBusy = false;
+      }
+    }
+
+    async function apexPostBattlePrimaryAction() {
       closeApexDefeatComebackPrompt();
+      await maybeShowGentlePostMatchInterstitial();
       state.postMatchSummary = null;
       const ov = document.getElementById("battleOverlay");
       if (ov) ov.classList.remove("apex-pb-mode");
@@ -39165,15 +39382,17 @@
       }
     }
 
-    function apexPostBattleGoGarage() {
+    async function apexPostBattleGoGarage() {
       closeApexDefeatComebackPrompt();
+      await maybeShowGentlePostMatchInterstitial();
       state.postMatchSummary = null;
       if (typeof exitMobilePlayMode === "function") exitMobilePlayMode(true);
       if (typeof openApexGarageScreen === "function") openApexGarageScreen("wpn1");
     }
 
-    function apexPostBattleGoHome() {
+    async function apexPostBattleGoHome() {
       closeApexDefeatComebackPrompt();
+      await maybeShowGentlePostMatchInterstitial();
       state.postMatchSummary = null;
       if (typeof exitMobilePlayMode === "function") exitMobilePlayMode(true);
       if (typeof openApexHomeScreen === "function") openApexHomeScreen();
@@ -41239,17 +41458,17 @@
       </div>
       <div class="apex-u4k-body">
         <div style="text-align:center;font-family:'Orbitron',sans-serif;font-size:0.58rem;font-weight:800;letter-spacing:0.15em;color:#7dd3fc;margin-bottom:3px;">EXCLUSIVE WELCOME &amp; SEASON 1 DROP</div>
-        <div class="apex-event-title" style="color:#fef08a;text-align:center;margin-bottom:5px;">ULTIMATE +4,000 💎 DROP</div>
+        <div class="apex-event-title" style="color:#fef08a;text-align:center;margin-bottom:5px;">FREE WEAPON + 4,000 💎 DROP</div>
         <div class="apex-event-sub" style="text-align:center;margin-bottom:0;">
-          Watch <strong>3 quick optional ads</strong> (1 tap each) to unlock <strong>+4,000 Free Diamonds</strong> and supercharge your War-Rig!
+          Watch <strong>1 quick ad</strong> right now for an instant <strong>FREE TIER-2 WEAPON + 1,000 💎</strong> — plus 2 optional ads for <strong>+3,000 💎 more</strong>!
         </div>
         <div class="apex-u4k-forever">⚠️ 1-TIME ACCOUNT OFFER — GONE FOREVER ONCE CLAIMED</div>
 
         <div class="apex-mega-steps">
           <div class="apex-mega-step is-active" id="apexU4kStepCard_1">
             <div class="apex-mega-step-lbl">AD 1 OF 3</div>
-            <div class="apex-mega-step-val">+1,000 💎</div>
-            <div class="apex-mega-step-sub">Up Next</div>
+            <div class="apex-mega-step-val">🔫 WEAPON +1K</div>
+            <div class="apex-mega-step-sub">Instant Equip!</div>
           </div>
           <div class="apex-mega-step" id="apexU4kStepCard_2">
             <div class="apex-mega-step-lbl">AD 2 OF 3</div>
