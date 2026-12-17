@@ -873,48 +873,51 @@
 }
 
 /* ============================================================================
-   MOBILE RESPONSIVE FALLBACK (<= 768px)
+   MOBILE CONCEPT 3: 3D COVERFLOW CARTRIDGE CAROUSEL + 12-SLOT RAIL (<= 768px)
+   Replaces the squished desktop stadium stand & old mobile button bar on phones
    ============================================================================ */
-.rc12-mobile-grid {
+.rc12-mobile-coverflow {
   display: none;
 }
 
 @media (max-width: 768px) {
   .rc12-modal-backdrop {
-    padding: 10px;
-    justify-content: flex-start;
-    overflow-y: auto;
+    padding: 8px;
+    justify-content: center;
+    overflow: hidden;
   }
 
-  .rc12-stage-wrap {
-    width: 100%;
-    aspect-ratio: auto;
-    min-height: 90vh;
-    border-radius: 18px;
-    background-size: 100% auto;
-    background-position: top center;
-    background-repeat: no-repeat;
-    overflow: visible;
-    padding-bottom: 18px;
+  .rc12-stage-wrap,
+  .rc12-stage-wrap.rc12-inline-mode {
+    width: min(430px, 95vw) !important;
+    height: min(820px, 92dvh) !important;
+    aspect-ratio: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border-radius: 22px !important;
+    background-color: #040406 !important;
+    background-image: url("assets/stage_mobile_coverflow_empty.jpg") !important;
+    background-size: cover !important;
+    background-position: center top !important;
+    background-repeat: no-repeat !important;
+    overflow: hidden !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
   }
 
-  .rc12-deck-layer {
-    display: none;
+  .rc12-deck-layer,
+  .rc12-stage-wrap.rc12-inline-mode .rc12-deck-layer {
+    display: none !important;
   }
 
-  .rc12-close-plaque {
-    top: 12px;
-    right: 12px;
-    padding: 8px 14px;
-    font-size: 11px;
-    border-radius: 8px;
-  }
-
-  .rc12-status-pill {
-    top: 12px;
-    left: 12px;
-    padding: 6px 11px;
+  .rc12-status-pill,
+  .rc12-stage-wrap.rc12-inline-mode .rc12-status-pill {
+    top: 14px;
+    left: 14px;
+    padding: 6px 12px;
     font-size: 10px;
+    letter-spacing: 0.08em;
   }
 
   .rc12-status-dot {
@@ -922,37 +925,395 @@
     height: 7px;
   }
 
-  .rc12-mobile-grid {
-    position: relative;
-    z-index: 30;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-    padding: 48vw 14px 10px;
+  .rc12-close-plaque,
+  .rc12-stage-wrap.rc12-inline-mode .rc12-close-plaque {
+    top: 13px;
+    right: 14px;
+    padding: 7px 14px;
+    font-size: 11px;
+    border-radius: 8px;
   }
 
-  .rc12-mobile-card {
+  /* Mobile Coverflow Shell Container */
+  .rc12-mobile-coverflow {
+    position: relative;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    width: 100%;
+    height: 100%;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    touch-action: pan-y;
+  }
+
+  /* 3D Coverflow Carousel Stage (Aligned over the glossy black circular turntable deck) */
+  .rc12-cf-stage {
+    position: relative;
+    width: 100%;
+    height: 38%;
+    margin-top: auto;
+    perspective: 900px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+  }
+
+  .rc12-cf-track {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+  }
+
+  .rc12-cf-item {
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    width: 50%;
+    max-width: 215px;
+    aspect-ratio: 540 / 461;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    outline: none;
+    transform-origin: center center;
+    transform: translate(-50%, -50%) translateX(var(--cf-x, 0%)) translateY(var(--cf-y, 0%)) scale(var(--cf-scale, 1)) rotateY(var(--cf-ry, 0deg));
+    opacity: var(--cf-op, 1);
+    z-index: var(--cf-z, 10);
+    transition:
+      transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.35s ease,
+      filter 0.35s ease;
+    pointer-events: var(--cf-pe, auto);
+  }
+
+  .rc12-cf-item.is-center {
+    filter:
+      drop-shadow(0 14px 20px rgba(0, 0, 0, 0.94))
+      drop-shadow(0 0 18px var(--cart-glow, rgba(255, 190, 42, 0.78)));
+  }
+
+  .rc12-cf-item:not(.is-center) {
+    filter: brightness(0.76) saturate(0.92) drop-shadow(0 10px 14px rgba(0, 0, 0, 0.92));
+  }
+
+  .rc12-cf-item.is-far {
+    filter: brightness(0.52) saturate(0.75) drop-shadow(0 8px 12px rgba(0, 0, 0, 0.9));
+  }
+
+  /* Straight-on Shell & Energized Light-Up Layer inside Coverflow */
+  .rc12-cf-shell-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .rc12-cf-shell-wrap .rc12-shell-img,
+  .rc12-cf-shell-wrap .rc12-shell-lit {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+
+  .rc12-cf-shell-wrap .rc12-shell-lit {
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+
+  .rc12-cf-item.is-center .rc12-cf-shell-wrap .rc12-shell-lit {
+    opacity: 0.72;
+  }
+
+  .rc12-cf-item.is-center.is-locked .rc12-cf-shell-wrap .rc12-shell-lit {
+    opacity: 0.55;
+  }
+
+  /* Mirror-black circular obsidian floor reflection beneath centered cartridge */
+  .rc12-cf-reflection {
+    position: absolute;
+    top: 94%;
+    left: 50%;
+    width: 96%;
+    height: 44%;
+    transform: translateX(-50%) scaleY(-1);
+    transform-origin: center top;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    filter: blur(2.2px) saturate(1.3);
+    mix-blend-mode: screen;
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.16) 52%, transparent 90%);
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.16) 52%, transparent 90%);
+    transition: opacity 0.35s ease;
+  }
+
+  .rc12-cf-item.is-center .rc12-cf-reflection {
+    opacity: 0.55;
+  }
+
+  .rc12-cf-item.is-center.is-locked .rc12-cf-reflection {
+    opacity: 0.25;
+  }
+
+  .rc12-cf-reflection img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Straight-on Orthographic Label Bay inside Coverflow Shell */
+  .rc12-cf-label {
+    position: absolute;
+    left: 16.9%;
+    top: 6.0%;
+    width: 66.2%;
+    height: 53.5%;
+    z-index: 4;
+    border-radius: 5.5%;
+    overflow: hidden;
+    background: #0b0b10;
+    box-shadow:
+      inset 0 2px 7px rgba(0, 0, 0, 0.85),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 5.5% 6% 5%;
+    text-align: center;
+  }
+
+  .rc12-cf-item.is-center .rc12-cf-label {
+    box-shadow:
+      inset 0 1px 5px rgba(0, 0, 0, 0.6),
+      inset 0 0 0 1px var(--cart-glow, rgba(255, 224, 148, 0.75));
+  }
+
+  .rc12-cf-label .rc12-label-title {
+    font-size: clamp(10px, 3.1vw, 13px);
+    white-space: normal;
+    line-height: 1.08;
+  }
+
+  .rc12-cf-label .rc12-label-sub {
+    font-size: clamp(7px, 2.0vw, 9px);
+    margin-top: 1px;
+  }
+
+  .rc12-cf-label .rc12-badge {
+    font-size: clamp(6.5px, 1.8vw, 8px);
+    padding: 1.5px 4px;
+  }
+
+  .rc12-cf-label .rc12-vault-lock-icon {
+    width: 24%;
+  }
+
+  .rc12-cf-label .rc12-vault-title {
+    font-size: clamp(9px, 2.5vw, 11px);
+  }
+
+  .rc12-cf-label .rc12-vault-slot-code {
+    font-size: clamp(7.5px, 2.0vw, 9px);
+  }
+
+  /* Left & Right Subtle Gold Tap Arrows on Carousel Edges */
+  .rc12-cf-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 40;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(226, 182, 86, 0.55);
+    background: rgba(8, 8, 13, 0.78);
+    backdrop-filter: blur(6px);
+    color: #f4d898;
+    font-size: 14px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.8);
+  }
+
+  .rc12-cf-arrow.prev { left: 10px; }
+  .rc12-cf-arrow.next { right: 10px; }
+
+  /* Lower Thumb Action Deck (Over the Clean Obsidian Base) */
+  .rc12-cf-deck {
+    position: relative;
+    z-index: 35;
+    padding: 10px 16px 6px;
+    background: linear-gradient(180deg, rgba(4, 4, 7, 0) 0%, rgba(4, 4, 7, 0.92) 18%, rgba(4, 4, 7, 0.99) 100%);
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 10px;
-    border-radius: 14px;
-    background: linear-gradient(180deg, rgba(16, 15, 22, 0.94) 0%, rgba(7, 7, 11, 0.97) 100%);
-    border: 1px solid rgba(226, 182, 86, 0.36);
-    --title-sz: 9.5px;
-    --sub-sz: 6.5px;
-    --badge-sz: 6px;
-    --vault-sz: 8px;
-    --vault-sub-sz: 6.5px;
+    gap: 9px;
   }
 
-  .rc12-mobile-card .rc12-plaque-btn {
-    margin-top: 8px;
-    margin-left: 0;
+  .rc12-cf-readout {
+    text-align: center;
+    font-family: "Orbitron", "Outfit", sans-serif;
+    font-size: clamp(11px, 3.2vw, 13.5px);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #ffffff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .rc12-cf-readout span {
+    color: #e6bd62;
+    font-weight: 700;
+  }
+
+  .rc12-cf-launch {
     width: 100%;
-    padding: 7px 8px;
-    font-size: 11px;
-    transform: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 18px;
+    border-radius: 10px;
+    text-decoration: none;
+    border: 1px solid rgba(255, 236, 182, 0.85);
+    background: linear-gradient(180deg, #f3d589 0%, #c89738 52%, #9a6d1d 100%);
+    color: #140f06;
+    font-family: "Orbitron", sans-serif;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    box-shadow:
+      0 6px 20px rgba(0, 0, 0, 0.85),
+      0 0 22px var(--cf-active-glow, rgba(230, 189, 98, 0.35)),
+      inset 0 1px 0 rgba(255, 250, 224, 0.78);
+  }
+
+  .rc12-cf-launch.is-locked {
+    background: linear-gradient(180deg, #27241f 0%, #141310 100%);
+    border-color: rgba(226, 182, 86, 0.38);
+    color: rgba(230, 189, 98, 0.75);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
+    pointer-events: none;
+  }
+
+  .rc12-cf-install {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(226, 182, 86, 0.45);
+    background: linear-gradient(180deg, rgba(28, 26, 32, 0.94) 0%, rgba(12, 11, 15, 0.98) 100%);
+    color: #f3d999;
+    font-family: "Orbitron", sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .rc12-cf-install.is-hidden {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  /* 12-Slot Numbered Bottom Selector Rail (01 through 12) */
+  .rc12-cf-rail {
+    position: relative;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    align-items: center;
+    margin-top: 6px;
+    padding: 4px 2px 0;
+  }
+
+  .rc12-cf-rail::before {
+    content: "";
+    position: absolute;
+    left: 4%;
+    right: 4%;
+    top: 11px;
+    height: 1.5px;
+    background: linear-gradient(90deg, rgba(226, 182, 86, 0.42) 0%, rgba(255, 255, 255, 0.16) 100%);
+    z-index: 0;
+  }
+
+  .rc12-cf-node {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .rc12-cf-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(226, 182, 86, 0.38);
+    background: #141318;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  }
+
+  .rc12-cf-dot::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--node-color, rgba(226, 182, 86, 0.35));
+    transition: transform 0.22s ease;
+  }
+
+  .rc12-cf-node.is-active-game .rc12-cf-dot {
+    border-color: var(--node-color, #e6bd62);
+    box-shadow: 0 0 8px var(--node-color, rgba(226, 182, 86, 0.6));
+  }
+
+  .rc12-cf-node.is-current .rc12-cf-dot {
+    transform: scale(1.28);
+    border-color: #ffe69e;
+    box-shadow:
+      0 0 10px var(--node-color, #ffe69e),
+      0 0 16px rgba(255, 224, 148, 0.72);
+  }
+
+  .rc12-cf-num {
+    font-family: "Orbitron", sans-serif;
+    font-size: 8.5px;
+    font-weight: 700;
+    color: rgba(203, 213, 225, 0.56);
+    transition: color 0.2s ease;
+  }
+
+  .rc12-cf-node.is-current .rc12-cf-num {
+    color: #ffe69e;
+    font-weight: 900;
   }
 
   .rc12-dock-card {
@@ -968,36 +1329,5 @@
 
   .rc12-dock-actions {
     justify-content: center;
-  }
-
-  /* Inline mode inside retrocanopy.com keeps the 16:9 3-tier stand crisp above the mobile launch dock */
-  .rc12-stage-wrap.rc12-inline-mode {
-    width: 96vw !important;
-    aspect-ratio: 1344 / 756 !important;
-    min-height: 0 !important;
-    padding-bottom: 0 !important;
-    border-radius: 16px !important;
-    background-size: cover !important;
-    background-position: center !important;
-    overflow: hidden !important;
-  }
-
-  .rc12-stage-wrap.rc12-inline-mode .rc12-deck-layer {
-    display: block !important;
-  }
-
-  .rc12-stage-wrap.rc12-inline-mode .rc12-close-plaque {
-    top: 3.4%;
-    right: 2.8%;
-    padding: 0.7cqw 1.6cqw;
-    font-size: 1.5cqw;
-    border-radius: 0.6cqw;
-  }
-
-  .rc12-stage-wrap.rc12-inline-mode .rc12-status-pill {
-    top: 3.4%;
-    left: 2.8%;
-    padding: 0.6cqw 1.3cqw;
-    font-size: 1.25cqw;
   }
 }
