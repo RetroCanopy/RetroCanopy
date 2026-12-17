@@ -15609,7 +15609,7 @@
               </div>
               <div class="apex-pvp-card-bottom">
                 <div class="apex-pvp-wpn-strip" id="apexPvpYouWeapons"></div>
-                <div class="apex-pvp-elo-pill" id="apexPvpYouElo">1,000 ELO</div>
+                <div class="apex-pvp-elo-pill" id="apexPvpYouElo">1,000 RP</div>
               </div>
             </div>
           </div>
@@ -15667,7 +15667,7 @@
 
         <!-- Glossy Showroom Floor Mirror Reflections -->
         <div class="apex-pvp-reflections-row" aria-hidden="true">
-          <div class="apex-pvp-refl-card you" id="apexPvpReflYou">1,000 ELO</div>
+          <div class="apex-pvp-refl-card you" id="apexPvpReflYou">1,000 RP</div>
           <div class="apex-pvp-refl-card opp" id="apexPvpReflOpp">READY</div>
         </div>
 
@@ -16256,7 +16256,7 @@
         <div class="apex-lb-bounty-banner">
           <div>
             <div class="apex-lb-bounty-kicker">SYNDICATE TOP-20 BOUNTY BOARD</div>
-            <div class="apex-lb-bounty-sub">Challenge any ranked pilot's exact 6-slot rig for ELO &amp; +500 Diamond Bounty</div>
+            <div class="apex-lb-bounty-sub">Challenge any ranked pilot's exact 6-slot rig for Rank Points (RP) &amp; +500 Diamond Bounty</div>
           </div>
           <span class="apex-lb-bounty-tag">BOUNTY ACTIVE</span>
         </div>
@@ -16267,11 +16267,11 @@
           <span class="apex-lb-you-pill" id="apexLiveYouRankPill">YOU · #14</span>
           <div class="apex-lb-you-mid">
             <div class="apex-lb-you-title" id="apexLiveYouRankTitle">@PILOT_17 · #1 '69 CHARGER V8</div>
-            <div class="apex-lb-you-sub" id="apexLiveYouRankSub">0W - 0L · CHALLENGE RIVALS TO CLIMB ELO</div>
+            <div class="apex-lb-you-sub" id="apexLiveYouRankSub">0W - 0L · CHALLENGE RIVALS TO CLIMB RANK POINTS</div>
           </div>
           <div class="apex-lb-score">
             <span class="apex-lb-elo-val" id="apexLiveYouRankElo">1,000</span>
-            <span class="apex-lb-elo-lbl">ELO</span>
+            <span class="apex-lb-elo-lbl">RP</span>
           </div>
         </div>
       </div>
@@ -16692,7 +16692,7 @@
       <div class="c19-soc-top-bar lg-card">
         <div>
           <div style="font-family:'Orbitron',sans-serif;font-size:0.7rem;font-weight:900;color:#ff7700;" id="c19SocMyCallsign">🐯 PILOT ONLINE</div>
-          <div style="font-size:0.66rem;color:#fed7aa;" id="c19SocMyElo">🏆 1,000 ELO • Tap any Rival for 1v1 Duel!</div>
+          <div style="font-size:0.66rem;color:#fed7aa;" id="c19SocMyElo">🏆 1,000 RP • Tap any Rival for 1v1 Duel!</div>
         </div>
         <div style="display:flex;gap:5px;">
           <button type="button" class="c19-part-cta lg-pill" style="color:#ffaa44;cursor:pointer;" onclick="promptAddC19Friend()">+ FRIEND</button>
@@ -17658,7 +17658,7 @@
           <form class="pilot-auth-form hidden" id="pilotRegisterForm" onsubmit="handlePilotRegisterSubmit(event)">
             <div id="pilotGuestLinkBanner" style="display:none;background:rgba(6,32,46,0.92);border:1px solid rgba(56,232,255,0.58);border-radius:11px;padding:8px 10px;font-size:0.70rem;color:#ccf7ff;line-height:1.35;text-align:center;">
               <strong style="color:#38e8ff;font-family:'Orbitron',sans-serif;font-size:0.62rem;letter-spacing:0.06em;display:block;margin-bottom:2px;">🔗 BACK UP PROGRESS + CLAIM +250 💎</strong>
-              All of your current Cars, Diamonds, Weapons, Skills &amp; ELO transfer automatically!
+              All of your current Cars, Diamonds, Weapons, Skills &amp; Rank Points (RP) transfer automatically!
             </div>
             <div class="pilot-field">
               <label for="botpitRegUser">CHOOSE PILOT CALLSIGN / USERNAME</label>
@@ -22367,7 +22367,7 @@
 
         lvlBar.innerHTML = `
           <span class="matchmaking-status-pill">
-            📡 LIVE ONLINE QUEUE · MATCHED WITH ${chObj.callsign} (🏆 ${chObj.elo} ELO · ${eProf.equippedItems.length}/6 UPGRADES)
+            📡 LIVE ONLINE QUEUE · MATCHED WITH ${chObj.callsign} (🏆 ${chObj.elo} RP · ${eProf.equippedItems.length}/6 UPGRADES)
           </span>
           <button class="lvl-btn active pvp-challenger" onclick="matchRandomOnlinePlayer(false)">🎲 NEW RANDOM ONLINE PLAYER</button>
           <button class="lvl-btn" onclick="startQuestCampaignMode(false)">⚔️ QUESTS 1–10</button>
@@ -22376,7 +22376,7 @@
 
         document.getElementById("enemyIntelName").textContent = `${chObj.callsign} · ${chObj.rankTitle}`;
         document.getElementById("enemyIntelStats").textContent =
-          `🏆${chObj.elo} ELO · ${eProf.maxHp} HP · ⚡${eProf.power} · 💨${eProf.speed} · 🎯${eProf.agility} · 💎 +${chObj.bounty}`;
+          `🏆${chObj.elo} RP · ${eProf.maxHp} HP · ⚡${eProf.power} · 💨${eProf.speed} · 🎯${eProf.agility} · 💎 +${chObj.bounty}`;
 
         const pModsEl = document.getElementById("hudPMods");
         const eModsEl = document.getElementById("hudEMods");
@@ -24393,7 +24393,7 @@
           ? "🟢 LIVE HUMAN PVP"
           : (chObj.isBountyRival ? "🔥 BOUNTY RIVAL" : (chObj.isRealPlayerBuild ? "👤 REAL PLAYER BUILD" : "⚔️ RANKED PVP"));
         document.getElementById("hudEName").textContent = `${chObj.callsign} (🏆${chObj.elo})`;
-        document.getElementById("overlayLevelTag").textContent = `${tagPrefix} · 🏆 ${chObj.elo} ELO`;
+        document.getElementById("overlayLevelTag").textContent = `${tagPrefix} · 🏆 ${chObj.elo} RP`;
         document.getElementById("overlayBannerText").textContent = `${state.pilotCallsign} ⚡ ${chObj.callsign}`;
         document.getElementById("overlayBannerText").style.color = chObj.isBountyRival ? "#f59e0b" : "#38bdf8";
         document.getElementById("overlayEnemyDesc").textContent = `${chObj.rankTitle} · LVL.${oppLvlVal} · ${oppGearCnt}/6 Gear`;
@@ -25818,7 +25818,7 @@
               tag: pvpTag,
               banner: `🏆 VICTORY VS. ${chObj.callsign}`,
               color: chObj && chObj.isBountyRival ? "#f59e0b" : "#38bdf8",
-              desc: `+⚡ ${rewardRes.xpEarned} XP · +💎 ${totalDiamonds.toLocaleString()} · +${eloGain} 🏆 ELO${bountyTxt}${streakTxt}${lvlUpNotice}`
+              desc: `+⚡ ${rewardRes.xpEarned} XP · +💎 ${totalDiamonds.toLocaleString()} · +${eloGain} 🏆 RP${bountyTxt}${streakTxt}${lvlUpNotice}`
             };
           } else {
             const shieldSaved = typeof consumeApexPvpRatingShield === "function" && consumeApexPvpRatingShield();
@@ -25828,7 +25828,7 @@
             state.pvpLosses++;
             state.pvpWinStreak = 0;
             persistWalletAndRig();
-            const eloLossTxt = shieldSaved ? "🛡️ RATING SHIELD SAVED (-0 PTS)" : "-16 🏆 ELO";
+            const eloLossTxt = shieldSaved ? "🛡️ RANK SHIELD SAVED (-0 RP)" : "-16 🏆 RP";
             const pvpLossTag = chObj && chObj.isRealHumanPlayer
               ? "🟢 LIVE HUMAN PVP RESULT"
               : (chObj && chObj.isRealPlayerBuild ? "👤 REAL BUILD PVP RESULT" : "⚔️ RANKED PVP RESULT");
@@ -29816,7 +29816,7 @@
             </div>
             <div class="diamond-earn-milestone-card">
               <h4>⚡ BOT LEVEL-UPS &amp; PVP</h4>
-              <p>Rank up your Bot Level for bonus Diamonds, and win Live PvP for ELO &amp; Victory Rewards.</p>
+              <p>Rank up your Bot Level for bonus Diamonds, and win Live PvP for Rank Points (RP) &amp; Victory Rewards.</p>
             </div>
           </div>
 
@@ -32624,7 +32624,7 @@
                   <span class="friend-callsign-txt">${safeCall}</span>
                   <span class="friend-status-label ${st.isOnline ? 'online' : 'offline'}">${st.isOnline ? '🟢 ' + st.label : '⚫ OFFLINE'}</span>
                 </div>
-                <div class="friend-last-msg">LVL ${p.botLevel || 1} BOT · ELO ${p.elo || 1000}</div>
+                <div class="friend-last-msg">LVL ${p.botLevel || 1} BOT · ${p.elo || 1000} RP</div>
               </div>
             </div>
             <div class="friend-row-actions">
@@ -34103,7 +34103,7 @@
 
       const confirmed = await openBotPitDialogModal({
         title: `🗑️ DELETE ${dispCall}?`,
-        message: `This will PERMANENTLY delete your Pilot Account (${dispCall}), Diamonds, 6-Slot Mech Loadout, ELO record, Friendships, Direct Messages, and Cloud Save immediately.\n\nThis cannot be undone.`,
+        message: `This will PERMANENTLY delete your Pilot Account (${dispCall}), Diamonds, 6-Slot Mech Loadout, Rank Points (RP) record, Friendships, Direct Messages, and Cloud Save immediately.\n\nThis cannot be undone.`,
         mode: "confirm",
         danger: true,
         confirmLabel: "🗑️ PERMANENTLY DELETE",
@@ -35862,7 +35862,7 @@
         handle: "@SHIBUYA",
         title: "🏆 #1 @SHIBUYA",
         elo: 3000,
-        sub: "3,000 ELO • #20 Shibuya Oni GT • Furnace Pit",
+        sub: "3,000 RP • #20 Shibuya Oni GT • Furnace Pit",
         carSkin: "car_opt_20",
         img: "assets/concept_gallery/battlebots_topdown_3d/car_opt_20.png?v=car20",
         cta: "⚔️ DUEL",
@@ -35873,7 +35873,7 @@
         handle: "@KAZUYA",
         title: "🟢 @KAZUYA (Friend)",
         elo: 2640,
-        sub: "2,640 ELO • #7 Nissan GT-R Godzilla • Ready for 1v1",
+        sub: "2,640 RP • #7 Nissan GT-R Godzilla • Ready for 1v1",
         carSkin: "car_opt_07",
         img: "assets/concept_gallery/battlebots_topdown_3d/car_opt_07.png?v=car20",
         cta: "⚔️ 1v1",
@@ -35884,7 +35884,7 @@
         handle: "@VORTEX",
         title: "🥈 #2 @VORTEX",
         elo: 2920,
-        sub: "2,920 ELO • #6 Lamborghini SVJ V12",
+        sub: "2,920 RP • #6 Lamborghini SVJ V12",
         carSkin: "car_opt_06",
         img: "assets/concept_gallery/battlebots_topdown_3d/car_opt_06.png?v=car20",
         cta: "⚔️ DUEL",
@@ -35895,7 +35895,7 @@
         handle: "@VALKYRIE",
         title: "🟢 @VALKYRIE (Friend)",
         elo: 2510,
-        sub: "2,510 ELO • #16 Formula 1 V10 Apex",
+        sub: "2,510 RP • #16 Formula 1 V10 Apex",
         carSkin: "car_opt_16",
         img: "assets/concept_gallery/battlebots_topdown_3d/car_opt_16.png?v=car20",
         cta: "⚔️ 1v1",
@@ -35906,7 +35906,7 @@
         handle: "@MR_SAW",
         title: "🥉 #3 @MR_SAW",
         elo: 2850,
-        sub: "2,850 ELO • #12 Brabus 6x6 War-Wagon",
+        sub: "2,850 RP • #12 Brabus 6x6 War-Wagon",
         carSkin: "car_opt_12",
         img: "assets/concept_gallery/battlebots_topdown_3d/car_opt_12.png?v=car20",
         cta: "⚔️ DUEL",
@@ -35933,7 +35933,7 @@
       updatePlayerUI();
       setupStagingArena();
       if (typeof BotPitAudio !== "undefined") BotPitAudio.playCashChime();
-      showShopToast(`⚔️ CHALLENGING ${rv.handle} (${rv.elo} ELO) IN 1v1 ARENA!`, "#ff7700");
+      showShopToast(`⚔️ CHALLENGING ${rv.handle} (${rv.elo} RP) IN 1v1 ARENA!`, "#ff7700");
       confirmPreBattleAndLaunch();
     }
 
@@ -35952,7 +35952,7 @@
         handle: clean,
         title: `🟢 ${clean} (Friend)`,
         elo: 2100,
-        sub: "2,100 ELO • Added Friend • Ready for 1v1",
+        sub: "2,100 RP • Added Friend • Ready for 1v1",
         img: "assets/concept_gallery/battlebots_topdown_3d/td_agility_12.png",
         cta: "⚔️ 1v1",
         highlight: true,
@@ -35970,7 +35970,7 @@
       const myEloEl = document.getElementById("c19SocMyElo");
       const dispCall = state.pilotCallsign && !state.pilotCallsign.includes("LOGIN") ? state.pilotCallsign : "@PILOT_17";
       if (myCallEl) myCallEl.textContent = `🐯 ${dispCall}`;
-      if (myEloEl) myEloEl.textContent = `🏆 ${(state.elo || 1000).toLocaleString()} ELO • ${state.pvpWins || 0}W - ${state.pvpLosses || 0}L`;
+      if (myEloEl) myEloEl.textContent = `🏆 ${(state.elo || 1000).toLocaleString()} RP • ${state.pvpWins || 0}W - ${state.pvpLosses || 0}L`;
 
       listEl.innerHTML = C19_DEFAULT_RIVALS.slice(0, 5).map((rv, i) => `
         <div class="c19-rival-card lg-card ${rv.highlight ? 'lg-active' : ''}">
@@ -36490,7 +36490,7 @@
         if (youImg && !youImg.src.endsWith(myCar.imgUrl)) youImg.src = myCar.imgUrl;
         const youName = document.getElementById("apexPvpYouCarName");
         if (youName) youName.textContent = myCar.name;
-        const eloVal = Math.max(100, Math.round(Number(state.elo) || 1000)).toLocaleString() + " ELO";
+        const eloVal = Math.max(100, Math.round(Number(state.elo) || 1000)).toLocaleString() + " RP";
         const youElo = document.getElementById("apexPvpYouElo");
         if (youElo) youElo.textContent = eloVal;
         const reflYou = document.getElementById("apexPvpReflYou");
@@ -36543,7 +36543,7 @@
       } else if (mode === "matched" && oppData) {
         const oppSkin = (oppData.baseStats && oppData.baseStats.carSkin) || oppData.carSkin || "car_opt_06";
         const oppCar = getPvpCarPortraitInfo(oppSkin);
-        const oppEloStr = Math.max(100, Math.round(Number(oppData.elo) || 1000)).toLocaleString() + " ELO";
+        const oppEloStr = Math.max(100, Math.round(Number(oppData.elo) || 1000)).toLocaleString() + " RP";
         const oppLvl = Math.max(1, Number(oppData.botLevel || (oppData.baseStats && oppData.baseStats.botLevel)) || 1);
         const oppRoleTag = oppData.isRealHumanPlayer
           ? `🟢 LIVE HUMAN · LVL ${oppLvl}`
@@ -38493,7 +38493,7 @@
               </div>
               <div class="apex-lv-card-top">
                 <span class="apex-lv-live-pill">● ${m.watchers} LIVE</span>
-                <span class="apex-lv-elo-pill">ELO ${m.p1Elo} vs ${m.p2Elo}</span>
+                <span class="apex-lv-elo-pill">${m.p1Elo} RP vs ${m.p2Elo} RP</span>
               </div>
               <div class="apex-lv-card-bot">
                 <div class="apex-lv-fighters-row">
@@ -38644,8 +38644,10 @@
       const numStr = numMatch ? numMatch[1].padStart(2, "0") : "01";
       const thumb = `assets/ui/pvp_cars/pvp_car_${numStr}.jpg`;
       let carLabel = `#${Number(numStr)} '69 Charger V8`;
-      if (typeof REALISTIC_CAR_SKINS !== "undefined" && REALISTIC_CAR_SKINS[clean] && REALISTIC_CAR_SKINS[clean].name) {
-        carLabel = `#${Number(numStr)} ${REALISTIC_CAR_SKINS[clean].name}`;
+      if (typeof REALISTIC_CAR_SKINS !== "undefined" && REALISTIC_CAR_SKINS[clean]) {
+        const rawCarName = REALISTIC_CAR_SKINS[clean].name || REALISTIC_CAR_SKINS[clean].label || "";
+        const cleanedCar = String(rawCarName).replace(/^[^A-Za-z0-9#]+/, "").replace(/^#\d+\s*/, "").trim();
+        if (cleanedCar) carLabel = `#${Number(numStr)} ${cleanedCar}`;
       }
       return { thumb, carLabel };
     }
@@ -38715,7 +38717,7 @@
             </div>
             <div class="apex-lb-score">
               <span class="apex-lb-elo-val">${p.elo.toLocaleString()}</span>
-              <span class="apex-lb-elo-lbl">ELO</span>
+              <span class="apex-lb-elo-lbl">RP</span>
             </div>
             ${ctaHtml}
           </div>
@@ -38734,7 +38736,7 @@
         const pct = tot > 0 ? Math.round((youEntry.wins / tot) * 100) : 100;
         const above = youEntry.rank > 1 ? list[youEntry.rank - 2] : null;
         const deltaTxt = above
-          ? `+${Math.max(10, (above.elo - youEntry.elo) + 10)} ELO TO PASS ${above.handle} (#${above.rank})`
+          ? `+${Math.max(10, (above.elo - youEntry.elo) + 10)} RP TO PASS ${above.handle} (#${above.rank})`
           : "REIGNING #1 APEX SOVEREIGN";
         if (subEl) subEl.textContent = `${youEntry.wins}W - ${youEntry.losses}L (${pct}%) · ${deltaTxt}`;
         if (eloEl) eloEl.textContent = youEntry.elo.toLocaleString();
@@ -38805,7 +38807,7 @@
       setupStagingArena();
       if (typeof BotPitAudio !== "undefined") { try { BotPitAudio.playCashChime(); } catch (_) {} }
       const gearCnt = typeof countLoadoutSlots === "function" ? countLoadoutSlots(rivalBuilt.loadout) : 0;
-      showShopToast(`⚔️ FIGHTING #${rv.rank} ${rv.handle}'S BUILD (LVL.${rivalBuilt.botLevel} · ${gearCnt}/6 GEAR · ${rv.elo.toLocaleString()} ELO)!`, "#f6dc9c");
+      showShopToast(`⚔️ FIGHTING #${rv.rank} ${rv.handle}'S BUILD (LVL.${rivalBuilt.botLevel} · ${gearCnt}/6 GEAR · ${rv.elo.toLocaleString()} RP)!`, "#f6dc9c");
       confirmPreBattleAndLaunch();
     }
 
@@ -38919,7 +38921,7 @@
       if (xpEl) xpEl.textContent = `+${xpMatch ? xpMatch[1] : "25"} XP`;
       const extEl = document.getElementById("apexPbExtraNote");
       if (extEl) {
-        const eloMatch = /([+-]\d+\s*🏆?\s*ELO)/i.exec(descStr);
+        const eloMatch = /([+-]\d+\s*🏆?\s*(?:RP|ELO))/i.exec(descStr);
         extEl.textContent = sum.doubleVictoryAdClaimed
           ? "2× VICTORY CLAIMED!"
           : (eloMatch ? eloMatch[1].replace("🏆", "").trim() : (won ? "FULL BOUNTY" : "20% PAYOUT"));
@@ -39821,7 +39823,7 @@
         desc: "Everything you need between fights sits right on this dock:",
         extraHtml: () => `
           <div class="apex-tour-mini-list">
-            <div><strong>LIVE</strong> — Duel Top-20 Syndicate rivals for ELO &amp; +500 Diamonds.</div>
+            <div><strong>LIVE</strong> — Duel Top-20 rivals for Rank Points (RP) &amp; +500 Diamonds.</div>
             <div><strong>SKILLS</strong> — Bond permanent stat boosts across 5 Molecular Shells.</div>
             <div><strong>SHOP</strong> — Claim <strong>+100 Free Daily Diamonds</strong> &amp; +250 Free Ads.</div>
           </div>
@@ -41305,7 +41307,7 @@
       const myElo = Math.round(Number(state && state.elo) || 1000);
       const myEloEl = document.getElementById("apexTrnMyElo");
       const regCntEl = document.getElementById("apexTrnRegCount");
-      if (myEloEl) myEloEl.textContent = `${myElo.toLocaleString()} ELO`;
+      if (myEloEl) myEloEl.textContent = `${myElo.toLocaleString()} RP`;
       if (regCntEl) regCntEl.textContent = `${apexPromoState.tourneyTotalRegistered.toLocaleString()} PILOTS REGISTERED`;
 
       const listEl = document.getElementById("apexTrnTopList");
@@ -41316,7 +41318,7 @@
           listEl.innerHTML = apexPromoState.tourneyTopPilots.map((p, i) => `
             <div class="apex-tourney-row">
               <span style="color:${i < 3 ? '#fde047' : '#e2e8f0'};">#${i + 1} · ${String(p.pilot_callsign || 'PILOT').replace(/</g, '&lt;')}</span>
-              <span style="color:#7dd3fc;">${Number(p.elo || 1000).toLocaleString()} ELO</span>
+              <span style="color:#7dd3fc;">${Number(p.elo || 1000).toLocaleString()} RP</span>
             </div>
           `).join("");
         }
@@ -41325,7 +41327,7 @@
       const regBtn = document.getElementById("apexTrnRegisterBtn");
       if (regBtn) {
         regBtn.textContent = apexPromoState.tourneyIsRegistered
-          ? "✓ REGISTERED — SYNC MY LATEST ELO"
+          ? "✓ REGISTERED — SYNC MY LATEST RP"
           : "🏆 LOCK IN MY CALLSIGN FOR JAN 29";
       }
     }
@@ -41368,7 +41370,7 @@
         : `${totalReg.toLocaleString()} / ${maxSlots.toLocaleString()} SLOTS FILLED`);
       setTxt("apexTrnTabSignupsLbl", `LIVE SIGNUPS (${totalReg.toLocaleString()}/${maxSlots.toLocaleString()})`);
       setTxt("apexTrnScrMyCallsign", myCs);
-      setTxt("apexTrnScrMyElo", `${myElo.toLocaleString()} RATING`);
+      setTxt("apexTrnScrMyElo", `${myElo.toLocaleString()} RP`);
 
       const statusPill = document.getElementById("apexTrnScrMyStatusPill");
       if (statusPill) {
@@ -41441,7 +41443,7 @@
                 <div class="apex-trn-pilot-sub">Bot Level ${Math.max(1, Number(p.bot_level) || 1)} · Registered Contender</div>
               </div>
               <div class="apex-trn-pilot-elo">
-                <strong>${Number(p.elo || 1000).toLocaleString()} PTS</strong>
+                <strong>${Number(p.elo || 1000).toLocaleString()} RP</strong>
                 ${seedTag}
               </div>
             </div>`;
@@ -41721,7 +41723,7 @@
       <button type="button" class="apex-event-close" onclick="closeApexTournamentModal()" aria-label="Close">✕</button>
       <div class="apex-event-badge cyan">UPCOMING EVENT · JAN 29</div>
       <div class="apex-event-title" style="color:#e0f2fe;">APEX CHAMPIONSHIP TOURNAMENT</div>
-      <div class="apex-event-sub">The <strong>Top-Rated PvP Pilots</strong> battle head-to-head on <strong>January 29</strong>! Lock in your callsign and climb the Live PvP ELO leaderboard before kickoff to qualify.</div>
+      <div class="apex-event-sub">The <strong>Top-Ranked PvP Pilots</strong> battle head-to-head on <strong>January 29</strong>! Lock in your callsign and climb the Live PvP Rank Points (RP) leaderboard before kickoff to qualify.</div>
 
       <div class="apex-tourney-countdown-grid">
         <div class="apex-tourney-cd-cell"><strong id="apexTrnDays">--</strong><span>DAYS</span></div>
@@ -41732,16 +41734,16 @@
 
       <div class="apex-event-counter-box" style="background:rgba(56,189,248,0.08);border-color:rgba(56,189,248,0.32);">
         <div class="apex-event-counter-row" style="color:#7dd3fc;margin-bottom:0;">
-          <span>YOUR RATING: <strong id="apexTrnMyElo" style="color:#fde047;">1,000 ELO</strong></span>
+          <span>YOUR RANK POINTS: <strong id="apexTrnMyElo" style="color:#fde047;">1,000 RP</strong></span>
           <span id="apexTrnRegCount">0 PILOTS REGISTERED</span>
         </div>
       </div>
 
-      <div style="font-family:'Orbitron',sans-serif;font-size:0.62rem;letter-spacing:0.1em;color:#94a3b8;margin-bottom:6px;">TOP REGISTERED CONTENDERS (LIVE ELO)</div>
+      <div style="font-family:'Orbitron',sans-serif;font-size:0.62rem;letter-spacing:0.1em;color:#94a3b8;margin-bottom:6px;">TOP REGISTERED CONTENDERS (LIVE RP)</div>
       <div class="apex-tourney-list" id="apexTrnTopList"></div>
 
       <button type="button" class="apex-event-cta cyan" id="apexTrnRegisterBtn" onclick="registerForApexJan29Tournament()">🏆 LOCK IN MY CALLSIGN FOR JAN 29</button>
-      <button type="button" class="apex-event-cta" onclick="closeApexTournamentModal();if(typeof openApexPvpScreen==='function')openApexPvpScreen();">⚔️ CLIMB PVP ELO NOW</button>
+      <button type="button" class="apex-event-cta" onclick="closeApexTournamentModal();if(typeof openApexPvpScreen==='function')openApexPvpScreen();">⚔️ CLIMB RANK POINTS NOW</button>
       <button type="button" class="apex-event-cta secondary" onclick="closeApexTournamentModal()">CLOSE</button>
     </div>
   </div>
