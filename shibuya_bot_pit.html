@@ -12087,6 +12087,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      white-space: nowrap;
       flex-shrink: 0;
     }
     .apex-lb-row.top1 .apex-lb-rank-badge {
@@ -12182,6 +12183,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      white-space: nowrap;
       flex-shrink: 0;
       cursor: pointer;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
@@ -18715,6 +18717,7 @@
       elo: 1000,
       pvpWins: 0,
       pvpLosses: 0,
+      pvpWinStreak: 0,
       scrap: 0,
       cpuXp: 0,
       tickets: 0,
@@ -18778,9 +18781,11 @@
         lastSeenAt: Date.now(),
         ownedIds: Array.isArray(state.ownedIds) ? [...state.ownedIds] : [],
         loadout: normalizeLoadout(state.loadout),
+        selectedCarSkin: state.selectedCarSkin || "car_opt_01",
         elo: Math.max(100, Number(state.elo) || 1000),
         pvpWins: Math.max(0, Number(state.pvpWins) || 0),
         pvpLosses: Math.max(0, Number(state.pvpLosses) || 0),
+        pvpWinStreak: Math.max(0, Number(state.pvpWinStreak) || 0),
         wagerAmount: Math.max(0, Number(state.wagerAmount) || 0),
         clearedLevels: Array.isArray(state.clearedLevels) ? [...state.clearedLevels] : [],
         skillRanks: (state.skillRanks && typeof state.skillRanks === "object") ? { ...state.skillRanks } : {},
@@ -18897,9 +18902,15 @@
         : normalizePartIntegrity(bp.partIntegrity);
       state.ownedIds = needsSeasonReset ? [] : (Array.isArray(bp.ownedIds) ? [...bp.ownedIds] : []);
       state.loadout = needsSeasonReset ? { ...EMPTY_LOADOUT } : normalizeLoadout(bp.loadout);
+      const savedCloudSkin = String(bp.selectedCarSkin || (bp.loadout && bp.loadout.carSkin) || "").trim();
+      if (savedCloudSkin && typeof REALISTIC_CAR_SKINS !== "undefined" && REALISTIC_CAR_SKINS[savedCloudSkin]) {
+        state.selectedCarSkin = REALISTIC_CAR_SKINS[savedCloudSkin].id;
+        try { localStorage.setItem("rc_c19_car_skin", state.selectedCarSkin); } catch (_) {}
+      }
       state.elo = needsSeasonReset ? 1000 : (typeof bp.elo === "number" && !Number.isNaN(bp.elo) ? bp.elo : 1000);
       state.pvpWins = needsSeasonReset ? 0 : (typeof bp.pvpWins === "number" && !Number.isNaN(bp.pvpWins) ? bp.pvpWins : 0);
       state.pvpLosses = needsSeasonReset ? 0 : (typeof bp.pvpLosses === "number" && !Number.isNaN(bp.pvpLosses) ? bp.pvpLosses : 0);
+      state.pvpWinStreak = needsSeasonReset ? 0 : (typeof bp.pvpWinStreak === "number" && !Number.isNaN(bp.pvpWinStreak) ? Math.max(0, bp.pvpWinStreak) : 0);
       state.wagerAmount = needsSeasonReset ? 0 : (typeof bp.wagerAmount === "number" && !Number.isNaN(bp.wagerAmount) ? Math.min(bp.wagerAmount, state.scrap) : 0);
       state.clearedLevels = needsSeasonReset ? [] : (Array.isArray(bp.clearedLevels) ? [...bp.clearedLevels] : []);
       state.skillRanks = needsSeasonReset ? {} : ((bp.skillRanks && typeof bp.skillRanks === "object") ? { ...bp.skillRanks } : {});
@@ -18937,6 +18948,7 @@
       try { updatePlayerUI(); } catch (e) { console.error("updatePlayerUI error:", e); }
       try { if (!sim.running) setupStagingArena(); } catch (e) { console.error("setupStagingArena error:", e); }
       try { if (typeof onSocialPilotLogin === "function") onSocialPilotLogin(); } catch (e) { console.error("onSocialPilotLogin error:", e); }
+      try { if (typeof fetchApexPvpRivalsFromCloud === "function") fetchApexPvpRivalsFromCloud(true); } catch (_) {}
       try { if (typeof recoverPendingGooglePlayPurchases === "function") recoverPendingGooglePlayPurchases(); } catch (e) { console.warn("recoverPendingGooglePlayPurchases error:", e); }
       try { if (typeof syncPilotAuthMenuLabels === "function") syncPilotAuthMenuLabels(); } catch (_) {}
       try { if (typeof maybeTriggerV117Wave5ApologyGift === "function") maybeTriggerV117Wave5ApologyGift(); } catch (_) {}
@@ -19258,9 +19270,11 @@
           partIntegrity: normalizePartIntegrity(state.partIntegrity),
           ownedIds: Array.isArray(state.ownedIds) ? [...state.ownedIds] : [],
           loadout: normalizeLoadout(state.loadout),
+          selectedCarSkin: state.selectedCarSkin || "car_opt_01",
           elo: Math.max(100, Number(state.elo) || 1000),
           pvpWins: Math.max(0, Number(state.pvpWins) || 0),
           pvpLosses: Math.max(0, Number(state.pvpLosses) || 0),
+          pvpWinStreak: Math.max(0, Number(state.pvpWinStreak) || 0),
           clearedLevels: Array.isArray(state.clearedLevels) ? [...state.clearedLevels] : [],
           skillRanks: (state.skillRanks && typeof state.skillRanks === "object") ? { ...state.skillRanks } : {},
           lastDailyFree100Ts: Math.max(0, Number(state.lastDailyFree100Ts) || 0),
@@ -19807,23 +19821,211 @@
       return out;
     }
 
+    // =========================================================================
+    // REAL PLAYER-BUILD PVP MATCHMAKER (SUPABASE CLOUD BUILDS + SMART FALLBACK)
+    // =========================================================================
+    let apexPvpCloudRivals = [];
+    let apexPvpCloudRivalsLastFetchTs = 0;
+    let apexRecentPvpOpponentKeys = [];
+
+    function getDeterministicSkinForRival(seedStr, botLevel) {
+      const cleanSeed = String(seedStr || "pilot").toLowerCase();
+      let h = 0;
+      for (let i = 0; i < cleanSeed.length; i++) {
+        h = ((h * 31) + cleanSeed.charCodeAt(i)) >>> 0;
+      }
+      const minCar = Math.max(2, Math.min(12, Number(botLevel) || 1));
+      const span = Math.max(1, 20 - minCar + 1);
+      const carNum = minCar + (h % span);
+      return `car_opt_${String(carNum).padStart(2, "0")}`;
+    }
+
+    function countLoadoutSlots(lo) {
+      if (!lo || typeof lo !== "object") return 0;
+      return ["tire", "wpn1", "wpn2", "botAbil1", "botAbil2", "wpnAbil"].filter(k => Boolean(lo[k])).length;
+    }
+
+    function buildRealPlayerPvpOpponent(rawRow, isBountyRival = false) {
+      const uKey = String(rawRow.username_key || rawRow.userKey || "").trim().toLowerCase();
+      const rawHandle = String(rawRow.handle || rawRow.callsign || uKey || "PILOT").trim().replace(/^@+/, "");
+      const callsign = ("@" + rawHandle).toUpperCase().slice(0, 18);
+      const botLevel = Math.max(1, Number(rawRow.bot_level || rawRow.botLevel) || 1);
+      const elo = Math.max(100, Number(rawRow.elo) || 1000);
+      const wins = Math.max(0, Number(rawRow.wins) || 0);
+      const losses = Math.max(0, Number(rawRow.losses) || 0);
+      const loadout = normalizeLoadout(rawRow.loadout);
+      const skillRanks = (rawRow.skill_ranks && typeof rawRow.skill_ranks === "object")
+        ? { ...rawRow.skill_ranks }
+        : ((rawRow.skillRanks && typeof rawRow.skillRanks === "object") ? { ...rawRow.skillRanks } : {});
+      const equippedCount = countLoadoutSlots(loadout);
+      const rawSkin = String(rawRow.car_skin || rawRow.carSkin || (rawRow.loadout && rawRow.loadout.carSkin) || "").trim();
+      const oppCarSkin = (rawSkin && typeof REALISTIC_CAR_SKINS !== "undefined" && REALISTIC_CAR_SKINS[rawSkin])
+        ? REALISTIC_CAR_SKINS[rawSkin].id
+        : getDeterministicSkinForRival(uKey || callsign, botLevel);
+      const baseBounty = 45 + equippedCount * 10 + Math.max(0, botLevel - 1) * 8;
+      const bounty = isBountyRival ? (baseBounty + 250) : baseBounty;
+      const recordTxt = `${wins}W-${losses}L`;
+
+      return {
+        id: "real_" + (uKey || Date.now()),
+        userKey: uKey,
+        callsign,
+        region: isBountyRival ? "BOUNTY RIVAL" : "REAL BUILD",
+        rankTitle: isBountyRival
+          ? `🔥 BOUNTY RIVAL · LVL.${botLevel} (${recordTxt} · +250 💎)`
+          : `👤 REAL PLAYER BUILD · LVL.${botLevel} (${recordTxt})`,
+        elo,
+        botLevel,
+        rigLevel: Math.max(botLevel, equippedCount + 1),
+        wins,
+        losses,
+        equippedCount,
+        bounty,
+        bountyBonus: isBountyRival ? 250 : 0,
+        wager: 0,
+        color: isBountyRival ? "#f59e0b" : "#38bdf8",
+        carSkin: oppCarSkin,
+        skillRanks,
+        isRealPlayerBuild: true,
+        isBountyRival: Boolean(isBountyRival),
+        baseStats: {
+          ...BASE_STATS,
+          carSkin: oppCarSkin,
+          botLevel,
+          skillRanks
+        },
+        loadout,
+        bio: isBountyRival
+          ? `🔥 Win-Streak Bounty Rival ${callsign} — Real LVL.${botLevel} Build (${equippedCount}/6 Gear · ${recordTxt})!`
+          : `👤 Real Player Build ${callsign} — LVL.${botLevel} · ${equippedCount}/6 Gear · ${recordTxt}`
+      };
+    }
+
+    async function fetchApexPvpRivalsFromCloud(force = false) {
+      const now = Date.now();
+      if (!force && apexPvpCloudRivals.length > 0 && (now - apexPvpCloudRivalsLastFetchTs) < 25000) {
+        return apexPvpCloudRivals;
+      }
+      apexPvpCloudRivalsLastFetchTs = now;
+      try {
+        if (typeof callApexSupabaseRpc !== "function") return apexPvpCloudRivals;
+        const myKey = String((state && state.loggedInUserKey) || "").trim().toLowerCase() || null;
+        const myElo = Math.max(100, Math.round(Number(state && state.elo) || 1000));
+        const myLvl = Math.max(1, Number(state && state.botLevel) || 1);
+        const rows = await callApexSupabaseRpc("get_apex_pvp_rivals", {
+          p_exclude_key: myKey,
+          p_target_elo: myElo,
+          p_target_level: myLvl,
+          p_limit: 40
+        });
+        if (Array.isArray(rows) && rows.length > 0) {
+          apexPvpCloudRivals = rows;
+        }
+      } catch (_) {}
+      return apexPvpCloudRivals;
+    }
+
+    function rememberPvpOpponentKey(key) {
+      if (!key) return;
+      const clean = String(key).toLowerCase();
+      apexRecentPvpOpponentKeys = [clean, ...apexRecentPvpOpponentKeys.filter(k => k !== clean)].slice(0, 3);
+    }
+
     function generateRandomOnlinePlayer() {
       const pInfo = getPlayerRigTierInfo();
-      // Pick an online player different from the previous one
+      const myKey = String((state && state.loggedInUserKey) || "").trim().toLowerCase();
+      const myHandle = String((state && state.pilotCallsign) || "").trim().toUpperCase();
+      const myElo = Math.max(100, Number(state && state.elo) || 1000);
+      const myLvl = Math.max(1, Number(state && state.botLevel) || 1);
+      const myStreak = Math.max(0, Number(state && state.pvpWinStreak) || 0);
+      const wantBounty = myStreak >= 3;
+
+      // 1. Prefer real Supabase player builds (from get_apex_pvp_rivals or live leaderboard cache)!
+      const rawPool = (Array.isArray(apexPvpCloudRivals) && apexPvpCloudRivals.length > 0)
+        ? apexPvpCloudRivals
+        : (typeof apexLiveCloudLeaderboard !== "undefined" && Array.isArray(apexLiveCloudLeaderboard) ? apexLiveCloudLeaderboard : []);
+
+      const realCandidates = rawPool.filter((r) => {
+        const rk = String(r.username_key || r.userKey || "").trim().toLowerCase();
+        const rh = ("@" + String(r.handle || rk).trim().replace(/^@+/, "")).toUpperCase();
+        if (myKey && rk === myKey) return false;
+        if (myHandle && rh === myHandle) return false;
+        return Boolean(rk || rh);
+      });
+
+      if (realCandidates.length > 0) {
+        const nonRecent = realCandidates.filter((r) => {
+          const rk = String(r.username_key || r.userKey || "").trim().toLowerCase();
+          return !apexRecentPvpOpponentKeys.includes(rk);
+        });
+        const activePool = nonRecent.length > 0 ? nonRecent : realCandidates;
+
+        // Win-Streak Bounty Rival (3+ win streak): throw a tough top real build at them!
+        if (wantBounty) {
+          const rankedByPower = [...activePool].sort((a, b) => {
+            const scoreA = (Number(a.elo) || 1000) + (Number(a.bot_level || a.botLevel) || 1) * 45 + countLoadoutSlots(a.loadout) * 35;
+            const scoreB = (Number(b.elo) || 1000) + (Number(b.bot_level || b.botLevel) || 1) * 45 + countLoadoutSlots(b.loadout) * 35;
+            return scoreB - scoreA;
+          });
+          const topSlice = rankedByPower.slice(0, Math.min(3, rankedByPower.length));
+          const chosenBounty = topSlice[Math.floor(Math.random() * topSlice.length)];
+          if (chosenBounty) {
+            const built = buildRealPlayerPvpOpponent(chosenBounty, true);
+            rememberPvpOpponentKey(built.userKey);
+            return built;
+          }
+        }
+
+        // Normal bracket matching: keep Level 1 rookies out of maxed Level 7 monsters, and give Level 3+ players real geared builds!
+        let bracket = activePool.filter((r) => {
+          const rLvl = Math.max(1, Number(r.bot_level || r.botLevel) || 1);
+          const rGear = countLoadoutSlots(r.loadout);
+          if (myLvl <= 1 && pInfo.equippedCount <= 1) {
+            return rLvl <= 3 && rGear <= 2;
+          }
+          if (myLvl >= 3 || pInfo.equippedCount >= 3) {
+            return rLvl >= Math.max(2, myLvl - 3) && (rGear >= 1 || rLvl >= 3 || (Number(r.elo) || 1000) >= 1020);
+          }
+          return Math.abs(rLvl - myLvl) <= 3;
+        });
+
+        if (bracket.length === 0) {
+          // Only use real pool if closest rival isn't way under-leveled for a super-high player
+          const sortedClosest = [...activePool].sort((a, b) => {
+            const dA = Math.abs((Number(a.bot_level || a.botLevel) || 1) - myLvl) * 40 + Math.abs((Number(a.elo) || 1000) - myElo);
+            const dB = Math.abs((Number(b.bot_level || b.botLevel) || 1) - myLvl) * 40 + Math.abs((Number(b.elo) || 1000) - myElo);
+            return dA - dB;
+          });
+          const bestReal = sortedClosest[0];
+          const bestLvl = Math.max(1, Number(bestReal && (bestReal.bot_level || bestReal.botLevel)) || 1);
+          if (bestReal && (myLvl <= 8 || Math.abs(bestLvl - myLvl) <= 4)) {
+            bracket = sortedClosest.slice(0, Math.min(4, sortedClosest.length));
+          }
+        }
+
+        if (bracket.length > 0) {
+          const pick = bracket[Math.floor(Math.random() * bracket.length)];
+          const built = buildRealPlayerPvpOpponent(pick, false);
+          rememberPvpOpponentKey(built.userKey);
+          return built;
+        }
+      }
+
+      // 2. Rating-Scaled Fallback Challenger (only when offline or player outleveled entire live DB!)
       const prevCall = state.activeOnlineOpponent ? state.activeOnlineOpponent.callsign : "";
       const candidates = ONLINE_CALLSIGNS.filter(c => c.callsign !== prevCall);
       const profile = candidates[Math.floor(Math.random() * candidates.length)] || ONLINE_CALLSIGNS[0];
 
-      // Online players can have anywhere from max(1, playerSlots - 1) to min(6, playerSlots + 2) equipped upgrades
-      const minSlots = Math.max(1, pInfo.equippedCount - 1);
-      const maxSlots = Math.min(6, pInfo.equippedCount + 2);
+      const minSlots = Math.max(1, pInfo.equippedCount - (wantBounty ? 0 : 1));
+      const maxSlots = Math.min(6, pInfo.equippedCount + (wantBounty ? 2 : 1));
       const oppSlots = minSlots + Math.floor(Math.random() * (maxSlots - minSlots + 1));
       const loadout = buildRandomLoadoutWithSlotCount(oppSlots);
 
-      const oppElo = Math.max(850, state.elo + Math.floor((Math.random() - 0.45) * 180));
-      const bounty = 40 + oppSlots * 8;
-      const wagerPool = oppSlots >= 4 ? [250, 500, 1000, 1000, 2000] : [100, 250, 500, 500, 1000];
-      const oppWager = wagerPool[Math.floor(Math.random() * wagerPool.length)];
+      const oppBotLevel = Math.max(1, myLvl + (wantBounty ? 1 : Math.floor(Math.random() * 2) - 1));
+      const oppElo = Math.max(850, myElo + (wantBounty ? 45 + Math.floor(Math.random() * 75) : Math.floor((Math.random() - 0.42) * 140)));
+      const statBoost = Math.max(0, (oppBotLevel - 1) * 3) + (wantBounty ? 8 : 0);
+      const hpBoost = Math.max(0, (oppBotLevel - 1) * 75) + (wantBounty ? 180 : 0);
+      const bounty = (45 + oppSlots * 10 + Math.max(0, oppBotLevel - 1) * 8) + (wantBounty ? 250 : 0);
 
       const oppCarNum = 2 + Math.floor(Math.random() * 19);
       const oppCarSkin = `car_opt_${String(oppCarNum).padStart(2, "0")}`;
@@ -19831,15 +20033,30 @@
         id: "online_" + Date.now(),
         callsign: profile.callsign,
         region: profile.region,
-        rankTitle: `${profile.style} (${ profile.region })`,
+        rankTitle: wantBounty
+          ? `🔥 BOUNTY RIVAL · LVL.${oppBotLevel} (+250 💎)`
+          : `⚔️ RANKED CHALLENGER · LVL.${oppBotLevel} (${profile.region})`,
         elo: oppElo,
-        rigLevel: oppSlots + 1,
+        botLevel: oppBotLevel,
+        rigLevel: Math.max(oppBotLevel, oppSlots + 1),
+        equippedCount: oppSlots,
         bounty,
-        wager: oppWager,
-        color: profile.color,
-        baseStats: { power: 50, speed: 50, agility: 50, hp: 1250, carSkin: oppCarSkin },
+        bountyBonus: wantBounty ? 250 : 0,
+        wager: 0,
+        color: wantBounty ? "#f59e0b" : profile.color,
+        carSkin: oppCarSkin,
+        isRealPlayerBuild: false,
+        isBountyRival: wantBounty,
+        baseStats: {
+          power: 50 + statBoost,
+          speed: 50 + Math.round(statBoost * 0.8),
+          agility: 50 + Math.round(statBoost * 0.8),
+          hp: 1250 + hpBoost,
+          carSkin: oppCarSkin,
+          botLevel: oppBotLevel
+        },
         loadout,
-        bio: `🌐 Live Online Match vs. ${profile.callsign} (${profile.region}) — ${oppSlots}/6 3D Upgrades Equipped!`
+        bio: `⚔️ Ranked Match vs. ${profile.callsign} (LVL.${oppBotLevel} · ${oppSlots}/6 3D Upgrades)!`
       };
     }
 
@@ -19934,7 +20151,16 @@
         mapId: state.activeMapId || "map_01_furnace",
         color: "#38bdf8",
         carSkin: state.selectedCarSkin || "car_opt_01",
-        baseStats: { ...BASE_STATS, carSkin: state.selectedCarSkin || "car_opt_01" },
+        botLevel: Math.max(1, Number(state.botLevel) || 1),
+        wins: Math.max(0, Number(state.pvpWins) || 0),
+        losses: Math.max(0, Number(state.pvpLosses) || 0),
+        skillRanks: (state.skillRanks && typeof state.skillRanks === "object") ? { ...state.skillRanks } : {},
+        baseStats: {
+          ...BASE_STATS,
+          carSkin: state.selectedCarSkin || "car_opt_01",
+          botLevel: Math.max(1, Number(state.botLevel) || 1),
+          skillRanks: (state.skillRanks && typeof state.skillRanks === "object") ? { ...state.skillRanks } : {}
+        },
         loadout: { ...state.loadout },
         partIntegrity: normalizePartIntegrity(state.partIntegrity),
         searchingAt: livePvp.searchStartMs || Date.now()
@@ -21332,19 +21558,20 @@
       return { img, tokenImg, cardImg, triggerTag, howItWorks, cleanStatSentence, enrichedStats, tabKey, cIdx, nIdx };
     }
 
-    function computeSkillTreeBonuses() {
+    function computeSkillTreeBonuses(customRanksObj = null) {
       const totals = {
         power: 0, speed: 0, agility: 0, hp: 0, shield: 0,
         critPct: 0, critDmgPct: 0, armorPenPct: 0, knockbackPct: 0, dmgRedPct: 0, staminaPct: 0,
         wealthPct: 0, xpPct: 0, luckPct: 0, totalRanks: 0
       };
-      if (!state.skillRanks || typeof state.skillRanks !== "object") return totals;
+      const ranksSrc = (customRanksObj && typeof customRanksObj === "object") ? customRanksObj : state.skillRanks;
+      if (!ranksSrc || typeof ranksSrc !== "object") return totals;
       for (const tab of SKILL_TREE_TABS) {
         for (let cIdx = 0; cIdx < tab.columns.length; cIdx++) {
           const col = tab.columns[cIdx];
           for (let nIdx = 0; nIdx < col.nodes.length; nIdx++) {
             const node = col.nodes[nIdx];
-            const r = getSkillNodeRank(node.id);
+            const r = Math.max(0, Math.min(5, Number(ranksSrc[node.id]) || 0));
             if (r > 0) {
               const st = getEnrichedTokenStats(node, tab.id, cIdx, nIdx);
               totals.totalRanks += r;
@@ -21754,9 +21981,21 @@
       if (!sim.running) setupStagingArena();
     }
 
-    function computeBotCombatProfile(baseStats, loadoutObj, isPlayerBot = false) {
-      const skBonuses = isPlayerBot ? computeSkillTreeBonuses() : { power: 0, speed: 0, agility: 0, hp: 0, shield: 0 };
-      const lvlProg = isPlayerBot ? computeBotLevelProgressFromTotalXp(state.totalXpEarned) : { level: 1 };
+    function computeBotCombatProfile(baseStats, loadoutObj, isPlayerBot = false, oppMeta = null) {
+      const oppSkillRanks = (!isPlayerBot)
+        ? ((oppMeta && oppMeta.skillRanks) || (baseStats && baseStats.skillRanks) || null)
+        : null;
+      const skBonuses = isPlayerBot
+        ? computeSkillTreeBonuses()
+        : (oppSkillRanks && typeof oppSkillRanks === "object"
+          ? computeSkillTreeBonuses(oppSkillRanks)
+          : { power: 0, speed: 0, agility: 0, hp: 0, shield: 0 });
+      const oppLevel = (!isPlayerBot)
+        ? Math.max(1, Number((oppMeta && oppMeta.botLevel) || (baseStats && baseStats.botLevel)) || 1)
+        : 1;
+      const lvlProg = isPlayerBot
+        ? computeBotLevelProgressFromTotalXp(state.totalXpEarned)
+        : { level: oppLevel };
       const lvlBonusStat = Math.max(0, (lvlProg.level - 1) * 2);
       const lvlBonusHp = Math.max(0, (lvlProg.level - 1) * 30);
       let power = baseStats.power + (skBonuses.power || 0) + lvlBonusStat;
@@ -21850,6 +22089,7 @@
       return {
         carSkinKey,
         power, speed, agility, maxHp, bonusHp,
+        skillShield: skBonuses.shield || 0,
         effAttack, baseStrikeDmg, effDefense, armorReduction, frontGuardBlock,
         topSpeedPx, accelPx, turnRateRad, sawDetectRadius,
         shoveRatio, flankMult, rearMult, equippedItems, equippedIds,
@@ -23968,7 +24208,7 @@
         speedBuffTimer: 0,
         megaStrikeCharges: 0,
         megaStrikeMult: 1.0,
-        shieldHp: team === "player" ? (computeSkillTreeBonuses().shield || 0) : 0
+        shieldHp: team === "player" ? (computeSkillTreeBonuses().shield || 0) : (Number(cp && cp.skillShield) || 0)
       };
     }
 
@@ -24121,7 +24361,7 @@
         document.getElementById("overlayEnemyDesc").textContent = `Matched to your Rig Level · CPU Stake: 💎 ${cpuObj.wager.toLocaleString()}`;
       } else {
         const chObj = getActivePvpOpponent();
-        const eStats = computeBotCombatProfile(chObj.baseStats, chObj.loadout);
+        const eStats = computeBotCombatProfile(chObj.baseStats, chObj.loadout, false, chObj);
 
         const curQuestParts = normalizePartIntegrity(state.partIntegrity);
         const questTunedParts = {
@@ -24132,13 +24372,31 @@
         };
         const playerBot = createPhysicsBot(pStats, "player", state.pilotCallsign, "#ffd700", spawnPX, spawnY, 0, 1.0, questTunedParts);
         const enemyBot  = createPhysicsBot(eStats, "enemy", chObj.callsign, chObj.color, spawnEX, spawnY, Math.PI, 1.0, chObj.partIntegrity || null);
+
+        // Rating- & Level-Scaled PvP AI Skill (0.15 Rookie -> 0.55-0.75 Veteran -> 0.88-1.0 Elite / Bounty Rival!)
+        const oppEloVal = Math.max(800, Number(chObj.elo) || 1000);
+        const oppLvlVal = Math.max(1, Number(chObj.botLevel || (chObj.baseStats && chObj.baseStats.botLevel)) || 1);
+        const oppGearCnt = countLoadoutSlots(chObj.loadout);
+        const eloFactor = Math.max(0, Math.min(1, (oppEloVal - 960) / 260));
+        const lvlFactor = Math.max(0, Math.min(1, (oppLvlVal - 1) / 6));
+        const gearFactor = Math.max(0, Math.min(1, oppGearCnt / 6));
+        const streakBump = Math.min(0.18, Math.max(0, Number(state.pvpWinStreak) || 0) * 0.045);
+        enemyBot.pvpAiSkill = Math.max(
+          0.14,
+          Math.min(1.0, (eloFactor * 0.45) + (lvlFactor * 0.35) + (gearFactor * 0.20) + (chObj.isBountyRival ? 0.20 : 0) + streakBump)
+        );
+        enemyBot.isRealPlayerBuild = Boolean(chObj.isRealPlayerBuild);
+        enemyBot.isBountyRival = Boolean(chObj.isBountyRival);
         sim.bots = [playerBot, enemyBot];
 
+        const tagPrefix = chObj.isRealHumanPlayer
+          ? "🟢 LIVE HUMAN PVP"
+          : (chObj.isBountyRival ? "🔥 BOUNTY RIVAL" : (chObj.isRealPlayerBuild ? "👤 REAL PLAYER BUILD" : "⚔️ RANKED PVP"));
         document.getElementById("hudEName").textContent = `${chObj.callsign} (🏆${chObj.elo})`;
-        document.getElementById("overlayLevelTag").textContent = `🌐 LIVE ONLINE PVP · 🏆 ${chObj.elo} ELO`;
+        document.getElementById("overlayLevelTag").textContent = `${tagPrefix} · 🏆 ${chObj.elo} ELO`;
         document.getElementById("overlayBannerText").textContent = `${state.pilotCallsign} ⚡ ${chObj.callsign}`;
-        document.getElementById("overlayBannerText").style.color = "#38bdf8";
-        document.getElementById("overlayEnemyDesc").textContent = `${chObj.rankTitle} · Opponent Stake: 💎 ${chObj.wager.toLocaleString()}`;
+        document.getElementById("overlayBannerText").style.color = chObj.isBountyRival ? "#f59e0b" : "#38bdf8";
+        document.getElementById("overlayEnemyDesc").textContent = `${chObj.rankTitle} · LVL.${oppLvlVal} · ${oppGearCnt}/6 Gear`;
       }
 
       document.getElementById("battleOverlay").classList.remove("hidden");
@@ -24552,14 +24810,17 @@
         const hasDrift = bot.cp.has("tire_12");
         const hasSprint = bot.cp.has("tire_15");
         const isCpuEnemy = state.gameMode === "cpu" && bot.team === "enemy" && !sim.isLiveMultiplayer;
+        const isPvpEnemy = state.gameMode === "pvp" && bot.team === "enemy" && !sim.isLiveMultiplayer;
+        const pvpSkill = isPvpEnemy ? Math.max(0, Math.min(1, Number(bot.pvpAiSkill) || 0.25)) : 0;
 
-        if (bot.stamina >= (isCpuEnemy ? 28 : 18)) {
+        if (bot.stamina >= (isCpuEnemy ? 28 : (isPvpEnemy ? Math.round(22 - pvpSkill * 6) : 18))) {
           drainBotStamina(bot, 14);
           bot.dodgeTimer = hasDrift ? 21 : 17;
         } else {
           return { desiredAngle: toOther, throttle: 0.55, turnMult: 1.0 };
         }
-        bot.dodgeCd = Math.round((hasJets ? 50 : 72) * (hasSprint ? 0.75 : 1.0) * (isCpuEnemy ? 1.65 : 1.0));
+        const pvpDodgeCdMult = isPvpEnemy ? (1.08 - pvpSkill * 0.34) : 1.0;
+        bot.dodgeCd = Math.round((hasJets ? 50 : 72) * (hasSprint ? 0.75 : 1.0) * (isCpuEnemy ? 1.65 : pvpDodgeCdMult));
 
         const perp1 = other.angle + Math.PI / 2;
         const perp2 = other.angle - Math.PI / 2;
@@ -24655,11 +24916,19 @@
       // Trigger charge attacks faster and from wider angles when pressing an injured opponent!
       const isCpuBot = state.gameMode === "cpu" && bot.team === "enemy" && !sim.isLiveMultiplayer;
       const isQuestEnemy = state.gameMode === "quests" && bot.team === "enemy";
-      const minStamForCharge = isCpuBot ? 48 : (isQuestEnemy ? 28 : (bot.activePredatorTactic ? 22 : 36));
-      const aimConeForCharge = isCpuBot ? 0.34 : (isQuestEnemy ? 0.50 : (bot.activePredatorTactic ? 0.62 : 0.42));
+      const isPvpEnemy = state.gameMode === "pvp" && bot.team === "enemy" && !sim.isLiveMultiplayer;
+      const pvpSkill = isPvpEnemy ? Math.max(0, Math.min(1, Number(bot.pvpAiSkill) || 0.25)) : 0;
+      const minStamForCharge = isCpuBot
+        ? 48
+        : (isQuestEnemy ? 28 : (isPvpEnemy ? Math.round(38 - pvpSkill * 15) : (bot.activePredatorTactic ? 22 : 36)));
+      const aimConeForCharge = isCpuBot
+        ? 0.34
+        : (isQuestEnemy ? 0.50 : (isPvpEnemy ? (0.40 + pvpSkill * 0.20) : (bot.activePredatorTactic ? 0.62 : 0.42)));
       if (bot.abilityCd <= 0 && bot.stamina >= minStamForCharge && dist > 105 && dist < 430 && Math.abs(aimDiff) < aimConeForCharge) {
         bot.abilityState = "windup";
-        bot.abilityTimer = isCpuBot ? 18 : (isQuestEnemy ? 11 : (bot.activePredatorTactic ? 9 : 13));
+        bot.abilityTimer = isCpuBot
+          ? 18
+          : (isQuestEnemy ? 11 : (isPvpEnemy ? Math.round(14 - pvpSkill * 5) : (bot.activePredatorTactic ? 9 : 13)));
       }
 
       if (sawDangerous && Math.hypot(other.x - cs.x, other.y - cs.y) < 340 && dist > 160) {
@@ -24700,6 +24969,10 @@
         const qScale = 1 + Math.min(0.22, Math.max(0, (state.currentLevel - 1) * 0.022));
         throttle *= qScale;
         turnMult *= qScale;
+      } else if (isPvpEnemy) {
+        // Scale real-player PvP rival pressure smoothly with Rating, Level & Gear (Rookie fair -> Elite ruthless!)
+        throttle *= (0.94 + pvpSkill * 0.24);
+        turnMult *= (0.96 + pvpSkill * 0.28);
       }
 
       return { desiredAngle, throttle, turnMult };
@@ -24722,7 +24995,13 @@
       const manualInp = isManualBot ? getManualInputForBot(bot) : null;
 
       // Rotate dorsal Long-Range Turret (wpn2 / built-in Plasma Blaster) toward aim point or enemy bot
-      let targetTurretAng = Math.atan2(other.y - bot.y, other.x - bot.x);
+      const isPvpRangedAi = !isManualBot && state.gameMode === "pvp" && bot.team === "enemy" && !sim.isLiveMultiplayer;
+      const pvpRangedSkill = isPvpRangedAi ? Math.max(0, Math.min(1, Number(bot.pvpAiSkill) || 0.25)) : 0;
+      const leadFrames = isPvpRangedAi ? (pvpRangedSkill * Math.min(13, dist / 28)) : 0;
+      let targetTurretAng = Math.atan2(
+        (other.y + (other.vy || 0) * leadFrames) - bot.y,
+        (other.x + (other.vx || 0) * leadFrames) - bot.x
+      );
       if (isManualBot && manualInp && manualInp.aimActive && typeof manualInp.aimWorldX === "number" && typeof manualInp.aimWorldY === "number") {
         const adx = manualInp.aimWorldX - bot.x;
         const ady = manualInp.aimWorldY - bot.y;
@@ -24734,7 +25013,7 @@
       let tDiff = targetTurretAng - bot.turretAngle;
       while (tDiff > Math.PI) tDiff -= Math.PI * 2;
       while (tDiff < -Math.PI) tDiff += Math.PI * 2;
-      bot.turretAngle += tDiff * (isManualBot ? 0.32 : 0.18);
+      bot.turretAngle += tDiff * (isManualBot ? 0.32 : (0.18 + pvpRangedSkill * 0.13));
 
       // Manual Charge / Ram Attack Lunge (Space / Click / Shift / E / Mobile ⚡ CHARGE Button)
       if (isManualBot && manualInp && manualInp.boostQueued) {
@@ -24808,7 +25087,7 @@
       if (wantShoot && bot.empStunTimer <= 0 && bot.rangedCd <= 0) {
         if (manualInp) manualInp.shootQueued = false;
         const spec = RANGED_WEAPON_FIRE_SPECS[rawWpn2Str] || RANGED_WEAPON_FIRE_SPECS[rngKey] || RANGED_WEAPON_FIRE_SPECS.rng_01;
-        const cdScale = isManualBot ? 0.72 : 1.0;
+        const cdScale = isManualBot ? 0.72 : (isPvpRangedAi ? Math.max(0.78, 1.0 - pvpRangedSkill * 0.22) : 1.0);
         const muzzleX = bot.x + Math.cos(bot.turretAngle) * (bot.radius * 0.58);
         const muzzleY = bot.y + Math.sin(bot.turretAngle) * (bot.radius * 0.58);
 
@@ -25519,19 +25798,27 @@
 
           if (won) {
             const totalWon = staked * 2;
-            state.scrap += totalWon;
-            state.elo += 28;
+            const bountyBonus = chObj && chObj.isBountyRival ? (Number(chObj.bountyBonus) || 250) : 0;
+            const eloGain = chObj && chObj.isBountyRival ? 36 : 28;
+            state.scrap += totalWon + bountyBonus;
+            state.elo += eloGain;
             state.pvpWins++;
+            state.pvpWinStreak = (Number(state.pvpWinStreak) || 0) + 1;
             awardPvpVictoryTicket();
             persistWalletAndRig();
             localStorage.setItem("unit17_elo", String(state.elo));
             localStorage.setItem("unit17_pvp_wins", String(state.pvpWins));
-            const totalDiamonds = rewardRes.totalDiamondsAdded + totalWon;
+            const totalDiamonds = rewardRes.totalDiamondsAdded + totalWon + bountyBonus;
+            const streakTxt = state.pvpWinStreak >= 2 ? ` · 🔥 ${state.pvpWinStreak}W STREAK` : "";
+            const bountyTxt = bountyBonus > 0 ? ` · 🔥 BOUNTY +${bountyBonus} 💎` : "";
+            const pvpTag = chObj && chObj.isRealHumanPlayer
+              ? "🟢 LIVE HUMAN PVP RESULT"
+              : (chObj && chObj.isBountyRival ? "🔥 BOUNTY RIVAL DEFEATED" : (chObj && chObj.isRealPlayerBuild ? "👤 REAL BUILD PVP RESULT" : "⚔️ RANKED PVP RESULT"));
             state.postMatchSummary = {
-              tag: "🌐 LIVE ONLINE PVP RESULT",
+              tag: pvpTag,
               banner: `🏆 VICTORY VS. ${chObj.callsign}`,
-              color: "#38bdf8",
-              desc: `+⚡ ${rewardRes.xpEarned} XP · +💎 ${totalDiamonds.toLocaleString()} · +28 🏆 ELO${lvlUpNotice}`
+              color: chObj && chObj.isBountyRival ? "#f59e0b" : "#38bdf8",
+              desc: `+⚡ ${rewardRes.xpEarned} XP · +💎 ${totalDiamonds.toLocaleString()} · +${eloGain} 🏆 ELO${bountyTxt}${streakTxt}${lvlUpNotice}`
             };
           } else {
             const shieldSaved = typeof consumeApexPvpRatingShield === "function" && consumeApexPvpRatingShield();
@@ -25539,10 +25826,14 @@
               state.elo = Math.max(800, state.elo - 16);
             }
             state.pvpLosses++;
+            state.pvpWinStreak = 0;
             persistWalletAndRig();
             const eloLossTxt = shieldSaved ? "🛡️ RATING SHIELD SAVED (-0 PTS)" : "-16 🏆 ELO";
+            const pvpLossTag = chObj && chObj.isRealHumanPlayer
+              ? "🟢 LIVE HUMAN PVP RESULT"
+              : (chObj && chObj.isRealPlayerBuild ? "👤 REAL BUILD PVP RESULT" : "⚔️ RANKED PVP RESULT");
             state.postMatchSummary = {
-              tag: "🌐 LIVE ONLINE PVP RESULT",
+              tag: pvpLossTag,
               banner: `💥 DEFEATED BY ${chObj.callsign}`,
               color: "#ff2a55",
               desc: `+⚡ ${rewardRes.xpEarned} XP · +💎 ${rewardRes.totalDiamondsAdded}${staked > 0 ? ' · -' + staked.toLocaleString() + ' 💎 Arena Stake' : ''} · ${eloLossTxt}${lvlUpNotice}`
@@ -34320,6 +34611,7 @@
       }
       state.selectedCarSkin = spec.id;
       try { localStorage.setItem("rc_c19_car_skin", spec.id); } catch (_) {}
+      try { if (typeof persistWalletAndRig === "function") persistWalletAndRig(); } catch (_) {}
       const pill = document.getElementById("c19CarModelPill");
       if (pill) pill.textContent = spec.label + " ▾";
       if (typeof BotPitAudio !== "undefined") BotPitAudio.playEngineIdle();
@@ -36232,8 +36524,9 @@
       }
 
       if (mode === "idle") {
-        if (oppTitle) oppTitle.textContent = "OPPONENT";
-        if (oppCarName) oppCarName.textContent = "RANKED 1V1";
+        const curStreak = Math.max(0, Number(state && state.pvpWinStreak) || 0);
+        if (oppTitle) oppTitle.textContent = curStreak >= 3 ? "🔥 BOUNTY RIVAL" : "OPPONENT";
+        if (oppCarName) oppCarName.textContent = curStreak >= 3 ? `${curStreak}W STREAK · +250 💎` : "REAL PLAYER BUILDS";
         if (oppStatus) oppStatus.textContent = "READY";
         if (reflOpp) reflOpp.textContent = "READY";
         if (oppWpns) oppWpns.innerHTML = "";
@@ -36241,7 +36534,7 @@
         if (btnRefl) btnRefl.textContent = "FIND MATCH";
       } else if (mode === "searching") {
         if (oppTitle) oppTitle.textContent = "OPPONENT";
-        if (oppCarName) oppCarName.textContent = "LIVE MATCHMAKING";
+        if (oppCarName) oppCarName.textContent = "LIVE PLAYERS & BUILDS";
         if (oppStatus) oppStatus.textContent = "SEARCHING...";
         if (reflOpp) reflOpp.textContent = "SEARCHING...";
         if (oppWpns) oppWpns.innerHTML = "";
@@ -36251,14 +36544,22 @@
         const oppSkin = (oppData.baseStats && oppData.baseStats.carSkin) || oppData.carSkin || "car_opt_06";
         const oppCar = getPvpCarPortraitInfo(oppSkin);
         const oppEloStr = Math.max(100, Math.round(Number(oppData.elo) || 1000)).toLocaleString() + " ELO";
+        const oppLvl = Math.max(1, Number(oppData.botLevel || (oppData.baseStats && oppData.baseStats.botLevel)) || 1);
+        const oppRoleTag = oppData.isRealHumanPlayer
+          ? `🟢 LIVE HUMAN · LVL ${oppLvl}`
+          : (oppData.isBountyRival
+            ? `🔥 BOUNTY · LVL ${oppLvl} · +250 💎`
+            : (oppData.isRealPlayerBuild
+              ? `👤 REAL BUILD · LVL ${oppLvl}`
+              : `${oppCar.name} · LVL ${oppLvl}`));
         if (oppCarImg) oppCarImg.src = oppCar.imgUrl;
         if (oppTitle) oppTitle.textContent = String(oppData.callsign || "OPPONENT").replace(/^@/, "").toUpperCase();
-        if (oppCarName) oppCarName.textContent = oppCar.name;
+        if (oppCarName) oppCarName.textContent = oppRoleTag;
         if (oppStatus) oppStatus.textContent = oppEloStr;
         if (reflOpp) reflOpp.textContent = oppEloStr;
         renderApexPvpWeaponStrip(oppWpns, oppData.loadout);
-        if (findBtn) { findBtn.textContent = "MATCH FOUND!"; findBtn.classList.remove("is-cancel"); }
-        if (btnRefl) btnRefl.textContent = "MATCH FOUND!";
+        if (findBtn) { findBtn.textContent = oppData.isBountyRival ? "🔥 BOUNTY FOUND!" : "MATCH FOUND!"; findBtn.classList.remove("is-cancel"); }
+        if (btnRefl) btnRefl.textContent = oppData.isBountyRival ? "🔥 BOUNTY FOUND!" : "MATCH FOUND!";
       }
     }
 
@@ -36284,6 +36585,7 @@
       state.gameMode = "pvp";
       syncApexHomeScreenStats();
       syncApexPvpLobbyUI();
+      if (typeof fetchApexPvpRivalsFromCloud === "function") fetchApexPvpRivalsFromCloud(false);
       if (typeof syncApexPvpShieldPillUI === "function") syncApexPvpShieldPillUI();
       if (typeof renderArenaMapSelector === "function") renderArenaMapSelector();
       const el = document.getElementById("apexPvpScreen");
@@ -36319,23 +36621,28 @@
       if (typeof BotPitAudio !== "undefined") { try { BotPitAudio.playCashChime(); } catch (_) {} }
       setApexPvpOppCardState("searching");
 
-      // Broadcast presence on Supabase Realtime / BroadcastChannel while scanning
+      // Broadcast live human matchmaking presence AND refresh real Supabase player builds in parallel!
       try {
         if (typeof initLiveLobbyChannels === "function") initLiveLobbyChannels();
+        if (typeof sendLobbySignal === "function" && typeof getMyPeerSpec === "function") {
+          sendLobbySignal({ type: "queue_announce", peer: getMyPeerSpec() });
+        }
+        if (typeof fetchApexPvpRivalsFromCloud === "function") fetchApexPvpRivalsFromCloud(false);
       } catch (_) {}
 
       apexPvpSearchTimer = setTimeout(() => {
         apexPvpSearchTimer = null;
         if (apexPvpQueueState !== "searching") return;
 
-        // Check if a live human peer is online right now; otherwise match a ranked Cloud Pilot
+        // 1. Live real-time human peer online right now gets #1 priority;
+        // 2. Otherwise match a Real Supabase Player Build (or Rating-Scaled Ranked Challenger if offline)!
         let livePeer = null;
         try {
           if (typeof livePvp !== "undefined" && livePvp.knownPeers) {
             const now = Date.now();
             for (const [cid, peer] of livePvp.knownPeers.entries()) {
               if (now - (peer.lastSeen || 0) < 4000 && cid !== LIVE_CLIENT_ID) {
-                livePeer = peer;
+                livePeer = { ...peer, isRealHumanPlayer: true };
                 break;
               }
             }
@@ -38297,11 +38604,18 @@
           apexLiveCloudLeaderboard = rows.map((r) => {
             const rawHandle = String(r.handle || r.username_key || "PILOT").trim().replace(/^@+/, "");
             const handle = ("@" + rawHandle).toUpperCase();
-            const skin = String(r.car_skin || "car_opt_01");
+            const botLevel = Math.max(1, Number(r.bot_level) || 1);
+            const rawSkin = String(r.car_skin || "").trim();
+            const skin = (rawSkin && typeof REALISTIC_CAR_SKINS !== "undefined" && REALISTIC_CAR_SKINS[rawSkin])
+              ? REALISTIC_CAR_SKINS[rawSkin].id
+              : (typeof getDeterministicSkinForRival === "function" ? getDeterministicSkinForRival(r.username_key || handle, botLevel) : "car_opt_01");
             const carMeta = getCarThumbAndLabelForSkin(skin);
             const wins = Math.max(0, Number(r.wins) || 0);
             const losses = Math.max(0, Number(r.losses) || 0);
             const elo = Math.max(100, Number(r.elo) || 1000);
+            const loadout = (r.loadout && typeof r.loadout === "object") ? r.loadout : {};
+            const skillRanks = (r.skill_ranks && typeof r.skill_ranks === "object") ? r.skill_ranks : {};
+            const equippedCount = typeof countLoadoutSlots === "function" ? countLoadoutSlots(loadout) : 0;
             return {
               userKey: String(r.username_key || "").toLowerCase(),
               handle,
@@ -38309,11 +38623,14 @@
               carLabel: carMeta.carLabel,
               thumb: carMeta.thumb,
               elo,
+              botLevel,
               wins,
               losses,
-              streak: wins > 0 ? `${wins}W · LVL ${Math.max(1, Number(r.bot_level) || 1)}` : `LVL ${Math.max(1, Number(r.bot_level) || 1)}`,
+              equippedCount,
+              streak: wins > 0 ? `${wins}W · LVL ${botLevel}` : `LVL ${botLevel}`,
               bounty: 500,
-              loadout: (r.loadout && typeof r.loadout === "object") ? r.loadout : {}
+              loadout,
+              skillRanks
             };
           });
           if (typeof renderApexLiveBountyLadder === "function") renderApexLiveBountyLadder();
@@ -38353,11 +38670,14 @@
         carLabel: myCarMeta.carLabel,
         thumb: myCarMeta.thumb,
         elo: myElo,
+        botLevel: Math.max(1, Number(state.botLevel) || 1),
         wins: myWins,
         losses: myLosses,
-        streak: myWins > 0 ? `${myWins}W · ACTIVE` : "ACTIVE RIG",
+        equippedCount: typeof countLoadoutSlots === "function" ? countLoadoutSlots(state.loadout) : 0,
+        streak: myWins > 0 ? `${myWins}W · LVL ${Math.max(1, Number(state.botLevel) || 1)}` : `LVL ${Math.max(1, Number(state.botLevel) || 1)}`,
         bounty: 500,
         loadout: { ...(state.loadout || {}) },
+        skillRanks: { ...(state.skillRanks || {}) },
         isYou: true
       });
 
@@ -38383,14 +38703,15 @@
         const youCls = p.isYou ? "is-you" : "";
         const ctaHtml = p.isYou
           ? `<span class="apex-lb-cta cyan" onclick="openApexLiveDockTarget('garage')">YOUR RIG</span>`
-          : `<button type="button" class="apex-lb-cta" onclick="duelApexLeaderboardRival(${idx})">1V1 DUEL</button>`;
+          : `<button type="button" class="apex-lb-cta" onclick="duelApexLeaderboardRival(${idx})">⚔️ FIGHT BUILD</button>`;
+        const gearTxt = typeof p.equippedCount === "number" ? ` · ${p.equippedCount}/6 GEAR` : "";
         return `
           <div class="apex-lb-row ${topCls} ${youCls}">
             <div class="apex-lb-rank-badge">#${p.rank}</div>
             <img class="apex-lb-thumb" src="${p.thumb}" alt="${p.handle}" />
             <div class="apex-lb-meta">
               <div class="apex-lb-callsign">${p.handle}${p.isYou ? " (YOU)" : ""} <span class="apex-lb-streak-chip">${p.streak}</span></div>
-              <div class="apex-lb-carline">${p.carLabel} · ${p.wins}W - ${p.losses}L · ${winPct}%</div>
+              <div class="apex-lb-carline">${p.carLabel}${gearTxt} · ${p.wins}W-${p.losses}L</div>
             </div>
             <div class="apex-lb-score">
               <span class="apex-lb-elo-val">${p.elo.toLocaleString()}</span>
@@ -38453,21 +38774,38 @@
       if (!rv || rv.isYou) return;
       state.wagerAmount = 0;
       state.isAllInWager = false;
+      state.customFriendChallenger = null;
       state.gameMode = "pvp";
-      state.activeOnlineOpponent = {
-        callsign: rv.handle,
-        elo: rv.elo,
-        bounty: rv.bounty || 500,
-        wager: 0,
-        baseStats: { power: 78, speed: 74, agility: 74, hp: 1950, carSkin: rv.carSkin || "car_opt_20" },
-        loadout: { ...(rv.loadout || {}), carSkin: rv.carSkin || "car_opt_20" }
-      };
+      const rivalBuilt = typeof buildRealPlayerPvpOpponent === "function"
+        ? buildRealPlayerPvpOpponent({
+            username_key: rv.userKey,
+            handle: rv.handle,
+            elo: rv.elo,
+            wins: rv.wins,
+            losses: rv.losses,
+            bot_level: rv.botLevel || 1,
+            car_skin: rv.carSkin || "car_opt_01",
+            loadout: rv.loadout || {},
+            skill_ranks: rv.skillRanks || {}
+          }, rv.rank <= 3)
+        : {
+            callsign: rv.handle,
+            elo: rv.elo,
+            botLevel: rv.botLevel || 1,
+            bounty: rv.bounty || 250,
+            wager: 0,
+            isRealPlayerBuild: true,
+            baseStats: { ...BASE_STATS, carSkin: rv.carSkin || "car_opt_01", botLevel: rv.botLevel || 1, skillRanks: rv.skillRanks || {} },
+            loadout: normalizeLoadout(rv.loadout)
+          };
+      state.activeOnlineOpponent = rivalBuilt;
       closeApexLiveScreen(false);
       syncModeButtonsUI();
       updatePlayerUI();
       setupStagingArena();
       if (typeof BotPitAudio !== "undefined") { try { BotPitAudio.playCashChime(); } catch (_) {} }
-      showShopToast(`⚔️ CHALLENGING #${rv.rank} ${rv.handle} (${rv.elo.toLocaleString()} ELO · +500 💎 BOUNTY)!`, "#f6dc9c");
+      const gearCnt = typeof countLoadoutSlots === "function" ? countLoadoutSlots(rivalBuilt.loadout) : 0;
+      showShopToast(`⚔️ FIGHTING #${rv.rank} ${rv.handle}'S BUILD (LVL.${rivalBuilt.botLevel} · ${gearCnt}/6 GEAR · ${rv.elo.toLocaleString()} ELO)!`, "#f6dc9c");
       confirmPreBattleAndLaunch();
     }
 
