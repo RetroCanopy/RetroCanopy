@@ -30103,7 +30103,7 @@
           }
           this._activeBattleAudioEls.clear();
         }
-        if (typeof ApexMenuMusic !== "undefined" && ApexMenuMusic.pauseImmediate) {
+        if (typeof ApexMenuMusic !== "undefined" && ApexMenuMusic.pauseImmediate && (document.hidden || this.muted)) {
           ApexMenuMusic.pauseImmediate();
         }
       },
@@ -42474,7 +42474,9 @@
         if (this.muted || this.adPaused) return false;
         if (typeof BotPitAudio !== "undefined" && BotPitAudio.muted) return false;
         if (document.hidden) return false;
-        if (typeof sim !== "undefined" && sim && (sim.running || sim.apexInlineLive)) return false;
+        // Allow menu music to keep playing continuously across ALL tabs (including LIVE tab's muted inline preview!)
+        const isRealBattleRunning = Boolean(typeof sim !== "undefined" && sim && sim.running && !sim.apexInlineLive);
+        if (isRealBattleRunning) return false;
         if (document.body && document.body.classList.contains("mobile-play-active")) return false;
         return true;
       },
