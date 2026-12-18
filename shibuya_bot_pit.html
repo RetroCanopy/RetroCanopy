@@ -12764,13 +12764,201 @@
       border: 1.5px solid #d4faff;
       background: linear-gradient(180deg, #5ef6ff 0%, #19d8f4 52%, #06a4c7 100%);
       color: #04131c;
-      box-shadow: 0 0 22px rgba(0, 229, 255, 0.45), 0 6px 16px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 0 24px rgba(0, 229, 255, 0.58), 0 6px 16px rgba(0, 0, 0, 0.72);
+      animation: apexDoubleAdPulse 1.7s ease-in-out infinite;
+    }
+    @keyframes apexDoubleAdPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(0, 229, 255, 0.50), 0 0 0 0 rgba(94, 246, 255, 0.45); }
+      50% { transform: scale(1.028); box-shadow: 0 0 32px rgba(94, 246, 255, 0.85), 0 0 0 6px rgba(94, 246, 255, 0); }
     }
     .apex-pb-btn.double-ad.claimed {
       border-color: rgba(52, 211, 153, 0.65);
       background: rgba(6, 78, 59, 0.72);
       color: #a7f3d0;
       box-shadow: none;
+      animation: none;
+    }
+
+    /* =========================================================================
+       v1.2.3 MONETIZATION SUITE: DAILY SPIN WHEEL, SEASON 1 VIP PASS,
+       WAVE-5 BREAKER PACK & 2x FIRST-PURCHASE VAULT BADGES
+       ========================================================================= */
+    .apex-home-spin-btn {
+      flex: 0 0 auto;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(250, 204, 21, 0.78);
+      background: linear-gradient(180deg, rgba(66, 46, 8, 0.94) 0%, rgba(28, 18, 4, 0.96) 100%);
+      color: #fef08a;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), 0 0 14px rgba(250, 204, 21, 0.25);
+      position: relative;
+    }
+    .apex-home-spin-btn.has-free::after {
+      content: "";
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #34d399;
+      border: 1.5px solid #04150e;
+      box-shadow: 0 0 8px #34d399;
+    }
+    .apex-shop-vip-bar {
+      width: calc(100% - 24px);
+      max-width: 394px;
+      margin: 0 auto 7px;
+      display: flex;
+      align-items: stretch;
+      gap: 7px;
+    }
+    .apex-shop-vip-btn {
+      flex: 1.35;
+      min-width: 0;
+      padding: 7px 10px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(250, 204, 21, 0.85);
+      background: linear-gradient(135deg, rgba(56, 38, 6, 0.95) 0%, rgba(22, 16, 6, 0.97) 100%);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65), 0 0 16px rgba(250, 204, 21, 0.26);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .apex-shop-vip-btn.is-vip {
+      border-color: rgba(52, 211, 153, 0.85);
+      background: linear-gradient(135deg, rgba(6, 52, 38, 0.94) 0%, rgba(10, 22, 20, 0.96) 100%);
+    }
+    .apex-shop-vip-btn strong {
+      display: block;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.64rem;
+      font-weight: 900;
+      color: #fde047;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .apex-shop-vip-btn.is-vip strong { color: #6ee7b7; }
+    .apex-shop-vip-btn span.sub {
+      display: block;
+      font-size: 0.60rem;
+      color: #f8fafc;
+      font-weight: 700;
+      opacity: 0.9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .apex-shop-vip-price {
+      flex-shrink: 0;
+      padding: 4px 7px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #fde047, #d97706);
+      color: #140c02;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 900;
+    }
+    .apex-shop-starter-pill-btn {
+      flex: 0.82;
+      min-width: 0;
+      padding: 7px 8px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(251, 113, 133, 0.82);
+      background: linear-gradient(135deg, rgba(68, 14, 24, 0.94) 0%, rgba(24, 9, 14, 0.96) 100%);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+    }
+    .apex-shop-starter-pill-btn strong {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.60rem;
+      font-weight: 900;
+      color: #fecdd3;
+      white-space: nowrap;
+    }
+    .apex-shop-starter-pill-btn span {
+      font-size: 0.58rem;
+      font-weight: 800;
+      color: #fde047;
+      white-space: nowrap;
+    }
+    .apex-s-firstbuy-ribbon {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 6;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b 0%, #fde047 55%, #f59e0b 100%);
+      color: #140b02;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.54rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      box-shadow: 0 3px 12px rgba(245, 158, 11, 0.65);
+    }
+    .apex-spin-wheel-wrap {
+      position: relative;
+      width: 248px;
+      height: 248px;
+      margin: 6px auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .apex-spin-pointer {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 8;
+      width: 0;
+      height: 0;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-top: 20px solid #fde047;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85));
+    }
+    #apexSpinWheelCanvas {
+      width: 244px;
+      height: 244px;
+      border-radius: 50%;
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.42), 0 10px 28px rgba(0, 0, 0, 0.85);
+    }
+    .apex-vip-badge-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b, #fde047);
+      color: #140c02;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.52rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      margin-left: 5px;
+      vertical-align: middle;
     }
     .apex-pb-btn.mystery-crate {
       border: 1.5px solid #fde047;
@@ -15498,24 +15686,28 @@
       <!-- Unobstructed Center Showcase for Carbon & 24K Gold Turntable Supercar -->
       <div class="apex-home-hero-spacer" onclick="toggleApexHomeSettings(false)"></div>
 
-      <!-- Primary Dual Mode Launch Buttons + Free +250 Diamonds Ad Pill + Bottom Dock -->
+      <!-- Primary Dual Mode Launch Buttons + Free +150 Diamonds Ad Pill + Daily Spin + 1.2K Drop -->
       <div class="apex-home-bottom-cluster">
         <div class="apex-home-ad-row">
-          <button type="button" class="apex-home-ad-btn" id="apexHomeFree250AdBtn" onclick="watchHomeFree250DiamondsAd()" title="Watch one short rewarded video ad for +250 Free Diamonds">
+          <button type="button" class="apex-home-ad-btn" id="apexHomeFree250AdBtn" onclick="watchHomeFree250DiamondsAd()" title="Watch one short rewarded video ad for +150 Free Diamonds">
             <span class="apex-home-ad-left">
               <span class="apex-home-ad-play" aria-hidden="true">▶</span>
-              <span id="apexHomeFree250AdLabel">WATCH AD · FREE</span>
+              <span id="apexHomeFree250AdLabel">FREE AD</span>
             </span>
             <span class="apex-home-ad-reward">
               <svg width="13" height="12" viewBox="0 0 24 22" fill="none" aria-hidden="true">
                 <polygon points="5,1 19,1 23,7 12,21 1,7" fill="#38bdf8"/>
                 <polygon points="5,1 19,1 16,7 8,7" fill="#a5f3fc"/>
               </svg>
-              +250
+              +150
             </span>
           </button>
-          <button type="button" class="apex-home-mega-btn is-ultimate" id="apexHomeMegaDropBtn" onclick="openApexHomeBonusDropModal()" title="One-Time Ultimate +4,000 Diamond Drop (3 optional ads — never repeats)">
-            <span id="apexHomeMegaDropLbl">🔥 4K DROP</span>
+          <button type="button" class="apex-home-spin-btn has-free" id="apexHomeSpinBtn" onclick="openApexSpinWheelModal()" title="Daily Lucky Spin Wheel — 1 Free Spin + 3 Bonus Ad Spins!">
+            <span>🎡</span>
+            <span id="apexHomeSpinBtnLbl">SPIN</span>
+          </button>
+          <button type="button" class="apex-home-mega-btn is-ultimate" id="apexHomeMegaDropBtn" onclick="openApexHomeBonusDropModal()" title="One-Time Welcome +1,200 Diamond + Free Weapon Drop (3 optional ads)">
+            <span id="apexHomeMegaDropLbl">🔥 1.2K</span>
           </button>
         </div>
 
@@ -16130,13 +16322,28 @@
         <div class="apex-shop-title">DIAMOND VAULT</div>
       </div>
 
+      <!-- v1.2.3 Season 1 VIP Pass & Persistent Starter Offer Strip -->
+      <div class="apex-shop-vip-bar" id="apexShopVipBar" onclick="toggleApexShopSettings(false)">
+        <button type="button" class="apex-shop-vip-btn" id="apexShopVipPassBtn" onclick="openApexVipPassModal()">
+          <span style="min-width:0;">
+            <strong id="apexShopVipTitle">👑 SEASON 1 VIP PASS</strong>
+            <span class="sub" id="apexShopVipSub">Supercar · 2× Match 💎 · No Ads · 12K 💎</span>
+          </span>
+          <span class="apex-shop-vip-price" id="apexShopVipPrice">$4.99</span>
+        </button>
+        <button type="button" class="apex-shop-starter-pill-btn" id="apexShopStarterPillBtn" onclick="openApexStarterOfferModal('shop')">
+          <strong>🔥 STARTER</strong>
+          <span>$1.99 · CAR</span>
+        </button>
+      </div>
+
       <!-- Concept #03 Sleek Compact Free Supply Capsule Bar -->
-      <div class="apex-shop-noads-pill" id="apexShopNoAdsPill">🛡️ NO FORCED ADS FOREVER WITH ANY VAULT</div>
+      <div class="apex-shop-noads-pill" id="apexShopNoAdsPill">🛡️ NO FORCED ADS FOREVER + 2× FIRST BUY ON EVERY VAULT</div>
       <div class="apex-shop-free-pill" onclick="toggleApexShopSettings(false)">
         <div class="apex-shop-free-pill-inner">
-          <button type="button" class="apex-sf-pill-btn ad" onclick="watchAdMobRewardedVideo(250)">
+          <button type="button" class="apex-sf-pill-btn ad" onclick="watchAdMobRewardedVideo(150)">
             <span class="cap-bar"></span>
-            <strong>+250</strong>
+            <strong>+150</strong>
             <span>FREE AD</span>
           </button>
           <span class="apex-sf-pill-div" aria-hidden="true"></span>
@@ -18734,8 +18941,9 @@
       const xpAdded = baseXp > 0
         ? Math.max(won ? 15 : 8, Math.round((baseXp * xpWinFactor + gritAdd) * xpMult))
         : 0;
+      const vipMult = (state && state.isApexVip) ? 2 : 1;
       const matchDiamondsAdded = baseDiamonds > 0
-        ? Math.max(won ? 4 : 1, Math.round((baseDiamonds * diamondWinFactor) * wealthMult))
+        ? Math.max(won ? 4 : 1, Math.round((baseDiamonds * diamondWinFactor) * wealthMult * vipMult))
         : 0;
 
       const beforeProg = computeBotLevelProgressFromTotalXp(state.totalXpEarned || 0);
@@ -18903,6 +19111,9 @@
       dailyStreakDay: 0,
       lastDailyStreakDate: "",
       rivalRevengePackClaimed: false,
+      isApexVip: false,
+      wave5BreakerClaimed: false,
+      firstBuyClaimedPacks: [],
       ultimate4kDropSteps: 0,
       ultimate4kDropClaimed: false,
       activeSkillTab: "combat",
@@ -18965,6 +19176,9 @@
         dailyStreakDay: Math.max(0, Math.min(7, Number(state.dailyStreakDay) || 0)),
         lastDailyStreakDate: String(state.lastDailyStreakDate || ""),
         rivalRevengePackClaimed: Boolean(state.rivalRevengePackClaimed),
+        isApexVip: Boolean(state.isApexVip),
+        wave5BreakerClaimed: Boolean(state.wave5BreakerClaimed),
+        firstBuyClaimedPacks: Array.isArray(state.firstBuyClaimedPacks) ? [...state.firstBuyClaimedPacks] : [],
         updatedAt: Date.now()
       };
 
@@ -19098,8 +19312,24 @@
       let savedStarterClaimed = false;
       try { savedStarterClaimed = localStorage.getItem("rc_apex_rival_revenge_claimed_v1") === "1"; } catch (_) {}
       state.rivalRevengePackClaimed = Boolean(bp.rivalRevengePackClaimed || record.rivalRevengePackClaimed || savedStarterClaimed);
+      let savedVip = false;
+      let savedW5Breaker = false;
+      let savedFirstBuys = [];
+      try {
+        savedVip = localStorage.getItem("rc_apex_season1_vip_v1") === "1";
+        savedW5Breaker = localStorage.getItem("rc_apex_wave5_breaker_v1") === "1";
+        const fbRaw = localStorage.getItem("rc_apex_first_buy_packs_v1");
+        if (fbRaw) savedFirstBuys = JSON.parse(fbRaw) || [];
+      } catch (_) {}
+      state.isApexVip = Boolean(bp.isApexVip || record.isApexVip || savedVip);
+      if (state.isApexVip) state.noForcedAds = true;
+      state.wave5BreakerClaimed = Boolean(bp.wave5BreakerClaimed || record.wave5BreakerClaimed || savedW5Breaker);
+      const mergedFb = new Set([...(Array.isArray(bp.firstBuyClaimedPacks) ? bp.firstBuyClaimedPacks : []), ...(Array.isArray(savedFirstBuys) ? savedFirstBuys : [])]);
+      state.firstBuyClaimedPacks = Array.from(mergedFb);
       if (typeof syncApexDailyStreakPillUI === "function") syncApexDailyStreakPillUI();
       if (typeof syncApexNoAdsBadgeUI === "function") syncApexNoAdsBadgeUI();
+      if (typeof syncApexSpinHomeBtnUI === "function") syncApexSpinHomeBtnUI();
+      if (typeof syncApexShopVipBarUI === "function") syncApexShopVipBarUI();
       state.isAllInWager = false;
       // Set currentLevel to the next uncleared Quest (1..10)
       let nextQuest = 1;
@@ -29753,83 +29983,83 @@
     const DIAMOND_STORE_PACKS = [
       {
         id: "pack_starter",
-        badge: "ROOKIE BOOST",
-        diamonds: 1000,
+        badge: "ROOKIE BOOST · 2.5× UPGRADE",
+        diamonds: 2500,
         bonus: 0,
         priceUsd: "$1.99",
         stripeProductId: "prod_VaWDUmCcF5SKUk",
         stripePriceId: "price_1UZLQD0OyGGkytHEv6IkoRwc",
         stripePaymentLink: "https://buy.stripe.com/cNi8wH0QU9Kr7Qy6h07Re05",
         color: "#38bdf8",
-        desc: "1,000 Diamonds — Enough to unlock multiple Tier-1/Tier-2 3D modules immediately."
+        desc: "2,500 Diamonds (5,000 on 1st Buy!) + No Forced Ads Forever — Instant Tier-2 Rig!"
       },
       {
         id: "pack_pit_fighter",
-        badge: "POPULAR · +10% BONUS",
-        diamonds: 1500,
-        bonus: 150,
+        badge: "POPULAR · WAVE-5 READY",
+        diamonds: 4500,
+        bonus: 500,
         priceUsd: "$2.99",
         stripeProductId: "prod_VaWDyefBGkqlgX",
         stripePriceId: "price_1UZLAl0OyGGkytHEVKILPH0k",
         stripePaymentLink: "https://buy.stripe.com/eVqfZ9dDG8Gn9YG6h07Re01",
         color: "#34d399",
-        desc: "Outfit a full 6-Slot Street Tuned Rig + extra Diamonds for Pit Repairs & Skills."
+        desc: "5,000 Diamonds (10,000 on 1st Buy!) + No Forced Ads — Crush Wave 5 for the 24K Crate!"
       },
       {
         id: "pack_champion_crate",
-        badge: "BEST VALUE · +25% BONUS",
-        diamonds: 3500,
-        bonus: 700,
+        badge: "BEST VALUE · +20% BONUS",
+        diamonds: 10000,
+        bonus: 2000,
         priceUsd: "$4.99",
         stripeProductId: "prod_VaWD49Tdf6VGBH",
         stripePriceId: "price_1UZLAm0OyGGkytHECz5s9Vnl",
         stripePaymentLink: "https://buy.stripe.com/3cI5kv8jm2hZ0o6eNw7Re02",
         color: "#fbbf24",
         featured: true,
-        desc: "Unlock an entire Tier-3/Tier-4 Heavy Assault Loadout + Skill Molecule upgrades."
+        desc: "12,000 Diamonds (24,000 on 1st Buy!) + No Forced Ads — Full Tier-3/4 Assault Rig!"
       },
       {
         id: "pack_shibuya_king",
-        badge: "PRO SYNDICATE · +35% BONUS",
-        diamonds: 8000,
-        bonus: 2000,
+        badge: "PRO SYNDICATE · +25% BONUS",
+        diamonds: 24000,
+        bonus: 6000,
         priceUsd: "$9.99",
         stripeProductId: "prod_VaWDoklFm63GTd",
         stripePriceId: "price_1UZLAn0OyGGkytHEcAVE6ciV",
         stripePaymentLink: "https://buy.stripe.com/4gM28j8jm2hZ8UCeNw7Re03",
         color: "#a855f7",
-        desc: "Unlock multiple complete 6-Slot builds (Bulldozer, Sniper, Spinner & Cryo)!"
+        desc: "30,000 Diamonds (60,000 on 1st Buy!) — Unlock multiple complete 6-Slot PvP builds!"
       },
       {
         id: "pack_founders_vault",
         badge: "FOUNDER'S VAULT · +25% BONUS",
-        diamonds: 20000,
-        bonus: 5000,
+        diamonds: 60000,
+        bonus: 15000,
         priceUsd: "$19.99",
         stripeProductId: "prod_VaWDpjLLUtBIGJ",
         stripePriceId: "price_1UZLAn0OyGGkytHEL7xaKPHg",
         stripePaymentLink: "https://buy.stripe.com/cNifZ9czC4q7fj0axg7Re04",
         color: "#f43f5e",
-        desc: "Enough Diamonds to build multiple Apex Tier-4 Battle Cars & Molecular Skills!"
+        desc: "75,000 Diamonds (150,000 on 1st Buy!) — Exotic Cars, Tier-4 Weapons & Full Skills!"
       },
       {
         id: "pack_emperor_vault",
         badge: "EMPEROR TIER · +25% BONUS",
-        diamonds: 60000,
-        bonus: 15000,
+        diamonds: 160000,
+        bonus: 40000,
         priceUsd: "$49.99",
         stripeProductId: "",
         stripePriceId: "",
         stripePaymentLink: "",
         color: "#f59e0b",
         featured: true,
-        desc: "75,000 Diamonds — Unlock top-tier Exotic Cars, Apex 24K Gold Mounts & full Skill Shells!"
+        desc: "200,000 Diamonds (400,000 on 1st Buy!) — Dominate Season 1 Ranked PvP & Tourney!"
       },
       {
         id: "pack_imperial_vault",
         badge: "IMPERIAL CROWN · +38% BONUS",
-        diamonds: 130000,
-        bonus: 50000,
+        diamonds: 360000,
+        bonus: 140000,
         priceUsd: "$99.99",
         stripeProductId: "",
         stripePriceId: "",
@@ -31346,25 +31576,76 @@
       if (el) el.classList.remove("active");
     }
 
+    function isApexPackFirstBuyAvailable(packId) {
+      if (!packId) return false;
+      const list = (state && Array.isArray(state.firstBuyClaimedPacks)) ? state.firstBuyClaimedPacks : [];
+      return !list.includes(packId);
+    }
+
     function showCompletedPackUi(pk, totalCredited, customPriceText) {
       if (state) state.noForcedAds = true;
       try { localStorage.setItem("rc_apex_no_forced_ads_v1", "1"); } catch (_) {}
-      // P4 One-Time Rival Revenge Starter Pack Bonus fulfillment (+500 Bonus Diamonds + Free #4 Demon 170 Hellcat)
       let extraStarterNotice = "";
+
+      // v1.2.3 2x First-Purchase Vault Bonus (doubles diamonds on first buy of EVERY tier!)
+      if (pk && pk.id && state && isApexPackFirstBuyAvailable(pk.id)) {
+        const baseAmt = Math.max(0, (Number(pk.diamonds) || 0) + (Number(pk.bonus) || 0));
+        if (!Array.isArray(state.firstBuyClaimedPacks)) state.firstBuyClaimedPacks = [];
+        state.firstBuyClaimedPacks.push(pk.id);
+        try { localStorage.setItem("rc_apex_first_buy_packs_v1", JSON.stringify(state.firstBuyClaimedPacks)); } catch (_) {}
+        if (baseAmt > 0) {
+          state.scrap = Math.max(0, Number(state.scrap) || 0) + baseAmt;
+          totalCredited = (Number(totalCredited) || baseAmt) + baseAmt;
+          extraStarterNotice += " (2× FIRST BUY!)";
+        }
+      }
+
+      // P4 One-Time Rival Revenge Starter Pack Bonus fulfillment (+500 Bonus Diamonds + Free #4 Demon 170 Hellcat)
       if (pk && pk.id === "pack_starter" && window.__apexStarterBonusPending && state && !state.rivalRevengePackClaimed) {
         window.__apexStarterBonusPending = false;
         state.rivalRevengePackClaimed = true;
         try { localStorage.setItem("rc_apex_rival_revenge_claimed_v1", "1"); } catch (_) {}
         state.scrap = Math.max(0, Number(state.scrap) || 0) + 500;
-        totalCredited = (Number(totalCredited) || 1000) + 500;
+        totalCredited = (Number(totalCredited) || 2500) + 500;
         if (typeof saveOwnedCarSkin === "function") saveOwnedCarSkin("car_opt_04");
         state.selectedCarSkin = "car_opt_04";
         try { localStorage.setItem("rc_c19_car_skin", "car_opt_04"); } catch (_) {}
         if (typeof closeApexStarterOfferModal === "function") closeApexStarterOfferModal();
-        extraStarterNotice = " + 🏎️ #4 DEMON 170 + 🛡️ NO ADS FOREVER";
+        extraStarterNotice += " + 🏎️ #4 DEMON 170 + 🛡️ NO ADS FOREVER";
       }
+
+      // v1.2.3 Season 1 VIP Pass fulfillment ($4.99 via live pack_champion_crate)
+      if (pk && pk.id === "pack_champion_crate" && window.__apexVipPassPending && state) {
+        window.__apexVipPassPending = false;
+        state.isApexVip = true;
+        state.noForcedAds = true;
+        try { localStorage.setItem("rc_apex_season1_vip_v1", "1"); } catch (_) {}
+        if (typeof saveOwnedCarSkin === "function") saveOwnedCarSkin("car_opt_05");
+        state.selectedCarSkin = "car_opt_05";
+        try { localStorage.setItem("rc_c19_car_skin", "car_opt_05"); } catch (_) {}
+        if (typeof closeApexVipPassModal === "function") closeApexVipPassModal();
+        extraStarterNotice += " + 👑 SEASON 1 VIP (SUPERCAR + 2× MATCH 💎 + NO ADS!)";
+      }
+
+      // v1.2.3 Wave-5 Breaker Pack fulfillment ($2.99 via live pack_pit_fighter)
+      if (pk && pk.id === "pack_pit_fighter" && window.__apexWave5BreakerPending && state) {
+        window.__apexWave5BreakerPending = false;
+        state.wave5BreakerClaimed = true;
+        state.noForcedAds = true;
+        try { localStorage.setItem("rc_apex_wave5_breaker_v1", "1"); } catch (_) {}
+        state.partIntegrity = { tires: 100, armor: 100, weapon: 100, core: 100 };
+        if (typeof grantApexTier3BreakerWeapon === "function") {
+          const w = grantApexTier3BreakerWeapon();
+          if (w) extraStarterNotice += ` + ⚔️ ${w.name.toUpperCase()}`;
+        }
+        if (typeof closeApexWave5BreakerModal === "function") closeApexWave5BreakerModal();
+        extraStarterNotice += " + 🛡️ NO ADS FOREVER";
+      }
+
       if (typeof persistWalletAndRig === "function") { try { persistWalletAndRig(); } catch (_) {} }
       if (typeof syncApexNoAdsBadgeUI === "function") syncApexNoAdsBadgeUI();
+      if (typeof syncApexShopVipBarUI === "function") syncApexShopVipBarUI();
+      if (typeof renderApexShopCarousel === "function") renderApexShopCarousel();
       const vaultEl = document.getElementById("diamondStoreVaultReadout");
       if (vaultEl) vaultEl.textContent = `💎 ${state.scrap.toLocaleString()}`;
       if (!document.getElementById("shopModalBackdrop").classList.contains("hidden")) {
@@ -35434,11 +35715,11 @@
       if (btn) btn.disabled = true;
       if (lbl) lbl.textContent = "LOADING REWARDED AD...";
       try {
-        await watchAdMobRewardedVideo(250, { source: "home_free_250" });
+        await watchAdMobRewardedVideo(150, { source: "home_free_150" });
       } finally {
         apexHomeAdBusy = false;
         if (btn) btn.disabled = false;
-        if (lbl) lbl.textContent = "WATCH AD · FREE";
+        if (lbl) lbl.textContent = "FREE AD";
       }
     }
 
@@ -35572,19 +35853,19 @@
         if (homeBtn) {
           homeBtn.classList.remove("hidden");
           homeBtn.classList.add("is-ultimate");
-          homeBtn.title = "One-Time Ultimate +4,000 Diamond Drop (3 optional ads — never repeats)";
+          homeBtn.title = "One-Time Welcome +1,200 Diamond + Free Weapon Drop (3 optional ads — never repeats)";
         }
         if (homeLbl) {
-          homeLbl.textContent = u4k.stepsDone === 0 ? "🔥 4K DROP" : `🔥 ${u4k.stepsDone}/3 · 4K`;
+          homeLbl.textContent = u4k.stepsDone === 0 ? "🔥 1.2K" : `🔥 ${u4k.stepsDone}/3`;
         }
       } else if (homeBtn) {
         homeBtn.classList.remove("is-ultimate");
       }
 
       const steps = [
-        { idx: 1, reward: 1000, sub: "Instant" },
-        { idx: 2, reward: 1000, sub: "Instant" },
-        { idx: 3, reward: 2000, sub: "Ultimate Bonus!" }
+        { idx: 1, reward: 300, sub: "Instant" },
+        { idx: 2, reward: 400, sub: "Instant" },
+        { idx: 3, reward: 500, sub: "Final Bonus!" }
       ];
       steps.forEach((s) => {
         const card = document.getElementById(`apexU4kStepCard_${s.idx}`);
@@ -35597,30 +35878,30 @@
         if (subEl) subEl.textContent = isDone ? "✓ Claimed" : (isAct ? "Up Next" : s.sub);
       });
 
-      const earned = u4k.stepsDone === 0 ? 0 : (u4k.stepsDone === 1 ? 1000 : (u4k.stepsDone === 2 ? 2000 : 4000));
+      const earned = u4k.stepsDone === 0 ? 0 : (u4k.stepsDone === 1 ? 300 : (u4k.stepsDone === 2 ? 700 : 1200));
       const fill = document.getElementById("apexU4kProgressFill");
-      if (fill) fill.style.width = `${u4k.stepsDone === 0 ? 5 : Math.round((earned / 4000) * 100)}%`;
+      if (fill) fill.style.width = `${u4k.stepsDone === 0 ? 5 : Math.round((earned / 1200) * 100)}%`;
 
       const progTxt = document.getElementById("apexU4kProgressTxt");
       if (progTxt) {
         progTxt.textContent = u4k.claimed
-          ? "✓ ONE-TIME +4,000 💎 ULTIMATE DROP CLAIMED! THIS OFFER IS NOW GONE FOREVER."
-          : `Claimed ${earned.toLocaleString()} / 4,000 💎 · Progress saves if you pause between ads`;
+          ? "✓ ONE-TIME +1,200 💎 WELCOME DROP CLAIMED! THIS OFFER IS NOW GONE FOREVER."
+          : `Claimed ${earned.toLocaleString()} / 1,200 💎 · Progress saves if you pause between ads`;
       }
 
       const cta = document.getElementById("apexU4kPrimaryCta");
       if (cta) {
         if (u4k.claimed) {
-          cta.textContent = "✓ +4,000 💎 CLAIMED FOREVER!";
+          cta.textContent = "✓ +1,200 💎 CLAIMED FOREVER!";
           cta.disabled = true;
           cta.style.opacity = "0.65";
         } else {
           const nextStep = u4k.stepsDone + 1;
-          const nextAmt = nextStep === 3 ? 2000 : 1000;
+          const nextAmt = nextStep === 1 ? 300 : (nextStep === 2 ? 400 : 500);
           cta.textContent = nextStep === 1
-            ? "🔫 WATCH 1 AD → FREE WEAPON + 1,000 💎"
+            ? "🔫 WATCH 1 AD → FREE WEAPON + 300 💎"
             : (nextStep === 3
-              ? "🎬 WATCH FINAL AD 3 OF 3 (+2,000 💎 BONUS!)"
+              ? "🎬 WATCH FINAL AD 3 OF 3 (+500 💎 BONUS!)"
               : `🎬 WATCH AD ${nextStep} OF 3 (+${nextAmt.toLocaleString()} 💎)`);
           cta.disabled = false;
           cta.style.opacity = "1";
@@ -35679,7 +35960,7 @@
         return;
       }
       const nextStep = u4k.stepsDone + 1;
-      const rewardAmt = nextStep === 3 ? 2000 : 1000;
+      const rewardAmt = nextStep === 1 ? 300 : (nextStep === 2 ? 400 : 500);
       apexU4kAdBusy = true;
       const cta = document.getElementById("apexU4kPrimaryCta");
       if (cta) { cta.disabled = true; cta.textContent = "LOADING REWARDED AD..."; }
@@ -35695,12 +35976,12 @@
           if (nextStep === 1) {
             const wpn = grantApexFreeStarterWeaponReward();
             if (wpn) {
-              showShopToast(`🔫 UNLOCKED & EQUIPPED ${wpn.name.toUpperCase()} + 1,000 💎!`, "#fde047");
+              showShopToast(`🔫 UNLOCKED & EQUIPPED ${wpn.name.toUpperCase()} + 300 💎!`, "#fde047");
             } else {
-              showShopToast("🔥 AD 1 COMPLETE! +1,000 💎 BANKED!", "#fde047");
+              showShopToast("🔥 AD 1 COMPLETE! +300 💎 BANKED!", "#fde047");
             }
           } else if (u4k.claimed) {
-            showShopToast("🔥 ONE-TIME ULTIMATE DROP COMPLETE! +4,000 💎 BANKED FOREVER!", "#fde047");
+            showShopToast("🔥 ONE-TIME WELCOME DROP COMPLETE! +1,200 💎 BANKED!", "#fde047");
             setTimeout(() => {
               closeApexUltimate4kDropModal();
               syncApexDailyMegaUI();
@@ -37693,7 +37974,7 @@
       pack_emperor_vault:  { title: "EMPEROR VAULT",        img: "assets/ui/store/store_vitrine_06.jpg?v=vit04" },
       pack_imperial_vault: { title: "APEX IMPERIAL VAULT",  img: "assets/ui/store/store_vitrine_07.jpg?v=vit04" }
     };
-    let apexShopFocusedIdx = 5; // Default spotlight on $49.99 EMPEROR VAULT (with $99.99 IMPERIAL peeking right!)
+    let apexShopFocusedIdx = 2; // v1.2.3: Default spotlight on $4.99 CHAMPION VAULT (with $2.99 left & $9.99 right — eliminates $49.99 sticker shock!)
     let apexShopSwipeBound = false;
 
     function toggleApexShopSettings(forceState) {
@@ -37717,6 +37998,7 @@
       if (scr) scr.classList.remove("hidden");
       syncApexHomeScreenStats();
       if (typeof syncDailyFree100ButtonsUI === "function") syncDailyFree100ButtonsUI();
+      if (typeof syncApexShopVipBarUI === "function") syncApexShopVipBarUI();
       renderApexShopCarousel();
       bindApexShopSwipeControls();
     }
@@ -37781,17 +38063,22 @@
       const diaSvg = `<svg width="16" height="15" viewBox="0 0 24 22" fill="none" aria-hidden="true"><polygon points="5,1 19,1 23,7 12,21 1,7" fill="#38bdf8"/><polygon points="5,1 19,1 16,7 8,7" fill="#a5f3fc"/><polygon points="8,7 16,7 12,21" fill="#0ea5e9"/><polygon points="1,7 8,7 12,21" fill="#0284c7"/><polygon points="16,7 23,7 12,21" fill="#38bdf8"/></svg>`;
       track.innerHTML = DIAMOND_STORE_PACKS.map((pk, idx) => {
         const meta = APEX_SHOP_PACK_META[pk.id] || { title: pk.badge, img: "assets/ui/store/store_vitrine_03.jpg?v=vit03" };
-        const total = (Number(pk.diamonds) || 0) + (Number(pk.bonus) || 0);
-        const bonusTxt = pk.bonus > 0 ? `+${pk.bonus.toLocaleString()} BONUS` : (pk.featured ? "BEST VALUE" : pk.badge);
+        const baseTotal = (Number(pk.diamonds) || 0) + (Number(pk.bonus) || 0);
+        const isFirstBuyAvail = typeof isApexPackFirstBuyAvailable === "function" ? isApexPackFirstBuyAvailable(pk.id) : true;
+        const shownTotal = isFirstBuyAvail ? (baseTotal * 2) : baseTotal;
+        const bonusTxt = isFirstBuyAvail
+          ? `2× FIRST BUY · ${baseTotal.toLocaleString()} × 2!`
+          : (pk.bonus > 0 ? `+${pk.bonus.toLocaleString()} BONUS` : (pk.featured ? "BEST VALUE" : pk.badge));
         return `
           <article class="apex-s-card ${pk.featured ? "is-featured" : ""}" data-sidx="${idx}" onclick="focusApexShopIndex(${idx})">
             <div class="apex-s-vitrine">
               <img class="apex-s-vitrine-img" src="${meta.img}" alt="${meta.title}" loading="eager" />
               <div class="apex-s-vitrine-glass"></div>
+              ${isFirstBuyAvail ? `<div class="apex-s-firstbuy-ribbon">2× FIRST BUY</div>` : ""}
 
               <div class="apex-s-vitrine-top">
                 <div class="apex-s-gold-plaque">
-                  <span>${meta.title} · ${total.toLocaleString()}</span>
+                  <span>${meta.title} · ${shownTotal.toLocaleString()}</span>
                   ${diaSvg}
                 </div>
                 <div class="apex-s-bonus-chip">${bonusTxt}</div>
@@ -39314,6 +39601,11 @@
         // P4: Arm contextual one-time Rival Revenge Starter Offer after a PvP defeat
         if (sum.mode === "pvp" && typeof maybeArmApexStarterOffer === "function") {
           maybeArmApexStarterOffer("pvp_loss");
+        }
+        // v1.2.3: Arm contextual $2.99 Wave-5 Breaker Pack after a Wave 3–5 loss before Wave 5 is cleared!
+        const curQLvl = Number(state && state.currentLevel) || 1;
+        if (sum.mode === "quests" && curQLvl >= 3 && curQLvl <= 5 && typeof maybeArmApexWave5BreakerOffer === "function") {
+          maybeArmApexWave5BreakerOffer(curQLvl);
         }
       } else if (won) {
         closeApexDefeatComebackPrompt();
@@ -42212,27 +42504,27 @@
       </div>
       <div class="apex-u4k-body">
         <div style="text-align:center;font-family:'Orbitron',sans-serif;font-size:0.58rem;font-weight:800;letter-spacing:0.15em;color:#7dd3fc;margin-bottom:3px;">EXCLUSIVE WELCOME &amp; SEASON 1 DROP</div>
-        <div class="apex-event-title" style="color:#fef08a;text-align:center;margin-bottom:5px;">FREE WEAPON + 4,000 💎 DROP</div>
+        <div class="apex-event-title" style="color:#fef08a;text-align:center;margin-bottom:5px;">FREE WEAPON + 1,200 💎 DROP</div>
         <div class="apex-event-sub" style="text-align:center;margin-bottom:0;">
-          Watch <strong>1 quick ad</strong> right now for an instant <strong>FREE TIER-2 WEAPON + 1,000 💎</strong> — plus 2 optional ads for <strong>+3,000 💎 more</strong>!
+          Watch <strong>1 quick ad</strong> right now for an instant <strong>FREE TIER-2 WEAPON + 300 💎</strong> — plus 2 optional ads for <strong>+900 💎 more</strong>!
         </div>
         <div class="apex-u4k-forever">⚠️ 1-TIME ACCOUNT OFFER — GONE FOREVER ONCE CLAIMED</div>
 
         <div class="apex-mega-steps">
           <div class="apex-mega-step is-active" id="apexU4kStepCard_1">
             <div class="apex-mega-step-lbl">AD 1 OF 3</div>
-            <div class="apex-mega-step-val">🔫 WEAPON +1K</div>
+            <div class="apex-mega-step-val">🔫 WPN +300</div>
             <div class="apex-mega-step-sub">Instant Equip!</div>
           </div>
           <div class="apex-mega-step" id="apexU4kStepCard_2">
             <div class="apex-mega-step-lbl">AD 2 OF 3</div>
-            <div class="apex-mega-step-val">+1,000 💎</div>
+            <div class="apex-mega-step-val">+400 💎</div>
             <div class="apex-mega-step-sub">Instant</div>
           </div>
           <div class="apex-mega-step" id="apexU4kStepCard_3">
             <div class="apex-mega-step-lbl">AD 3 OF 3</div>
-            <div class="apex-mega-step-val">+2,000 💎</div>
-            <div class="apex-mega-step-sub">Ultimate Bonus!</div>
+            <div class="apex-mega-step-val">+500 💎</div>
+            <div class="apex-mega-step-sub">Final Bonus!</div>
           </div>
         </div>
 
@@ -42240,10 +42532,10 @@
           <div class="apex-mega-progress-fill" id="apexU4kProgressFill" style="width:5%;"></div>
         </div>
         <div id="apexU4kProgressTxt" style="font-family:'Rajdhani',sans-serif;font-size:0.78rem;font-weight:700;color:#94a3b8;text-align:center;margin-bottom:11px;">
-          Claimed 0 / 4,000 💎 · Progress saves if you pause between ads
+          Claimed 0 / 1,200 💎 · Progress saves if you pause between ads
         </div>
 
-        <button type="button" class="apex-event-cta" id="apexU4kPrimaryCta" onclick="watchApexUltimate4kNextAd()">🎬 WATCH AD 1 OF 3 (+1,000 💎)</button>
+        <button type="button" class="apex-event-cta" id="apexU4kPrimaryCta" onclick="watchApexUltimate4kNextAd()">🔫 WATCH 1 AD → FREE WEAPON + 300 💎</button>
         <button type="button" class="apex-event-cta secondary" onclick="closeApexUltimate4kDropModal()">MAYBE LATER</button>
       </div>
     </div>
@@ -42728,10 +43020,13 @@
       if (titleEl && subEl) {
         if (reason === "pvp_loss") {
           titleEl.textContent = "🔥 RIVAL REVENGE STARTER PACK";
-          subEl.textContent = "Upgrade your rig right now with +1,500 💎, the #4 Demon 170 Hellcat & NO FORCED ADS FOREVER!";
+          subEl.textContent = "Upgrade right now with 3,000–5,500 💎 (2× 1st Buy!), the #4 Demon 170 Hellcat & NO FORCED ADS FOREVER!";
+        } else if (reason === "shop") {
+          titleEl.textContent = "🔥 ONE-TIME STARTER VAULT DEAL";
+          subEl.textContent = "Grab 3,000–5,500 💎 (2× 1st Buy!), a FREE #4 Demon 170 Hellcat & NO FORCED ADS FOREVER for just $1.99!";
         } else {
           titleEl.textContent = "⚡ ONE-TIME STARTER VAULT DEAL";
-          subEl.textContent = "Wave 2 Cleared! Celebrate with +1,500 💎, a FREE #4 Demon 170 Hellcat & NO FORCED ADS FOREVER!";
+          subEl.textContent = "Wave 2 Cleared! Celebrate with 3,000–5,500 💎 (2× 1st Buy!), a FREE #4 Demon 170 Hellcat & NO FORCED ADS FOREVER!";
         }
       }
       const bd = document.getElementById("apexStarterOfferBackdrop");
@@ -42945,6 +43240,428 @@
       }
     };
     try { ApexMenuMusic.init(); } catch (_) {}
+  </script>
+
+  <!-- =========================================================================
+       v1.2.3 MONETIZATION MODALS: DAILY LUCKY SPIN WHEEL, SEASON 1 VIP PASS ($4.99),
+       & WAVE-5 BREAKER PACK ($2.99)
+       ========================================================================= -->
+  <div id="apexSpinWheelBackdrop" class="apex-event-modal-backdrop" onclick="if(event.target===this)closeApexSpinWheelModal();">
+    <div class="apex-event-modal-card" style="max-width:392px;text-align:center;">
+      <button type="button" class="apex-event-close" onclick="closeApexSpinWheelModal()" aria-label="Close">✕</button>
+      <div class="apex-event-badge">🎡 DAILY LUCKY SPIN · UP TO +1,000 💎</div>
+      <div class="apex-event-title" style="color:#fde047;">24K SHOWROOM WHEEL</div>
+      <div class="apex-event-sub" id="apexSpinWheelSub" style="margin-bottom:6px;">
+        <strong>1 FREE Spin</strong> every day + <strong>3 Bonus Ad Spins</strong>!
+      </div>
+      <div class="apex-spin-wheel-wrap">
+        <div class="apex-spin-pointer" aria-hidden="true"></div>
+        <canvas id="apexSpinWheelCanvas" width="488" height="488"></canvas>
+      </div>
+      <div id="apexSpinResultText" style="font-family:'Orbitron',sans-serif;font-size:0.74rem;font-weight:900;color:#fde047;min-height:20px;margin-bottom:10px;">
+        TAP BELOW TO SPIN FOR DIAMONDS &amp; BOOSTS!
+      </div>
+      <button type="button" class="apex-event-cta" id="apexSpinPrimaryCta" onclick="triggerApexSpinWheelAction()">🎡 FREE DAILY SPIN!</button>
+      <button type="button" class="apex-event-cta secondary" onclick="closeApexSpinWheelModal()">CLOSE</button>
+    </div>
+  </div>
+
+  <div id="apexVipPassBackdrop" class="apex-event-modal-backdrop" onclick="if(event.target===this)closeApexVipPassModal();">
+    <div class="apex-event-modal-card" style="max-width:400px;text-align:center;border-color:rgba(250,204,21,0.85);">
+      <button type="button" class="apex-event-close" onclick="closeApexVipPassModal()" aria-label="Close">✕</button>
+      <div class="apex-event-badge">👑 EXCLUSIVE · SEASON 1 VIP PASS</div>
+      <div class="apex-event-title" style="color:#fde047;">APEX VIP PASS · $4.99</div>
+      <div class="apex-event-sub" style="margin-bottom:10px;">
+        Unlock permanent VIP status across Quests, Ranked PvP &amp; Live Battles!
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;text-align:left;">
+        <div style="padding:8px 10px;border-radius:10px;background:rgba(250,204,21,0.10);border:1px solid rgba(250,204,21,0.45);">
+          <div style="font-family:'Orbitron',sans-serif;font-size:0.62rem;font-weight:900;color:#fde047;">🏎️ #5 SUPERCAR</div>
+          <div style="font-size:0.72rem;color:#e2e8f0;">Instant Unlock &amp; Equip</div>
+        </div>
+        <div style="padding:8px 10px;border-radius:10px;background:rgba(56,189,248,0.10);border:1px solid rgba(56,189,248,0.45);">
+          <div style="font-family:'Orbitron',sans-serif;font-size:0.62rem;font-weight:900;color:#7dd3fc;">💎 12K–24K VAULT</div>
+          <div style="font-size:0.72rem;color:#e2e8f0;">24,000 💎 w/ 2× 1st Buy!</div>
+        </div>
+        <div style="padding:8px 10px;border-radius:10px;background:rgba(52,211,153,0.10);border:1px solid rgba(52,211,153,0.45);">
+          <div style="font-family:'Orbitron',sans-serif;font-size:0.62rem;font-weight:900;color:#6ee7b7;">⚡ 2× MATCH 💎</div>
+          <div style="font-size:0.72rem;color:#e2e8f0;">Double Every Win Forever</div>
+        </div>
+        <div style="padding:8px 10px;border-radius:10px;background:rgba(251,191,36,0.10);border:1px solid rgba(251,191,36,0.45);">
+          <div style="font-family:'Orbitron',sans-serif;font-size:0.62rem;font-weight:900;color:#fde047;">👑 VIP + NO ADS</div>
+          <div style="font-size:0.72rem;color:#e2e8f0;">Gold Badge &amp; Zero Forced Ads</div>
+        </div>
+      </div>
+      <button type="button" class="apex-event-cta" id="apexVipPassBuyCta" onclick="buyApexSeason1VipPass()">👑 UNLOCK VIP PASS · $4.99</button>
+      <button type="button" class="apex-event-cta secondary" onclick="closeApexVipPassModal()">MAYBE LATER</button>
+    </div>
+  </div>
+
+  <div id="apexWave5BreakerBackdrop" class="apex-event-modal-backdrop" onclick="if(event.target===this)closeApexWave5BreakerModal();">
+    <div class="apex-event-modal-card" style="max-width:398px;text-align:center;border-color:rgba(251,146,60,0.85);">
+      <button type="button" class="apex-event-close" onclick="closeApexWave5BreakerModal()" aria-label="Close">✕</button>
+      <div class="apex-event-badge">⚔️ 1-TIME WAVE-5 BREAKER DEAL</div>
+      <div class="apex-event-title" id="apexW5BreakerTitle" style="color:#fde047;">CRUSH WAVE 5 FOR 24K CRATE!</div>
+      <div class="apex-event-sub" id="apexW5BreakerSub" style="margin-bottom:10px;">
+        You're 1 upgrade away from winning the <strong>First-1,000 24K Golden Loot Crate</strong>!
+      </div>
+      <div style="padding:10px 12px;border-radius:12px;background:rgba(250,204,21,0.10);border:1px solid rgba(250,204,21,0.45);margin-bottom:12px;text-align:left;font-size:0.80rem;color:#f8fafc;line-height:1.45;">
+        <div>✅ <strong>Instant Tier-3 Heavy Weapon</strong> (Auto-Equipped!)</div>
+        <div>✅ <strong>5,000 – 10,000 💎</strong> (Doubled on 1st Purchase!)</div>
+        <div>✅ <strong>100% Free Full Rig Repair</strong> + <strong>🛡️ No Forced Ads Forever</strong></div>
+      </div>
+      <button type="button" class="apex-event-cta" onclick="buyApexWave5BreakerPack()">⚔️ UNLOCK WAVE-5 BREAKER · $2.99</button>
+      <button type="button" class="apex-event-cta secondary" onclick="closeApexWave5BreakerModal()">NOT NOW</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // v1.2.3 DAILY LUCKY SPIN WHEEL + SEASON 1 VIP PASS + WAVE-5 BREAKER PACK
+    // =========================================================================
+    const APEX_SPIN_WEDGES = [
+      { label: "+100 💎", dia: 100, color: "#1e293b", text: "#7dd3fc", weight: 22 },
+      { label: "+200 💎", dia: 200, color: "#2c1f08", text: "#fde047", weight: 20 },
+      { label: "+150 💎", dia: 150, color: "#0f2922", text: "#6ee7b7", weight: 18 },
+      { label: "REPAIR+100", dia: 100, repair: true, color: "#1e1b4b", text: "#c4b5fd", weight: 14 },
+      { label: "+300 💎", dia: 300, color: "#3b2306", text: "#fcd34d", weight: 11 },
+      { label: "BOOST+100", dia: 100, boost: true, color: "#0c2d3e", text: "#38bdf8", weight: 8 },
+      { label: "+500 💎", dia: 500, color: "#451a03", text: "#fbbf24", weight: 5 },
+      { label: "👑 1,000 💎", dia: 1000, color: "#78350f", text: "#fef08a", weight: 2 }
+    ];
+    let apexSpinAngleRad = 0;
+    let apexSpinBusy = false;
+
+    function getApexSpinStorageKey() {
+      const uKey = (state && state.loggedInUserKey) ? String(state.loggedInUserKey).toLowerCase() : getApexPromoPlayerKey();
+      return `rc_apex_daily_spin_v1_${uKey}_${getApexTodayDateKey()}`;
+    }
+
+    function getApexSpinDailyState() {
+      try {
+        const raw = localStorage.getItem(getApexSpinStorageKey());
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && typeof p === "object") {
+            return { freeUsed: Boolean(p.freeUsed), adSpinsUsed: Math.max(0, Math.min(3, Number(p.adSpinsUsed) || 0)) };
+          }
+        }
+      } catch (_) {}
+      return { freeUsed: false, adSpinsUsed: 0 };
+    }
+
+    function saveApexSpinDailyState(st) {
+      try { localStorage.setItem(getApexSpinStorageKey(), JSON.stringify(st)); } catch (_) {}
+    }
+
+    function syncApexSpinHomeBtnUI() {
+      const btn = document.getElementById("apexHomeSpinBtn");
+      const lbl = document.getElementById("apexHomeSpinBtnLbl");
+      if (!btn) return;
+      const st = getApexSpinDailyState();
+      const left = (st.freeUsed ? 0 : 1) + Math.max(0, 3 - st.adSpinsUsed);
+      btn.classList.toggle("has-free", !st.freeUsed);
+      if (lbl) lbl.textContent = !st.freeUsed ? "SPIN" : (left > 0 ? `SPIN (${left})` : "SPIN ✓");
+    }
+
+    function drawApexSpinWheel(rotRad) {
+      const cvs = document.getElementById("apexSpinWheelCanvas");
+      if (!cvs) return;
+      const ctx = cvs.getContext("2d");
+      if (!ctx) return;
+      const W = cvs.width, H = cvs.height, cx = W / 2, cy = H / 2, R = W * 0.46;
+      const n = APEX_SPIN_WEDGES.length;
+      const slice = (Math.PI * 2) / n;
+      ctx.clearRect(0, 0, W, H);
+
+      // Outer 24K Gold Rim
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R + 12, 0, Math.PI * 2);
+      const rimGrad = ctx.createLinearGradient(0, 0, W, H);
+      rimGrad.addColorStop(0, "#fef08a");
+      rimGrad.addColorStop(0.5, "#d97706");
+      rimGrad.addColorStop(1, "#fde047");
+      ctx.fillStyle = rimGrad;
+      ctx.fill();
+      ctx.restore();
+
+      for (let i = 0; i < n; i++) {
+        const w = APEX_SPIN_WEDGES[i];
+        const a0 = rotRad + i * slice - Math.PI / 2;
+        const a1 = a0 + slice;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, R, a0, a1);
+        ctx.closePath();
+        ctx.fillStyle = w.color;
+        ctx.fill();
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.55)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.translate(cx, cy);
+        ctx.rotate(a0 + slice / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = w.text;
+        ctx.font = "900 22px Orbitron, sans-serif";
+        ctx.fillText(w.label, R - 20, 8);
+        ctx.restore();
+      }
+
+      // Center Carbon & Gold Hub
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 42, 0, Math.PI * 2);
+      ctx.fillStyle = "#0b0f1a";
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "#fde047";
+      ctx.stroke();
+      ctx.fillStyle = "#fde047";
+      ctx.font = "900 20px Orbitron, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("24K", cx, cy);
+      ctx.restore();
+    }
+
+    function syncApexSpinModalUI() {
+      const st = getApexSpinDailyState();
+      const cta = document.getElementById("apexSpinPrimaryCta");
+      const sub = document.getElementById("apexSpinWheelSub");
+      const adLeft = Math.max(0, 3 - st.adSpinsUsed);
+      if (sub) {
+        sub.innerHTML = !st.freeUsed
+          ? `<strong>1 FREE Spin</strong> ready now + <strong>${adLeft} Bonus Ad Spins</strong> today!`
+          : (adLeft > 0
+            ? `Free spin used · <strong>${adLeft} Bonus Ad Spin${adLeft === 1 ? "" : "s"}</strong> remaining today!`
+            : `All 4 daily spins claimed! Come back tomorrow for a fresh Free Spin.`);
+      }
+      if (cta) {
+        if (apexSpinBusy) {
+          cta.disabled = true;
+          cta.textContent = "SPINNING WHEEL...";
+        } else if (!st.freeUsed) {
+          cta.disabled = false;
+          cta.style.opacity = "1";
+          cta.textContent = "🎡 FREE DAILY SPIN!";
+        } else if (adLeft > 0) {
+          cta.disabled = false;
+          cta.style.opacity = "1";
+          cta.textContent = `🎬 WATCH AD → BONUS SPIN (${adLeft} LEFT)`;
+        } else {
+          cta.disabled = true;
+          cta.style.opacity = "0.55";
+          cta.textContent = "✓ ALL SPINS CLAIMED TODAY";
+        }
+      }
+      drawApexSpinWheel(apexSpinAngleRad);
+      syncApexSpinHomeBtnUI();
+    }
+
+    function openApexSpinWheelModal() {
+      syncApexSpinModalUI();
+      const bd = document.getElementById("apexSpinWheelBackdrop");
+      if (bd) bd.classList.add("open");
+    }
+
+    function closeApexSpinWheelModal() {
+      if (apexSpinBusy) return;
+      const bd = document.getElementById("apexSpinWheelBackdrop");
+      if (bd) bd.classList.remove("open");
+    }
+
+    function pickWeightedSpinWedgeIdx() {
+      const totalW = APEX_SPIN_WEDGES.reduce((s, w) => s + w.weight, 0);
+      let r = Math.random() * totalW;
+      for (let i = 0; i < APEX_SPIN_WEDGES.length; i++) {
+        r -= APEX_SPIN_WEDGES[i].weight;
+        if (r <= 0) return i;
+      }
+      return 0;
+    }
+
+    async function triggerApexSpinWheelAction() {
+      if (apexSpinBusy) return;
+      const st = getApexSpinDailyState();
+      const isFree = !st.freeUsed;
+      if (!isFree && st.adSpinsUsed >= 3) return;
+      apexSpinBusy = true;
+      syncApexSpinModalUI();
+      try {
+        if (!isFree) {
+          const ok = await watchAdMobRewardedVideo(0, { source: "daily_spin_wheel" });
+          if (!ok) {
+            apexSpinBusy = false;
+            syncApexSpinModalUI();
+            return;
+          }
+          st.adSpinsUsed = Math.min(3, st.adSpinsUsed + 1);
+        } else {
+          st.freeUsed = true;
+        }
+        saveApexSpinDailyState(st);
+
+        const winIdx = pickWeightedSpinWedgeIdx();
+        const n = APEX_SPIN_WEDGES.length;
+        const slice = (Math.PI * 2) / n;
+        // Align winning wedge center right under top pointer (-PI/2)
+        const targetMod = (Math.PI * 2 - (winIdx + 0.5) * slice) % (Math.PI * 2);
+        const curMod = ((apexSpinAngleRad % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const delta = (5 * Math.PI * 2) + ((targetMod - curMod + Math.PI * 2) % (Math.PI * 2));
+        const startAngle = apexSpinAngleRad;
+        const duration = 2600;
+        const t0 = performance.now();
+        const resEl = document.getElementById("apexSpinResultText");
+        if (resEl) resEl.textContent = "🎡 SPINNING...";
+
+        await new Promise((resolve) => {
+          const step = (now) => {
+            const p = Math.min(1, (now - t0) / duration);
+            const ease = 1 - Math.pow(1 - p, 3.4);
+            apexSpinAngleRad = startAngle + delta * ease;
+            drawApexSpinWheel(apexSpinAngleRad);
+            if (p < 1) requestAnimationFrame(step);
+            else resolve();
+          };
+          requestAnimationFrame(step);
+        });
+
+        const wonWedge = APEX_SPIN_WEDGES[winIdx];
+        if (wonWedge.dia > 0) state.scrap = Math.max(0, Number(state.scrap) || 0) + wonWedge.dia;
+        if (wonWedge.repair) {
+          state.partIntegrity = { tires: 100, armor: 100, weapon: 100, core: 100 };
+          if (typeof clearRepairCooldownAndNotifyCancel === "function") clearRepairCooldownAndNotifyCancel();
+        }
+        if (wonWedge.boost) state.preBattleBoostArmed = true;
+        if (typeof persistWalletAndRig === "function") persistWalletAndRig();
+        if (typeof updatePlayerUI === "function") updatePlayerUI();
+        if (typeof syncApexHomeScreenStats === "function") syncApexHomeScreenStats();
+        if (typeof BotPitAudio !== "undefined") { try { BotPitAudio.playCashChime(); } catch (_) {} }
+        if (resEl) resEl.textContent = `🎉 WON ${wonWedge.label}! ADDED TO YOUR VAULT!`;
+        showShopToast(`🎡 LUCKY SPIN WON ${wonWedge.label}!`, "#fde047");
+      } finally {
+        apexSpinBusy = false;
+        syncApexSpinModalUI();
+      }
+    }
+
+    // Season 1 VIP Pass ($4.99 via live pack_champion_crate)
+    function syncApexShopVipBarUI() {
+      const vipBtn = document.getElementById("apexShopVipPassBtn");
+      const vipTitle = document.getElementById("apexShopVipTitle");
+      const vipSub = document.getElementById("apexShopVipSub");
+      const vipPrice = document.getElementById("apexShopVipPrice");
+      const starterBtn = document.getElementById("apexShopStarterPillBtn");
+      const isVip = Boolean(state && state.isApexVip);
+      if (vipBtn) vipBtn.classList.toggle("is-vip", isVip);
+      if (vipTitle) vipTitle.textContent = isVip ? "👑 SEASON 1 VIP ACTIVE" : "👑 SEASON 1 VIP PASS";
+      if (vipSub) vipSub.textContent = isVip ? "2× Match 💎 · Supercar · No Ads Active!" : "Supercar · 2× Match 💎 · No Ads · 12K 💎";
+      if (vipPrice) vipPrice.textContent = isVip ? "ACTIVE" : "$4.99";
+      if (starterBtn) {
+        starterBtn.style.display = (state && state.rivalRevengePackClaimed) ? "none" : "flex";
+      }
+      const noAdsPill = document.getElementById("apexShopNoAdsPill");
+      if (noAdsPill && isVip) {
+        noAdsPill.textContent = "👑 APEX VIP ACTIVE · 2× MATCH 💎 · NO FORCED ADS FOREVER";
+      }
+    }
+
+    function openApexVipPassModal() {
+      const btn = document.getElementById("apexVipPassBuyCta");
+      if (btn) {
+        if (state && state.isApexVip) {
+          btn.textContent = "✓ SEASON 1 VIP PASS ACTIVE!";
+          btn.disabled = true;
+          btn.style.opacity = "0.65";
+        } else {
+          btn.textContent = "👑 UNLOCK VIP PASS · $4.99";
+          btn.disabled = false;
+          btn.style.opacity = "1";
+        }
+      }
+      const bd = document.getElementById("apexVipPassBackdrop");
+      if (bd) bd.classList.add("open");
+    }
+
+    function closeApexVipPassModal() {
+      const bd = document.getElementById("apexVipPassBackdrop");
+      if (bd) bd.classList.remove("open");
+    }
+
+    function buyApexSeason1VipPass() {
+      if (state && state.isApexVip) { closeApexVipPassModal(); return; }
+      window.__apexVipPassPending = true;
+      if (typeof purchaseDiamondPack === "function") purchaseDiamondPack("pack_champion_crate");
+    }
+
+    // Contextual Wave-5 Breaker Pack ($2.99 via live pack_pit_fighter)
+    let apexPendingWave5BreakerLevel = null;
+
+    function grantApexTier3BreakerWeapon() {
+      try {
+        const weapons = (window.BOT_ADDONS_CATALOG && Array.isArray(window.BOT_ADDONS_CATALOG.weapons))
+          ? window.BOT_ADDONS_CATALOG.weapons : [];
+        if (!Array.isArray(state.ownedIds)) state.ownedIds = [];
+        const preferred = ["wpn_12", "wpn_11", "wpn_10", "wpn_09", "wpn_08", "wpn_07"];
+        let chosen = null;
+        for (const pid of preferred) {
+          const item = weapons.find((w) => w && w.id === pid);
+          if (item && !state.ownedIds.includes(item.id)) { chosen = item; break; }
+        }
+        if (!chosen) chosen = weapons.find((w) => w && !w.isGoldenFounder && !state.ownedIds.includes(w.id)) || null;
+        if (!chosen) return null;
+        state.ownedIds.push(chosen.id);
+        if (!state.loadout) state.loadout = { ...EMPTY_LOADOUT };
+        state.loadout.wpn1 = chosen.id;
+        return chosen;
+      } catch (_) { return null; }
+    }
+
+    function maybeArmApexWave5BreakerOffer(waveLvl) {
+      if (!state || state.wave5BreakerClaimed || state.isApexVip) return;
+      if (typeof hasPlayerClearedWave5 === "function" && hasPlayerClearedWave5()) return;
+      try {
+        if (localStorage.getItem("rc_apex_wave5_breaker_v1") === "1") return;
+        if (localStorage.getItem("rc_apex_w5_breaker_shown_date_v1") === getApexTodayDateKey()) return;
+      } catch (_) {}
+      apexPendingWave5BreakerLevel = waveLvl || 3;
+      setTimeout(() => {
+        if (!apexPendingWave5BreakerLevel) return;
+        const lv = apexPendingWave5BreakerLevel;
+        apexPendingWave5BreakerLevel = null;
+        try { localStorage.setItem("rc_apex_w5_breaker_shown_date_v1", getApexTodayDateKey()); } catch (_) {}
+        openApexWave5BreakerModal(lv);
+      }, 1400);
+    }
+
+    function openApexWave5BreakerModal(waveLvl) {
+      const sub = document.getElementById("apexW5BreakerSub");
+      if (sub) {
+        sub.innerHTML = `Defeated on <strong>Wave ${waveLvl || 4}</strong> — you're 1 upgrade away from winning the <strong>First-1,000 24K Golden Loot Crate</strong>!`;
+      }
+      const bd = document.getElementById("apexWave5BreakerBackdrop");
+      if (bd) bd.classList.add("open");
+    }
+
+    function closeApexWave5BreakerModal() {
+      const bd = document.getElementById("apexWave5BreakerBackdrop");
+      if (bd) bd.classList.remove("open");
+    }
+
+    function buyApexWave5BreakerPack() {
+      window.__apexWave5BreakerPending = true;
+      if (typeof purchaseDiamondPack === "function") purchaseDiamondPack("pack_pit_fighter");
+    }
+
+    try {
+      setTimeout(() => {
+        syncApexSpinHomeBtnUI();
+        syncApexShopVipBarUI();
+      }, 650);
+    } catch (_) {}
   </script>
 </body>
 </html>
