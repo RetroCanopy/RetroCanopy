@@ -15296,6 +15296,7 @@
         <button type="button" class="apex-home-settings-item" onclick="toggleApexHomeSettings(false);openC19SoundStudioModal();">🎛️ Sound Studio (Battle FX)</button>
         <button type="button" class="apex-home-settings-item" onclick="if(typeof BotPitAudio!=='undefined')BotPitAudio.toggleMute();toggleApexHomeSettings(false);">🔊 Mute / Unmute Audio</button>
         <button type="button" class="apex-home-settings-item" onclick="toggleApexHomeSettings(false);openFullScreenMapSelector('home');">🗺️ Preview 18 Arenas</button>
+        <button type="button" class="apex-home-settings-item" onclick="toggleApexHomeSettings(false);openApexDailyStreakModal();">📅 7-Day Daily Streak Rewards</button>
         <button type="button" class="apex-home-settings-item" onclick="toggleApexHomeSettings(false);openApexPlayStoreReviewPage();">⭐ Rate Apex Wreckers</button>
         <button type="button" class="apex-home-settings-item" onclick="toggleApexHomeSettings(false);openAccountSafetyMenuModal();">⚙️ Account &amp; Privacy</button>
       </div>
@@ -15311,6 +15312,10 @@
           <span class="apex-home-ticker-sep" aria-hidden="true">·</span>
           <button type="button" class="apex-home-ticker-btn tourney" id="apexHomeTourneyPill" onclick="openApexTournamentModal()" title="Jan 29 Season 1 Championship">
             <span id="apexHomeTourneySub">🏆 Jan 29: 3/1,000 Slots</span>
+          </button>
+          <span class="apex-home-ticker-sep" aria-hidden="true">·</span>
+          <button type="button" class="apex-home-ticker-btn gold" id="apexHomeDailyStreakPill" onclick="openApexDailyStreakModal()" title="7-Day Daily Login Streak Rewards">
+            <span id="apexHomeDailyStreakLbl">📅 7D Gift</span>
           </button>
         </div>
       </div>
@@ -18736,6 +18741,9 @@
       accountCreatedAt: null,
       v117FirstBootSeen: false,
       v117Wave5ApologyClaimed: false,
+      dailyStreakDay: 0,
+      lastDailyStreakDate: "",
+      rivalRevengePackClaimed: false,
       ultimate4kDropSteps: 0,
       ultimate4kDropClaimed: false,
       activeSkillTab: "combat",
@@ -18795,6 +18803,9 @@
         ultimate4kDropSteps: Math.max(0, Math.min(3, Number(state.ultimate4kDropSteps) || 0)),
         ultimate4kDropClaimed: Boolean(state.ultimate4kDropClaimed),
         noForcedAds: Boolean(state.noForcedAds),
+        dailyStreakDay: Math.max(0, Math.min(7, Number(state.dailyStreakDay) || 0)),
+        lastDailyStreakDate: String(state.lastDailyStreakDate || ""),
+        rivalRevengePackClaimed: Boolean(state.rivalRevengePackClaimed),
         updatedAt: Date.now()
       };
 
@@ -18923,6 +18934,12 @@
       let savedNoAds = false;
       try { savedNoAds = localStorage.getItem("rc_apex_no_forced_ads_v1") === "1"; } catch (_) {}
       state.noForcedAds = Boolean(bp.noForcedAds || record.noForcedAds || savedNoAds);
+      state.dailyStreakDay = Math.max(0, Math.min(7, Number(bp.dailyStreakDay || record.dailyStreakDay) || 0));
+      state.lastDailyStreakDate = String(bp.lastDailyStreakDate || record.lastDailyStreakDate || "");
+      let savedStarterClaimed = false;
+      try { savedStarterClaimed = localStorage.getItem("rc_apex_rival_revenge_claimed_v1") === "1"; } catch (_) {}
+      state.rivalRevengePackClaimed = Boolean(bp.rivalRevengePackClaimed || record.rivalRevengePackClaimed || savedStarterClaimed);
+      if (typeof syncApexDailyStreakPillUI === "function") syncApexDailyStreakPillUI();
       if (typeof syncApexNoAdsBadgeUI === "function") syncApexNoAdsBadgeUI();
       state.isAllInWager = false;
       // Set currentLevel to the next uncleared Quest (1..10)
@@ -31117,6 +31134,20 @@
     function showCompletedPackUi(pk, totalCredited, customPriceText) {
       if (state) state.noForcedAds = true;
       try { localStorage.setItem("rc_apex_no_forced_ads_v1", "1"); } catch (_) {}
+      // P4 One-Time Rival Revenge Starter Pack Bonus fulfillment (+500 Bonus Diamonds + Free #4 Demon 170 Hellcat)
+      let extraStarterNotice = "";
+      if (pk && pk.id === "pack_starter" && window.__apexStarterBonusPending && state && !state.rivalRevengePackClaimed) {
+        window.__apexStarterBonusPending = false;
+        state.rivalRevengePackClaimed = true;
+        try { localStorage.setItem("rc_apex_rival_revenge_claimed_v1", "1"); } catch (_) {}
+        state.scrap = Math.max(0, Number(state.scrap) || 0) + 500;
+        totalCredited = (Number(totalCredited) || 1000) + 500;
+        if (typeof saveOwnedCarSkin === "function") saveOwnedCarSkin("car_opt_04");
+        state.selectedCarSkin = "car_opt_04";
+        try { localStorage.setItem("rc_c19_car_skin", "car_opt_04"); } catch (_) {}
+        if (typeof closeApexStarterOfferModal === "function") closeApexStarterOfferModal();
+        extraStarterNotice = " + 🏎️ #4 DEMON 170 + 🛡️ NO ADS FOREVER";
+      }
       if (typeof persistWalletAndRig === "function") { try { persistWalletAndRig(); } catch (_) {} }
       if (typeof syncApexNoAdsBadgeUI === "function") syncApexNoAdsBadgeUI();
       const vaultEl = document.getElementById("diamondStoreVaultReadout");
@@ -31128,7 +31159,7 @@
       if (typeof syncApexHomeScreenStats === "function") syncApexHomeScreenStats();
       if (typeof syncC29ArtScreensTelemetry === "function") syncC29ArtScreensTelemetry();
       const priceShown = customPriceText || pk.priceUsd;
-      showShopToast(`💎 +${totalCredited.toLocaleString()} DIAMONDS CREDITED (${priceShown})!`, "#34d399");
+      showShopToast(`💎 +${totalCredited.toLocaleString()} DIAMONDS${extraStarterNotice} (${priceShown})!`, "#34d399");
       const subEl = document.getElementById("diamondStoreSubMsg");
       if (subEl) {
         subEl.innerHTML = `<span style="color:#34d399;font-weight:800;">✅ PURCHASE COMPLETE: +${totalCredited.toLocaleString()} 💎 added to ${state.pilotCallsign}'s Vault!</span>`;
@@ -38986,9 +39017,13 @@
       if (!won && !sum.comebackAdClaimed && !sum._comebackPromptShown) {
         sum._comebackPromptShown = true;
         openApexDefeatComebackPrompt(pHullPct);
+        // P4: Arm contextual one-time Rival Revenge Starter Offer after a PvP defeat
+        if (sum.mode === "pvp" && typeof maybeArmApexStarterOffer === "function") {
+          maybeArmApexStarterOffer("pvp_loss");
+        }
       } else if (won) {
         closeApexDefeatComebackPrompt();
-        // Trigger Google Play's native In-App Review sheet at peak joy moments (Win #2+, Bot Level 3+, or 7-day cooldown)
+        // P2: Trigger Google Play's native 1-tap In-App Review sheet at peak joy (First PvP win, Wave 2+ win, or Win #2+)
         if (!sum._reviewPromptChecked) {
           sum._reviewPromptChecked = true;
           try {
@@ -38996,10 +39031,22 @@
             const nextWins = prevWins + 1;
             localStorage.setItem("apex_play_wins_count", String(nextWins));
             const curBotLvl = Number(state && state.botLevel) || 1;
+            const isFirstPvpWin = sum.mode === "pvp" && !localStorage.getItem("apex_play_review_pvp1_prompted");
+            const isWave2Peak = Array.isArray(state && state.clearedLevels) && state.clearedLevels.includes(2) && !localStorage.getItem("apex_play_review_w2_prompted");
             const hitLvl3Peak = curBotLvl >= 3 && !localStorage.getItem("apex_play_review_lvl3_prompted");
-            if (nextWins >= 2 || hitLvl3Peak) {
+            if (isFirstPvpWin || isWave2Peak || hitLvl3Peak || nextWins >= 2) {
+              if (isFirstPvpWin) localStorage.setItem("apex_play_review_pvp1_prompted", "1");
+              if (isWave2Peak) localStorage.setItem("apex_play_review_w2_prompted", "1");
               if (hitLvl3Peak) localStorage.setItem("apex_play_review_lvl3_prompted", "1");
-              maybeTriggerApexInAppReview(hitLvl3Peak ? "bot_lvl3" : "victory", hitLvl3Peak, 1400);
+              const peakBypass = Boolean(isFirstPvpWin || isWave2Peak || hitLvl3Peak);
+              maybeTriggerApexInAppReview(
+                isFirstPvpWin ? "pvp_win_1" : (isWave2Peak ? "wave_2" : (hitLvl3Peak ? "bot_lvl3" : "victory")),
+                peakBypass,
+                1200
+              );
+            }
+            if (isWave2Peak && typeof maybeArmApexStarterOffer === "function") {
+              maybeArmApexStarterOffer("wave_2");
             }
           } catch (_) {}
         }
@@ -39736,6 +39783,9 @@
       state.postMatchSummary = null;
       if (typeof exitMobilePlayMode === "function") exitMobilePlayMode(true);
       if (typeof openApexHomeScreen === "function") openApexHomeScreen();
+      if (typeof maybeShowPendingApexStarterOffer === "function") {
+        setTimeout(() => maybeShowPendingApexStarterOffer(), 360);
+      }
     }
 
     // =========================================================================
@@ -40402,16 +40452,70 @@
       }
     }
 
+    function showApexFirstBattleFloatingHint() {
+      let el = document.getElementById("apexFirstBattleHint");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "apexFirstBattleHint";
+        el.style.cssText = "position:fixed;top:max(12px,env(safe-area-inset-top,12px));left:50%;transform:translateX(-50%);z-index:120050;padding:7px 14px;border-radius:999px;background:rgba(7,12,24,0.88);border:1px solid rgba(56,189,248,0.68);color:#e0f2fe;font-family:'Orbitron',sans-serif;font-size:0.62rem;font-weight:800;letter-spacing:0.06em;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,0.65);pointer-events:none;transition:opacity 0.45s ease;";
+        document.body.appendChild(el);
+      }
+      el.textContent = "⚡ FIRST BATTLE · STEER LEFT · FIRE RIGHT (OR AUTO)";
+      el.style.opacity = "1";
+      el.style.display = "block";
+      setTimeout(() => {
+        if (el) el.style.opacity = "0";
+        setTimeout(() => { if (el) el.style.display = "none"; }, 480);
+      }, 7200);
+    }
+
+    function launchApexInstantFirstBattle() {
+      try { localStorage.setItem(APEX_TUTORIAL_SEEN_KEY, "1"); } catch (_) {}
+      apexJustFinishedFirstWelcomeThisSession = true;
+      if (typeof closeApexHomeScreen === "function") closeApexHomeScreen();
+      if (typeof closeApexQuestsScreen === "function") closeApexQuestsScreen();
+      if (typeof closeApexPvpScreen === "function") closeApexPvpScreen();
+      state.gameMode = "quests";
+      state.currentLevel = 1;
+      if (typeof setControlMode === "function") setControlMode("controlled", true);
+      if (typeof syncModeButtonsUI === "function") syncModeButtonsUI();
+      if (typeof updatePlayerUI === "function") updatePlayerUI();
+      if (typeof triggerBattle === "function") {
+        triggerBattle();
+        // P1: Snappy 1.5-second instant-action start instead of a long wait!
+        if (typeof sim !== "undefined" && sim) {
+          sim.preFightCountdownTicks = 90;
+          sim.lastCountdownSec = 2;
+        }
+        showApexFirstBattleFloatingHint();
+      }
+    }
+
     function maybeShowFirstTimeControlsTutorial() {
       try {
-        if (localStorage.getItem(APEX_TUTORIAL_SEEN_KEY) === "1") return;
+        if (localStorage.getItem(APEX_TUTORIAL_SEEN_KEY) === "1") {
+          // Returning session: gently show P4 Daily Login Streak if claimable today!
+          if (typeof maybeAutoOpenApexDailyStreak === "function") {
+            setTimeout(() => maybeAutoOpenApexDailyStreak(), 850);
+          }
+          return;
+        }
       } catch (_) {}
       if (!state || !state.loggedInUserKey) return;
       const authGate = document.getElementById("pilotAuthGateBackdrop");
       if (authGate && !authGate.classList.contains("hidden")) return;
       if (document.body.classList.contains("mobile-play-active")) return;
       if (apexTourActive) return;
-      openApexControlsTutorial(false);
+
+      // P1: Brand-new zero-progress install -> drop straight into a 3-second instant-action Wave 1 battle!
+      const isFreshNewPlayer = (!Array.isArray(state.clearedLevels) || state.clearedLevels.length === 0)
+        && ((Number(state.pvpWins) || 0) + (Number(state.pvpLosses) || 0) === 0)
+        && (Number(state.scrap) || 0) === 0;
+      if (isFreshNewPlayer) {
+        launchApexInstantFirstBattle();
+      } else {
+        openApexControlsTutorial(false);
+      }
     }
 
     function syncC29ArtScreensTelemetry() {
@@ -41897,5 +42001,448 @@
       </div>
     </div>
   </div>
+
+  <!-- =======================================================================
+       P4: 7-DAY LOGIN STREAK CALENDAR + ONE-TIME RIVAL REVENGE STARTER PACK
+       ======================================================================= -->
+  <style>
+    .apex-p4-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 170500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(4, 7, 15, 0.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .apex-p4-backdrop.open { display: flex; }
+    .apex-p4-card {
+      width: 100%;
+      max-width: 392px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 20px;
+      padding: 16px 15px 15px;
+      background: linear-gradient(165deg, rgba(16, 24, 42, 0.98) 0%, rgba(8, 12, 22, 0.99) 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.52);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.92), 0 0 28px rgba(251, 191, 36, 0.14);
+      color: #f1f5f9;
+      position: relative;
+    }
+    .apex-p4-close {
+      position: absolute;
+      top: 11px;
+      right: 11px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.85);
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .apex-p4-kicker {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.56rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #38bdf8;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .apex-p4-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #fde68a;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+    .apex-p4-sub {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      line-height: 1.32;
+      margin-bottom: 12px;
+    }
+    .apex-streak-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .apex-streak-day {
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+      background: rgba(10, 16, 30, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      position: relative;
+    }
+    .apex-streak-day.is-claimed {
+      border-color: rgba(52, 211, 153, 0.55);
+      background: rgba(6, 78, 59, 0.22);
+    }
+    .apex-streak-day.is-today {
+      border: 1.5px solid #fde047;
+      background: linear-gradient(160deg, rgba(245, 158, 11, 0.24), rgba(14, 116, 144, 0.18));
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.24);
+    }
+    .apex-streak-day.is-day7 {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      padding: 8px 10px;
+      gap: 10px;
+      border-color: rgba(251, 191, 36, 0.55);
+      background: linear-gradient(120deg, rgba(245, 158, 11, 0.16), rgba(15, 23, 42, 0.92));
+    }
+    .apex-streak-day7-img {
+      width: 68px;
+      height: 44px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      flex-shrink: 0;
+    }
+    .apex-streak-lbl {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.50rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+    }
+    .apex-streak-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #fff;
+      margin: 3px 0 2px;
+    }
+    .apex-streak-note {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #7dd3fc;
+    }
+    .apex-starter-hero {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      height: 126px;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      margin-bottom: 11px;
+      background: #050811;
+    }
+    .apex-starter-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 55%;
+    }
+    .apex-starter-hero-badge {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: rgba(6, 10, 20, 0.86);
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.55rem;
+      font-weight: 900;
+      color: #fde68a;
+    }
+    .apex-starter-perks {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .apex-starter-perk {
+      border-radius: 10px;
+      padding: 7px 5px;
+      text-align: center;
+      background: rgba(9, 15, 28, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.30);
+    }
+    .apex-starter-perk strong {
+      display: block;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 900;
+      color: #6ee7b7;
+      margin-bottom: 2px;
+    }
+    .apex-starter-perk span {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    #apexHomeDailyStreakPill.is-claimable {
+      animation: apexStreakPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes apexStreakPulse {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.32); }
+    }
+  </style>
+
+  <!-- 7-Day Login Streak Calendar Modal -->
+  <div id="apexDailyStreakBackdrop" class="apex-p4-backdrop" role="dialog" aria-modal="true" aria-label="7-Day Daily Streak Rewards" onclick="if(event.target===this)closeApexDailyStreakModal();">
+    <div class="apex-p4-card">
+      <button type="button" class="apex-p4-close" onclick="closeApexDailyStreakModal()" aria-label="Close">✕</button>
+      <div class="apex-p4-kicker">SEASON 1 · DAILY PILOT BONUS</div>
+      <div class="apex-p4-title">📅 7-DAY STREAK REWARDS</div>
+      <div class="apex-p4-sub" id="apexDailyStreakSub">Log in daily to build your streak — Day 7 unlocks a FREE Exotic Supercar + 1,000 💎!</div>
+      <div class="apex-streak-grid" id="apexDailyStreakGrid"></div>
+      <button type="button" class="apex-event-cta" id="apexDailyStreakClaimBtn" onclick="claimApexDailyStreakReward()">🎁 CLAIM TODAY'S REWARD</button>
+      <button type="button" class="apex-event-cta secondary" onclick="closeApexDailyStreakModal()">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- Contextual One-Time Rival Revenge Starter Pack Modal ($1.99 live Play SKU: pack_starter) -->
+  <div id="apexStarterOfferBackdrop" class="apex-p4-backdrop" role="dialog" aria-modal="true" aria-label="One-Time Rival Revenge Starter Pack" onclick="if(event.target===this)closeApexStarterOfferModal();">
+    <div class="apex-p4-card" style="border-color:rgba(56,189,248,0.62);">
+      <button type="button" class="apex-p4-close" onclick="closeApexStarterOfferModal()" aria-label="Close">✕</button>
+      <div class="apex-p4-kicker" style="color:#f59e0b;">🔥 ONE-TIME OFFER · NEVER REPEATS</div>
+      <div class="apex-p4-title" id="apexStarterOfferTitle">RIVAL REVENGE STARTER PACK</div>
+      <div class="apex-p4-sub" id="apexStarterOfferSub">Upgrade fast, crush top PvP builds, and remove forced interstitial ads forever!</div>
+      <div class="apex-starter-hero">
+        <img src="assets/ui/pvp_cars/pvp_car_04.jpg?v=pvp2" alt="#4 Dodge Demon 170 Hellcat" />
+        <div class="apex-starter-hero-badge">🏎️ BONUS CAR: #4 DEMON 170 HELLCAT</div>
+      </div>
+      <div class="apex-starter-perks">
+        <div class="apex-starter-perk"><strong>1,500 💎</strong><span>+500 Bonus</span></div>
+        <div class="apex-starter-perk"><strong>FREE CAR</strong><span>#4 Demon 170</span></div>
+        <div class="apex-starter-perk"><strong>🛡️ NO ADS</strong><span>Forever VIP</span></div>
+      </div>
+      <button type="button" class="apex-event-cta" id="apexStarterOfferBuyBtn" onclick="buyApexRivalRevengeStarterPack()">⚡ UNLOCK PACK · $1.99</button>
+      <button type="button" class="apex-event-cta secondary" onclick="closeApexStarterOfferModal()">MAYBE LATER</button>
+    </div>
+  </div>
+
+  <script>
+    const APEX_DAILY_STREAK_REWARDS = [
+      { day: 1, title: "+150 💎", note: "Diamonds", diamonds: 150 },
+      { day: 2, title: "+250 💎", note: "Diamonds", diamonds: 250 },
+      { day: 3, title: "FREE SAW", note: "Twin Saw / +350 💎", diamonds: 0, weaponId: "wpn_02", fallbackDiamonds: 350 },
+      { day: 4, title: "+400 💎", note: "Diamonds", diamonds: 400 },
+      { day: 5, title: "+600 💎", note: "Diamonds", diamonds: 600 },
+      { day: 6, title: "+850 💎", note: "Diamonds", diamonds: 850 },
+      { day: 7, title: "FREE LAMBO + 1,000 💎", note: "#5 Huracán STO + 1,000 Diamonds!", diamonds: 1000, carSkin: "car_opt_05" }
+    ];
+
+    function getApexTodayDateKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function isApexDailyStreakClaimableToday() {
+      const today = getApexTodayDateKey();
+      const savedLocal = (() => { try { return localStorage.getItem("rc_apex_daily_streak_date_v1") || ""; } catch (_) { return ""; } })();
+      const lastDate = String((state && state.lastDailyStreakDate) || savedLocal || "");
+      return lastDate !== today;
+    }
+
+    function getApexNextStreakDayNum() {
+      const curDay = Math.max(0, Math.min(7, Number(state && state.dailyStreakDay) || 0));
+      if (!isApexDailyStreakClaimableToday()) return Math.max(1, curDay);
+      return curDay >= 7 ? 1 : (curDay + 1);
+    }
+
+    function syncApexDailyStreakPillUI() {
+      const pill = document.getElementById("apexHomeDailyStreakPill");
+      const lbl = document.getElementById("apexHomeDailyStreakLbl");
+      if (!pill || !lbl) return;
+      const claimable = isApexDailyStreakClaimableToday();
+      const nextDay = getApexNextStreakDayNum();
+      pill.classList.toggle("is-claimable", claimable);
+      lbl.textContent = claimable ? `🎁 Day ${nextDay} Gift!` : `✓ Day ${Math.max(1, Number(state && state.dailyStreakDay) || 1)}/7`;
+    }
+
+    function renderApexDailyStreakModal() {
+      const grid = document.getElementById("apexDailyStreakGrid");
+      const btn = document.getElementById("apexDailyStreakClaimBtn");
+      const sub = document.getElementById("apexDailyStreakSub");
+      if (!grid) return;
+      const claimable = isApexDailyStreakClaimableToday();
+      const claimedCount = Math.max(0, Math.min(7, Number(state && state.dailyStreakDay) || 0));
+      const nextDay = getApexNextStreakDayNum();
+
+      grid.innerHTML = APEX_DAILY_STREAK_REWARDS.map((r) => {
+        const isDone = claimable ? (claimedCount < 7 && r.day <= claimedCount) : (r.day <= claimedCount);
+        const isToday = claimable && r.day === nextDay;
+        const statusTxt = isDone ? "✓ CLAIMED" : (isToday ? "READY NOW!" : r.note);
+        if (r.day === 7) {
+          return `
+            <div class="apex-streak-day is-day7 ${isDone ? "is-claimed" : ""} ${isToday ? "is-today" : ""}">
+              <img class="apex-streak-day7-img" src="assets/ui/pvp_cars/pvp_car_05.jpg?v=pvp2" alt="Day 7 Supercar" />
+              <div style="flex:1;min-width:0;">
+                <div class="apex-streak-lbl">DAY 7 GRAND REWARD</div>
+                <div class="apex-streak-val" style="color:#fde68a;">${r.title}</div>
+                <div class="apex-streak-note">${statusTxt}</div>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="apex-streak-day ${isDone ? "is-claimed" : ""} ${isToday ? "is-today" : ""}">
+            <div class="apex-streak-lbl">DAY ${r.day}</div>
+            <div class="apex-streak-val">${r.title}</div>
+            <div class="apex-streak-note">${statusTxt}</div>
+          </div>
+        `;
+      }).join("");
+
+      if (sub) {
+        sub.textContent = claimable
+          ? `Day ${nextDay} of 7 is unlocked! Claim now — Day 7 rewards a FREE #5 Supercar + 1,000 💎.`
+          : `Today's Day ${claimedCount} reward is claimed! Come back tomorrow for Day ${claimedCount >= 7 ? 1 : claimedCount + 1}.`;
+      }
+      if (btn) {
+        if (claimable) {
+          const spec = APEX_DAILY_STREAK_REWARDS[nextDay - 1] || APEX_DAILY_STREAK_REWARDS[0];
+          btn.disabled = false;
+          btn.style.opacity = "1";
+          btn.textContent = `🎁 CLAIM DAY ${nextDay}: ${spec.title}`;
+        } else {
+          btn.disabled = true;
+          btn.style.opacity = "0.55";
+          btn.textContent = "✓ TODAY'S STREAK CLAIMED — SEE YOU TOMORROW!";
+        }
+      }
+      syncApexDailyStreakPillUI();
+    }
+
+    function openApexDailyStreakModal() {
+      if (typeof ensurePilotLoggedIn === "function" && !ensurePilotLoggedIn()) return;
+      renderApexDailyStreakModal();
+      const bd = document.getElementById("apexDailyStreakBackdrop");
+      if (bd) bd.classList.add("open");
+    }
+
+    function closeApexDailyStreakModal() {
+      const bd = document.getElementById("apexDailyStreakBackdrop");
+      if (bd) bd.classList.remove("open");
+    }
+
+    function claimApexDailyStreakReward() {
+      if (!isApexDailyStreakClaimableToday()) return;
+      const nextDay = getApexNextStreakDayNum();
+      const spec = APEX_DAILY_STREAK_REWARDS[nextDay - 1] || APEX_DAILY_STREAK_REWARDS[0];
+      const today = getApexTodayDateKey();
+      state.dailyStreakDay = nextDay;
+      state.lastDailyStreakDate = today;
+      try { localStorage.setItem("rc_apex_daily_streak_date_v1", today); } catch (_) {}
+
+      let msg = "";
+      if (spec.weaponId) {
+        if (!Array.isArray(state.ownedIds)) state.ownedIds = [];
+        if (!state.ownedIds.includes(spec.weaponId)) {
+          state.ownedIds.push(spec.weaponId);
+          if (!state.loadout.wpn1) state.loadout.wpn1 = spec.weaponId;
+          msg = "🎁 DAY 3 CLAIMED: FREE TWIN SAW WEAPON UNLOCKED!";
+        } else {
+          state.scrap = Math.max(0, Number(state.scrap) || 0) + (spec.fallbackDiamonds || 350);
+          msg = `🎁 DAY 3 CLAIMED: +${spec.fallbackDiamonds || 350} 💎 BONUS!`;
+        }
+      } else {
+        state.scrap = Math.max(0, Number(state.scrap) || 0) + (Number(spec.diamonds) || 0);
+        msg = `🎁 DAY ${nextDay} STREAK CLAIMED: +${(spec.diamonds || 0).toLocaleString()} 💎!`;
+      }
+      if (spec.carSkin) {
+        if (typeof saveOwnedCarSkin === "function") saveOwnedCarSkin(spec.carSkin);
+        msg = `🏎️ DAY 7 GRAND REWARD: FREE #5 SUPERCAR + 1,000 💎 UNLOCKED!`;
+      }
+
+      if (typeof persistWalletAndRig === "function") persistWalletAndRig();
+      if (typeof updatePlayerUI === "function") updatePlayerUI();
+      if (typeof syncApexHomeScreenStats === "function") syncApexHomeScreenStats();
+      if (typeof BotPitAudio !== "undefined") { try { BotPitAudio.playCashChime(); } catch (_) {} }
+      if (typeof showShopToast === "function") showShopToast(msg, "#34d399");
+      renderApexDailyStreakModal();
+    }
+
+    function maybeAutoOpenApexDailyStreak() {
+      if (!state || !state.loggedInUserKey) return;
+      if (document.body.classList.contains("mobile-play-active")) return;
+      if (!isApexDailyStreakClaimableToday()) {
+        syncApexDailyStreakPillUI();
+        return;
+      }
+      const hasPlayedBefore = (Array.isArray(state.clearedLevels) && state.clearedLevels.length > 0)
+        || ((Number(state.pvpWins) || 0) + (Number(state.pvpLosses) || 0) > 0)
+        || (Number(state.dailyStreakDay) || 0) > 0;
+      if (!hasPlayedBefore) {
+        syncApexDailyStreakPillUI();
+        return;
+      }
+      openApexDailyStreakModal();
+    }
+
+    // Contextual One-Time Rival Revenge Starter Pack ($1.99 via live Play Billing SKU pack_starter)
+    let apexPendingStarterOfferReason = null;
+
+    function maybeArmApexStarterOffer(reason) {
+      if (!state || state.rivalRevengePackClaimed || state.noForcedAds) return;
+      try {
+        if (localStorage.getItem("rc_apex_rival_revenge_claimed_v1") === "1") return;
+        const lastShown = localStorage.getItem("rc_apex_starter_offer_shown_date_v1") || "";
+        if (lastShown === getApexTodayDateKey()) return;
+      } catch (_) {}
+      apexPendingStarterOfferReason = reason || "wave_2";
+    }
+
+    function maybeShowPendingApexStarterOffer() {
+      if (!apexPendingStarterOfferReason) return;
+      const reason = apexPendingStarterOfferReason;
+      apexPendingStarterOfferReason = null;
+      if (!state || state.rivalRevengePackClaimed || state.noForcedAds) return;
+      try { localStorage.setItem("rc_apex_starter_offer_shown_date_v1", getApexTodayDateKey()); } catch (_) {}
+      openApexStarterOfferModal(reason);
+    }
+
+    function openApexStarterOfferModal(reason) {
+      const titleEl = document.getElementById("apexStarterOfferTitle");
+      const subEl = document.getElementById("apexStarterOfferSub");
+      if (titleEl && subEl) {
+        if (reason === "pvp_loss") {
+          titleEl.textContent = "🔥 RIVAL REVENGE STARTER PACK";
+          subEl.textContent = "Upgrade your rig right now with +1,500 💎, the #4 Demon 170 Hellcat & NO FORCED ADS FOREVER!";
+        } else {
+          titleEl.textContent = "⚡ ONE-TIME STARTER VAULT DEAL";
+          subEl.textContent = "Wave 2 Cleared! Celebrate with +1,500 💎, a FREE #4 Demon 170 Hellcat & NO FORCED ADS FOREVER!";
+        }
+      }
+      const bd = document.getElementById("apexStarterOfferBackdrop");
+      if (bd) bd.classList.add("open");
+    }
+
+    function closeApexStarterOfferModal() {
+      const bd = document.getElementById("apexStarterOfferBackdrop");
+      if (bd) bd.classList.remove("open");
+    }
+
+    function buyApexRivalRevengeStarterPack() {
+      window.__apexStarterBonusPending = true;
+      if (typeof purchaseDiamondPack === "function") {
+        purchaseDiamondPack("pack_starter");
+      } else if (typeof openBuyDiamondsModal === "function") {
+        openBuyDiamondsModal(0);
+      }
+    }
+
+    try { setTimeout(syncApexDailyStreakPillUI, 600); } catch (_) {}
+  </script>
 </body>
 </html>
