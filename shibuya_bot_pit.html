@@ -8212,10 +8212,154 @@
       filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.9));
     }
 
+    /* Option A: Top Showroom Hero Banner — First 1,000 to Clear Wave 5 24K Golden Crate */
+    .apex-home-wave5-hero {
+      width: calc(100% - 24px);
+      max-width: 392px;
+      margin: 8px auto 0;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(20, 16, 8, 0.92) 0%, rgba(44, 30, 8, 0.90) 52%, rgba(14, 12, 10, 0.94) 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.76);
+      box-shadow:
+        0 8px 26px rgba(0, 0, 0, 0.68),
+        0 0 18px rgba(245, 158, 11, 0.28),
+        inset 0 1px 0 rgba(254, 243, 199, 0.36);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      z-index: 6;
+      cursor: pointer;
+      text-align: left;
+      appearance: none;
+      -webkit-appearance: none;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .apex-home-wave5-hero:active {
+      transform: scale(0.985);
+    }
+    .apex-home-wave5-hero.is-ready {
+      border-color: #fde047;
+      box-shadow:
+        0 8px 28px rgba(0, 0, 0, 0.72),
+        0 0 26px rgba(250, 204, 21, 0.56),
+        inset 0 1px 0 rgba(255, 251, 235, 0.52);
+    }
+    .apex-home-wave5-thumb {
+      width: 50px;
+      height: 50px;
+      border-radius: 11px;
+      overflow: hidden;
+      border: 1.5px solid rgba(253, 224, 71, 0.84);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+      flex-shrink: 0;
+      background: #0a0b10;
+    }
+    .apex-home-wave5-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.12);
+      display: block;
+    }
+    .apex-home-wave5-copy {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .apex-home-wave5-kicker {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(0.49rem, 2.15vw, 0.55rem);
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: #fde047;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .apex-home-wave5-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fbbf24;
+      box-shadow: 0 0 8px #fbbf24;
+      flex-shrink: 0;
+    }
+    .apex-home-wave5-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(0.68rem, 3vw, 0.78rem);
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.04em;
+      line-height: 1.15;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .apex-home-wave5-desc {
+      font-size: clamp(0.58rem, 2.4vw, 0.64rem);
+      color: #fcd34d;
+      font-weight: 700;
+      opacity: 0.94;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .apex-home-wave5-badge {
+      flex-shrink: 0;
+      text-align: center;
+      padding: 6px 8px;
+      min-width: 68px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #facc15 0%, #d97706 100%);
+      color: #110b02;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.45), inset 0 1px 0 rgba(255, 251, 235, 0.55);
+    }
+    .apex-home-wave5-count {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 900;
+      line-height: 1;
+      display: block;
+    }
+    .apex-home-wave5-count-sub {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.44rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      margin-top: 3px;
+      display: block;
+      white-space: nowrap;
+    }
+    @media (max-height: 760px) {
+      .apex-home-wave5-hero {
+        margin-top: 5px;
+        padding: 6px 8px;
+        gap: 8px;
+      }
+      .apex-home-wave5-thumb {
+        width: 42px;
+        height: 42px;
+      }
+      .apex-home-hero-spacer {
+        min-height: 110px;
+      }
+    }
+
     /* Open Hero Showroom Center */
     .apex-home-hero-spacer {
       flex: 1;
-      min-height: 160px;
+      min-height: 130px;
     }
 
     /* Home Screen Sleek Rewarded Video Ad Row (+250 Free Diamonds + 1x Daily 1K Drop) */
@@ -15306,11 +15450,6 @@
       <div class="apex-home-live-ticker" id="apexHomePromoStrip" role="region" aria-label="Live Season 1 Notifications">
         <span class="apex-home-ticker-badge"><span class="apex-home-ticker-badge-dot"></span>LIVE</span>
         <div class="apex-home-ticker-items">
-          <button type="button" class="apex-home-ticker-btn gold" id="apexHomeGoldenBoxPill" onclick="openApexGoldenBoxModal()" title="Wave 5 24K Golden Loot Box">
-            <span id="apexHomeGoldenKicker">🎁 Box:</span>
-            <span id="apexHomeGoldenSub">1,000 Left</span>
-          </button>
-          <span class="apex-home-ticker-sep" aria-hidden="true">·</span>
           <button type="button" class="apex-home-ticker-btn tourney" id="apexHomeTourneyPill" onclick="openApexTournamentModal()" title="Jan 29 Season 1 Championship">
             <span id="apexHomeTourneySub">🏆 Jan 29: 3/1,000 Slots</span>
           </button>
@@ -15336,6 +15475,25 @@
           <span class="apex-home-season-line right"></span>
         </div>
       </div>
+
+      <!-- Option A: Top Showroom Hero Banner — First 1,000 to Clear Wave 5 24K Golden Crate -->
+      <button type="button" class="apex-home-wave5-hero" id="apexHomeGoldenBoxPill" onclick="openApexGoldenBoxModal()" title="First 1,000 Players to Clear Wave 5 Win the Free 24K Golden Loot Crate">
+        <span class="apex-home-wave5-thumb">
+          <img src="assets/ui/golden_founders/golden_crate_open.jpg?v=g24k" alt="24K Golden Loot Crate" />
+        </span>
+        <span class="apex-home-wave5-copy">
+          <span class="apex-home-wave5-kicker">
+            <span class="apex-home-wave5-dot" aria-hidden="true"></span>
+            <span id="apexHomeGoldenKicker">FIRST 1,000 TO CLEAR WAVE 5</span>
+          </span>
+          <span class="apex-home-wave5-title" id="apexHomeGoldenHeroTitle">FREE 24K GOLDEN CRATE</span>
+          <span class="apex-home-wave5-desc" id="apexHomeGoldenHeroDesc">Exclusive 6-Piece Gold Set · Tap to View</span>
+        </span>
+        <span class="apex-home-wave5-badge" id="apexHomeGoldenHeroBadge">
+          <span class="apex-home-wave5-count" id="apexHomeGoldenSub">1,000</span>
+          <span class="apex-home-wave5-count-sub" id="apexHomeGoldenHeroCountSub">/ 1,000 LEFT</span>
+        </span>
+      </button>
 
       <!-- Unobstructed Center Showcase for Carbon & 24K Gold Turntable Supercar -->
       <div class="apex-home-hero-spacer" onclick="toggleApexHomeSettings(false)"></div>
@@ -36181,6 +36339,8 @@
       if (typeof closeApexTourneyScreen === "function") closeApexTourneyScreen();
       syncApexHomeScreenStats();
       toggleApexHomeSettings(false);
+      const firstHintEl = document.getElementById("apexFirstBattleHint");
+      if (firstHintEl) firstHintEl.style.display = "none";
       if (document.body.classList.contains("mobile-play-active")) {
         if (typeof exitMobilePlayMode === "function") exitMobilePlayMode(true);
       }
@@ -40896,24 +41056,39 @@
         const clearedW5 = hasPlayerClearedWave5();
         const rem = Math.max(0, Number(apexPromoState.goldenRemaining));
 
-        // 1. Home Screen Top Live Ticker — Golden Box Alert
+        // 1. Home Screen Option A Hero Banner — First 1,000 to Clear Wave 5 24K Golden Crate
         const gPill = document.getElementById("apexHomeGoldenBoxPill");
         const gKick = document.getElementById("apexHomeGoldenKicker");
+        const gTitle = document.getElementById("apexHomeGoldenHeroTitle");
+        const gDesc = document.getElementById("apexHomeGoldenHeroDesc");
         const gSub = document.getElementById("apexHomeGoldenSub");
+        const gCountSub = document.getElementById("apexHomeGoldenHeroCountSub");
         if (gPill && gKick && gSub) {
           gPill.classList.toggle("is-ready", clearedW5 && !localClaim && rem > 0);
           if (localClaim) {
-            gKick.textContent = "👑 24K";
-            gSub.textContent = `Founder #${localClaim.claim_number || 1}`;
+            gKick.textContent = "👑 24K FOUNDER UNLOCKED";
+            if (gTitle) gTitle.textContent = `FOUNDER #${localClaim.claim_number || 1} CRATE`;
+            if (gDesc) gDesc.textContent = "Exclusive 6-Piece Gold Set · Equipped";
+            gSub.textContent = `#${localClaim.claim_number || 1}`;
+            if (gCountSub) gCountSub.textContent = "CLAIMED";
           } else if (rem <= 0) {
-            gKick.textContent = "🎁 Box:";
-            gSub.textContent = "Sold Out";
+            gKick.textContent = "FIRST 1,000 WAVE 5 EVENT";
+            if (gTitle) gTitle.textContent = "24K GOLDEN CRATE";
+            if (gDesc) gDesc.textContent = "All 1,000 Founder Crates Claimed";
+            gSub.textContent = "0";
+            if (gCountSub) gCountSub.textContent = "SOLD OUT";
           } else if (clearedW5) {
-            gKick.textContent = "✨ Open";
-            gSub.textContent = `24K Box (${rem.toLocaleString()})`;
+            gKick.textContent = "✨ WAVE 5 CLEARED · READY!";
+            if (gTitle) gTitle.textContent = "CLAIM 24K GOLDEN CRATE";
+            if (gDesc) gDesc.textContent = "Tap Now to Open Your 6-Piece Gold Set!";
+            gSub.textContent = rem.toLocaleString();
+            if (gCountSub) gCountSub.textContent = "OPEN NOW";
           } else {
-            gKick.textContent = "🎁 Box:";
-            gSub.textContent = `${rem.toLocaleString()} Left`;
+            gKick.textContent = "FIRST 1,000 TO CLEAR WAVE 5";
+            if (gTitle) gTitle.textContent = "FREE 24K GOLDEN CRATE";
+            if (gDesc) gDesc.textContent = "Exclusive 6-Piece Gold Set · Tap to View";
+            gSub.textContent = rem.toLocaleString();
+            if (gCountSub) gCountSub.textContent = "/ 1,000 LEFT";
           }
         }
 
