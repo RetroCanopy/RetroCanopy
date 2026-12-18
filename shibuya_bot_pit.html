@@ -12904,18 +12904,20 @@
     }
     .apex-s-firstbuy-ribbon {
       position: absolute;
-      top: 10px;
-      right: 10px;
+      top: -1px;
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 6;
-      padding: 4px 8px;
-      border-radius: 999px;
+      padding: 3px 11px;
+      border-radius: 0 0 9px 9px;
       background: linear-gradient(90deg, #f59e0b 0%, #fde047 55%, #f59e0b 100%);
       color: #140b02;
       font-family: 'Orbitron', sans-serif;
-      font-size: 0.54rem;
+      font-size: 0.52rem;
       font-weight: 900;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       box-shadow: 0 3px 12px rgba(245, 158, 11, 0.65);
+      white-space: nowrap;
     }
     .apex-spin-wheel-wrap {
       position: relative;
@@ -38076,7 +38078,7 @@
               <div class="apex-s-vitrine-glass"></div>
               ${isFirstBuyAvail ? `<div class="apex-s-firstbuy-ribbon">2× FIRST BUY</div>` : ""}
 
-              <div class="apex-s-vitrine-top">
+              <div class="apex-s-vitrine-top" style="margin-top:10px;">
                 <div class="apex-s-gold-plaque">
                   <span>${meta.title} · ${shownTotal.toLocaleString()}</span>
                   ${diaSvg}
@@ -43395,19 +43397,38 @@
         ctx.moveTo(cx, cy);
         ctx.arc(cx, cy, R, a0, a1);
         ctx.closePath();
-        ctx.fillStyle = w.color;
+        const wGrad = ctx.createRadialGradient(cx, cy, 40, cx, cy, R);
+        wGrad.addColorStop(0, "#0b101b");
+        wGrad.addColorStop(0.55, w.color);
+        wGrad.addColorStop(1, w.color);
+        ctx.fillStyle = wGrad;
         ctx.fill();
         ctx.strokeStyle = "rgba(250, 204, 21, 0.55)";
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 2.5;
         ctx.stroke();
 
+        // Keep label right-side-up on BOTH left & right halves of the wheel!
+        const mid = a0 + slice / 2;
+        const normMid = ((mid % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const onLeftHalf = normMid > Math.PI * 0.5 && normMid < Math.PI * 1.5;
         ctx.translate(cx, cy);
-        ctx.rotate(a0 + slice / 2);
-        ctx.textAlign = "right";
+        ctx.rotate(onLeftHalf ? (mid + Math.PI) : mid);
+        ctx.textAlign = onLeftHalf ? "left" : "right";
+        ctx.textBaseline = "middle";
         ctx.fillStyle = w.text;
-        ctx.font = "900 22px Orbitron, sans-serif";
-        ctx.fillText(w.label, R - 20, 8);
+        ctx.font = "900 19px Orbitron, sans-serif";
+        ctx.fillText(w.label, onLeftHalf ? -(R - 18) : (R - 18), 0);
         ctx.restore();
+      }
+      // Subtle 24K Gold perimeter studs
+      for (let i = 0; i < n; i++) {
+        const ang = rotRad + i * slice - Math.PI / 2;
+        const sx = cx + Math.cos(ang) * (R + 6);
+        const sy = cy + Math.sin(ang) * (R + 6);
+        ctx.beginPath();
+        ctx.arc(sx, sy, 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = "#fffbeb";
+        ctx.fill();
       }
 
       // Center Carbon & Gold Hub
