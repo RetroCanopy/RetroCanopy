@@ -15295,6 +15295,7 @@
         <button type="button" class="apex-home-settings-item" onclick="toggleApexHomeSettings(false);openPilotAuthGateModal();">👤 Pilot Account / Sign In</button>
         <button type="button" class="apex-home-settings-item" onclick="toggleApexHomeSettings(false);openC19SoundStudioModal();">🎛️ Sound Studio (Battle FX)</button>
         <button type="button" class="apex-home-settings-item" onclick="if(typeof BotPitAudio!=='undefined')BotPitAudio.toggleMute();toggleApexHomeSettings(false);">🔊 Mute / Unmute Audio</button>
+        <button type="button" class="apex-home-settings-item" id="apexMenuMusicToggleBtn" onclick="if(typeof ApexMenuMusic!=='undefined')ApexMenuMusic.toggleMusic();toggleApexHomeSettings(false);">🎵 Menu Music: ON</button>
         <button type="button" class="apex-home-settings-item" onclick="toggleApexHomeSettings(false);openFullScreenMapSelector('home');">🗺️ Preview 18 Arenas</button>
         <button type="button" class="apex-home-settings-item" onclick="toggleApexHomeSettings(false);openApexDailyStreakModal();">📅 7-Day Daily Streak Rewards</button>
         <button type="button" class="apex-home-settings-item" onclick="toggleApexHomeSettings(false);openApexPlayStoreReviewPage();">⭐ Rate Apex Wreckers</button>
@@ -20506,8 +20507,9 @@
       }
 
       sim.startedInjuredGrit = qualifiesForUnderdogGritBonus(state.partIntegrity);
-      sim.preFightCountdownTicks = 600; // 10-second countdown (10 to 1) before fight starts
-      sim.lastCountdownSec = 10;
+      sim.preFightCountdownTicks = 180; // 3-second countdown (3 to 1) before fight starts
+      sim.preFightCountdownMaxTicks = 180;
+      sim.lastCountdownSec = 3;
       sim.running = true;
       if (typeof enterMobilePlayMode === "function") enterMobilePlayMode();
       if (typeof BotPitAudio !== "undefined") BotPitAudio.playEngineIdle();
@@ -24451,8 +24453,9 @@
         persistWalletAndRig();
         updatePlayerUI();
       }
-      sim.preFightCountdownTicks = 600; // 10-second countdown (10 to 1) before fight starts!
-      sim.lastCountdownSec = 10;
+      sim.preFightCountdownTicks = 180; // 3-second countdown (3 to 1) before fight starts!
+      sim.preFightCountdownMaxTicks = 180;
+      sim.lastCountdownSec = 3;
       sim.running = true;
       if (typeof enterMobilePlayMode === "function") enterMobilePlayMode();
       if (typeof BotPitAudio !== "undefined") BotPitAudio.playEngineIdle();
@@ -28682,12 +28685,12 @@
         const secRem = Math.max(1, Math.ceil(sim.preFightCountdownTicks / 60));
         const subProgress = (sim.preFightCountdownTicks % 60) / 60;
         const pulseScale = 1 + Math.sin(subProgress * Math.PI) * 0.08;
-        const totalTicks = Math.max(60, sim.preFightCountdownMaxTicks || 600);
+        const totalTicks = Math.max(60, sim.preFightCountdownMaxTicks || 180);
         const ringPct = Math.max(0.05, Math.min(1, sim.preFightCountdownTicks / totalTicks));
         const pName = (sim.bots[0] && sim.bots[0].name) ? sim.bots[0].name : state.pilotCallsign;
         const eName = (sim.bots[1] && sim.bots[1].name) ? sim.bots[1].name : "OPPONENT";
-        const activeCol = secRem <= 3 ? "#fb7185" : (secRem <= 6 ? "#fbbf24" : "#38f2ff");
-        const activeBorder = secRem <= 3 ? "rgba(251, 113, 133, 0.68)" : (secRem <= 6 ? "rgba(251, 191, 36, 0.65)" : "rgba(56, 242, 255, 0.65)");
+        const activeCol = secRem <= 1 ? "#fb7185" : (secRem <= 2 ? "#fbbf24" : "#38f2ff");
+        const activeBorder = secRem <= 1 ? "rgba(251, 113, 133, 0.68)" : (secRem <= 2 ? "rgba(251, 191, 36, 0.65)" : "rgba(56, 242, 255, 0.65)");
         const mapShort = activeMap
           ? String(activeMap.name || "APEX WRECKERS").replace(/^OPEN \d+\s*[·•-]\s*/i, "").trim().toUpperCase()
           : "APEX WRECKERS";
@@ -30100,6 +30103,9 @@
           }
           this._activeBattleAudioEls.clear();
         }
+        if (typeof ApexMenuMusic !== "undefined" && ApexMenuMusic.pauseImmediate) {
+          ApexMenuMusic.pauseImmediate();
+        }
       },
 
       playRealClip(cat, optId, volume = 0.92, playbackRate = 1.0, isPreview = false) {
@@ -30221,6 +30227,9 @@
           this.playCashChime();
         } else {
           this.stopAllBattleAudio();
+        }
+        if (typeof ApexMenuMusic !== "undefined" && ApexMenuMusic.syncPlaybackState) {
+          ApexMenuMusic.syncPlaybackState();
         }
       },
 
@@ -40485,6 +40494,7 @@
         // P1: Snappy 1.5-second instant-action start instead of a long wait!
         if (typeof sim !== "undefined" && sim) {
           sim.preFightCountdownTicks = 90;
+          sim.preFightCountdownMaxTicks = 90;
           sim.lastCountdownSec = 2;
         }
         showApexFirstBattleFloatingHint();
@@ -42443,6 +42453,196 @@
     }
 
     try { setTimeout(syncApexDailyStreakPillUI, 600); } catch (_) {}
+
+    // =========================================================================
+    // GAPLESS NON-BATTLE MENU MUSIC (#3 NEED FOR SPEED — WEBAUDIO SEAMLESS LOOP)
+    // =========================================================================
+    const ApexMenuMusic = {
+      url: "assets/sfx_realistic/menu_music_nfs.mp3?v=nfs1",
+      targetVol: 0.30,
+      muted: (() => { try { return localStorage.getItem("rc_apex_menu_music_muted_v1") === "1"; } catch (_) { return false; } })(),
+      ctx: null,
+      gain: null,
+      buffer: null,
+      loading: false,
+      src: null,
+      playing: false,
+      unlocked: false,
+      adPaused: false,
+
+      shouldPlayNow() {
+        if (this.muted || this.adPaused) return false;
+        if (typeof BotPitAudio !== "undefined" && BotPitAudio.muted) return false;
+        if (document.hidden) return false;
+        if (typeof sim !== "undefined" && sim && (sim.running || sim.apexInlineLive)) return false;
+        if (document.body && document.body.classList.contains("mobile-play-active")) return false;
+        return true;
+      },
+
+      syncToggleLabel() {
+        const btn = document.getElementById("apexMenuMusicToggleBtn");
+        if (btn) {
+          btn.textContent = this.muted ? "🔇 Menu Music: OFF" : "🎵 Menu Music: ON";
+        }
+      },
+
+      toggleMusic() {
+        this.muted = !this.muted;
+        try { localStorage.setItem("rc_apex_menu_music_muted_v1", this.muted ? "1" : "0"); } catch (_) {}
+        this.syncToggleLabel();
+        if (this.muted) {
+          this.fadeOutAndStop(240);
+          if (typeof showShopToast === "function") showShopToast("🔇 Menu Music muted", "#94a3b8");
+        } else {
+          this.unlocked = true;
+          this.syncPlaybackState();
+          if (typeof showShopToast === "function") showShopToast("🎵 Menu Music enabled", "#38bdf8");
+        }
+      },
+
+      ensureCtx() {
+        if (!this.ctx) {
+          const shared = (typeof BotPitAudio !== "undefined" && BotPitAudio.ctx) ? BotPitAudio.ctx : null;
+          if (shared) {
+            this.ctx = shared;
+          } else {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) { try { this.ctx = new AC(); } catch (_) {} }
+          }
+        }
+        if (this.ctx && !this.gain) {
+          try {
+            this.gain = this.ctx.createGain();
+            this.gain.gain.value = 0.0001;
+            this.gain.connect(this.ctx.destination);
+          } catch (_) {}
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      },
+
+      preload() {
+        if (this.buffer || this.loading) return;
+        this.loading = true;
+        fetch(this.url)
+          .then(r => r.arrayBuffer())
+          .then(ab => {
+            const ctx = this.ensureCtx();
+            if (!ctx) return null;
+            return ctx.decodeAudioData(ab);
+          })
+          .then(decoded => {
+            this.loading = false;
+            if (decoded) {
+              this.buffer = decoded;
+              if (this.unlocked && this.shouldPlayNow()) {
+                this.startWithFadeIn();
+              }
+            }
+          })
+          .catch(() => { this.loading = false; });
+      },
+
+      startWithFadeIn() {
+        if (this.playing || !this.shouldPlayNow()) return;
+        const ctx = this.ensureCtx();
+        if (!ctx || !this.gain) return;
+        if (!this.buffer) {
+          this.preload();
+          return;
+        }
+        try {
+          if (this.src) {
+            try { this.src.stop(0); this.src.disconnect(); } catch (_) {}
+            this.src = null;
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = this.buffer;
+          src.loop = true;
+          // Sample-accurate trim of MP3 encoder delay for 100% gapless infinite loop!
+          const trimStart = Math.min(0.03, this.buffer.duration * 0.01);
+          const trimEnd = Math.max(trimStart + 1.0, this.buffer.duration - 0.035);
+          src.loopStart = trimStart;
+          src.loopEnd = trimEnd;
+          src.connect(this.gain);
+
+          const now = ctx.currentTime;
+          this.gain.gain.cancelScheduledValues(now);
+          this.gain.gain.setValueAtTime(0.0001, now);
+          this.gain.gain.linearRampToValueAtTime(this.targetVol, now + 0.65);
+          src.start(0, trimStart);
+          this.src = src;
+          this.playing = true;
+        } catch (_) {}
+      },
+
+      fadeOutAndStop(ms = 360) {
+        if (!this.playing && !this.src) return;
+        this.playing = false;
+        const srcRef = this.src;
+        this.src = null;
+        if (this.ctx && this.gain) {
+          try {
+            const now = this.ctx.currentTime;
+            this.gain.gain.cancelScheduledValues(now);
+            this.gain.gain.setValueAtTime(Math.max(0.0001, this.gain.gain.value), now);
+            this.gain.gain.linearRampToValueAtTime(0.0001, now + (ms / 1000));
+          } catch (_) {}
+        }
+        setTimeout(() => {
+          if (srcRef) {
+            try { srcRef.stop(0); srcRef.disconnect(); } catch (_) {}
+          }
+        }, ms + 30);
+      },
+
+      pauseImmediate() {
+        this.playing = false;
+        if (this.src) {
+          try { this.src.stop(0); this.src.disconnect(); } catch (_) {}
+          this.src = null;
+        }
+      },
+
+      syncPlaybackState() {
+        this.syncToggleLabel();
+        if (!this.unlocked) return;
+        if (this.shouldPlayNow()) {
+          if (!this.playing) this.startWithFadeIn();
+        } else {
+          if (this.playing) this.fadeOutAndStop(340);
+        }
+      },
+
+      init() {
+        this.syncToggleLabel();
+        const unlock = () => {
+          if (!this.unlocked) {
+            this.unlocked = true;
+            this.ensureCtx();
+            this.preload();
+            this.syncPlaybackState();
+          } else if (this.shouldPlayNow() && !this.playing) {
+            this.startWithFadeIn();
+          }
+        };
+        window.addEventListener("pointerdown", unlock, { passive: true });
+        window.addEventListener("keydown", unlock, { passive: true });
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) this.pauseImmediate();
+          else this.syncPlaybackState();
+        });
+        window.addEventListener("blur", () => this.pauseImmediate());
+        window.addEventListener("focus", () => this.syncPlaybackState());
+        // Clean lightweight 400ms state monitor keeps menu music 100% synced with battle/ad transitions!
+        setInterval(() => {
+          if (this.unlocked) this.syncPlaybackState();
+        }, 400);
+      }
+    };
+    try { ApexMenuMusic.init(); } catch (_) {}
   </script>
 </body>
 </html>
