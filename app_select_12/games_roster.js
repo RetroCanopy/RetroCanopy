@@ -82,7 +82,7 @@ window.RETROCANOPY_GAMES_12 = [
     slot: 4,
     tier: "front",
     id: "shibuya-ramen-rush",
-    title: "RAMEN RUSH",
+    title: "RAMEN RUSH '81",
     subtitle: "SHIBUYA IDLE",
     shell: "crimson",
     glow: "rgba(255, 68, 88, 0.82)",
@@ -90,7 +90,7 @@ window.RETROCANOPY_GAMES_12 = [
     badgeRight: "GAME 04",
     statusLabel: "IN DEVELOPMENT · COMING SOON",
     description:
-      "Run a 20-level cyber-Tokyo ramen empire across full neon landscapes—from rainy Shibuya alleys to an underwater reef dome and lunar sanctuary—with robot chefs, seated patrons & VIP deals.",
+      "Build a 10-world Shibuya standing ramen empire where every open-kitchen diner evolves live across 5 visual tiers—from run-down street stall to 5-star neon luxury—with robot chefs, arrival vessels & VIP deals.",
     cover: "assets/covers/shibuya_ramen_rush.jpg",
     launchUrl: "",
     dotColor: "#ff4458",
