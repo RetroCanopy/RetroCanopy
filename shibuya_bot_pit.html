@@ -19180,6 +19180,7 @@
         rivalRevengePackClaimed: Boolean(state.rivalRevengePackClaimed),
         isApexVip: Boolean(state.isApexVip),
         wave5BreakerClaimed: Boolean(state.wave5BreakerClaimed),
+        customCallsignChosen: Boolean(state.customCallsignChosen),
         firstBuyClaimedPacks: Array.isArray(state.firstBuyClaimedPacks) ? [...state.firstBuyClaimedPacks] : [],
         updatedAt: Date.now()
       };
@@ -19236,7 +19237,7 @@
           .upsert(
             {
               username_key: uKey,
-              username: existingSite.username || state.loggedInUsername || uKey,
+              username: state.loggedInUsername || existingSite.username || uKey,
               email: existingSite.email || state.loggedInEmail || `${uKey}@retrocanopy.com`,
               password: existingSite.password || existingBp.password || "",
               tickets: Number(existingSite.tickets) || 0,
@@ -19272,6 +19273,10 @@
         state.loggedInEmail.endsWith("@guest.apexwreckers.local")
       );
       state.pilotCallsign = bp.pilotCallsign || ("@" + cleanName.toUpperCase().slice(0, 16));
+      state.customCallsignChosen = Boolean(
+        bp.customCallsignChosen ||
+        (!String(state.pilotCallsign || "").toUpperCase().startsWith("@WRECKER_") && !String(uKey || "").toLowerCase().startsWith("wrecker_"))
+      );
       state.scrap = needsSeasonReset ? 0 : (typeof bp.scrap === "number" && !Number.isNaN(bp.scrap) ? bp.scrap : 0);
       state.cpuXp = needsSeasonReset ? 0 : (typeof bp.cpuXp === "number" && !Number.isNaN(bp.cpuXp) ? bp.cpuXp : 0);
       state.totalXpEarned = needsSeasonReset
@@ -19909,7 +19914,7 @@
         code: "QUEST 1", name: "SCRAP-SCOUT MK-I", title: "LVL.1 Salt-Flats Interceptor • 🏜️ Mojave Salt Flats",
         badge: "⚔️ Q1 · LVL 1", color: "#f5c96a", mapId: "open_01_mojave",
         xpReward: 85, diamondReward: 100, replayXp: 40, replayDiamonds: 45,
-        baseStats: { power: 52, speed: 52, agility: 52, hp: 1300 },
+        baseStats: { power: 40, speed: 50, agility: 48, hp: 480 },
         loadout: { tire: "tire_15", wpn1: null, wpn2: null, botAbil1: null, botAbil2: null, wpnAbil: null },
         desc: "Open-World Map: 🏜️ Mojave Salt Flats (Follow-Cam + Sweeping Radar). Beat Quest 1 to unlock 🐍 #2 Mustang GT500!"
       },
@@ -24671,10 +24676,17 @@
       syncArenaWorldBounds(activeMap);
       const isOpen = Boolean(activeMap && activeMap.isOpenWorld);
       const isSideTrenches = activeMap && activeMap.hazardType === "ringout_left_right";
-      const spawnPX = isOpen ? Math.round(DOME.worldW * 0.28) : (isSideTrenches ? 415 : 340);
-      const spawnEX = isOpen ? Math.round(DOME.worldW * 0.72) : (isSideTrenches ? 1185 : 1260);
+      const isWave1CloseSpawn = (state.gameMode === "quests" && Number(state.currentLevel) === 1);
+      const spawnPX = isOpen
+        ? Math.round(DOME.worldW * (isWave1CloseSpawn ? 0.45 : 0.28))
+        : (isSideTrenches ? 415 : 340);
+      const spawnEX = isOpen
+        ? Math.round(DOME.worldW * (isWave1CloseSpawn ? 0.55 : 0.72))
+        : (isSideTrenches ? 1185 : 1260);
       const spawnY  = isOpen ? Math.round(DOME.worldH * 0.50) : 450;
-      sim.camX = isOpen ? Math.max(800, Math.min(DOME.worldW - 800, spawnPX + 180)) : 800;
+      sim.camX = isOpen
+        ? Math.max(800, Math.min(DOME.worldW - 800, isWave1CloseSpawn ? Math.round((spawnPX + spawnEX) / 2) : (spawnPX + 180)))
+        : 800;
       sim.camY = isOpen ? Math.max(450, Math.min(DOME.worldH - 450, spawnY)) : 450;
       sim.camTargetX = sim.camX;
       sim.camTargetY = sim.camY;
@@ -33404,6 +33416,8 @@
       }
     });
 
+    let apexFirstBattleAutoAssist = false;
+
     function syncControlModeUI() {
       const isCtrl = state.controlMode === "controlled";
       const btnSim = document.getElementById("btnCtrlSimulated");
@@ -33414,15 +33428,15 @@
       for (const btnId of ["mobPlayCtrlToggleBtn", "mobCornerCtrlBtn"]) {
         const mobToggle = document.getElementById(btnId);
         if (mobToggle) {
-          mobToggle.textContent = isCtrl ? "🎮 CTRL" : "🤖 SIM";
-          mobToggle.style.borderColor = isCtrl ? "rgba(52, 211, 153, 0.75)" : "rgba(56, 189, 248, 0.5)";
-          mobToggle.style.color = isCtrl ? "#34d399" : "#e2e8f0";
+          mobToggle.textContent = isCtrl ? "🎮 CTRL" : (apexFirstBattleAutoAssist ? "🤖 AUTO" : "🤖 SIM");
+          mobToggle.style.borderColor = isCtrl ? "rgba(52, 211, 153, 0.75)" : "rgba(56, 189, 248, 0.75)";
+          mobToggle.style.color = isCtrl ? "#34d399" : "#7dd3fc";
         }
       }
 
       const hud = document.getElementById("manualControlHud");
       if (hud) {
-        const showHud = isCtrl && sim.liveRole !== "spectator" && sim.liveRole !== "spectator_ai";
+        const showHud = (isCtrl || apexFirstBattleAutoAssist) && sim.liveRole !== "spectator" && sim.liveRole !== "spectator_ai";
         hud.classList.toggle("active", showHud);
       }
 
@@ -33447,6 +33461,11 @@
 
     function setControlMode(mode, silent = false) {
       const nextMode = mode === "controlled" ? "controlled" : "simulated";
+      if (nextMode === "controlled" && apexFirstBattleAutoAssist) {
+        apexFirstBattleAutoAssist = false;
+        const firstHintEl = document.getElementById("apexFirstBattleHint");
+        if (firstHintEl) firstHintEl.style.display = "none";
+      }
       state.controlMode = nextMode;
       try {
         localStorage.setItem("rc_botpit_control_mode_v1", nextMode);
@@ -35614,7 +35633,8 @@
     function recordApexAdMobTelemetry(rewardAmt, opts = {}) {
       try {
         state.totalAdsWatched = Math.max(0, Number(state.totalAdsWatched || 0)) + 1;
-        const placement = opts && opts.freeRepair ? "comeback_repair"
+        const placement = opts && opts.source === "daily_spin_wheel" ? "daily_spin_wheel"
+          : opts && opts.freeRepair ? "comeback_repair"
           : opts && opts.garageRepair ? "garage_repair"
           : opts && opts.doubleVictory ? "double_victory"
           : opts && opts.mysteryCrate ? "mystery_crate"
@@ -36072,6 +36092,11 @@
 
     function maybeAutoOpenApexDailyMegaVault() {
       try {
+        const homeGuard = document.getElementById("apexHomeScreen");
+        if (!homeGuard || homeGuard.classList.contains("hidden")) return;
+        if (document.querySelector(".apex-event-modal-backdrop.open")) return;
+        if (typeof getApexW1GuidedStep === "function" && getApexW1GuidedStep() !== "done") return;
+        if (typeof apexNeedsCustomScreenname === "function" && apexNeedsCustomScreenname()) return;
         if (!isApexUltimate4kClaimed()) {
           maybeAutoOpenApexUltimate4kDrop();
           return;
@@ -36622,8 +36647,10 @@
       if (typeof closeApexTourneyScreen === "function") closeApexTourneyScreen();
       syncApexHomeScreenStats();
       toggleApexHomeSettings(false);
+      apexFirstBattleAutoAssist = false;
       const firstHintEl = document.getElementById("apexFirstBattleHint");
       if (firstHintEl) firstHintEl.style.display = "none";
+      if (typeof syncApexGuidedCoachBar === "function") syncApexGuidedCoachBar("home");
       if (document.body.classList.contains("mobile-play-active")) {
         if (typeof exitMobilePlayMode === "function") exitMobilePlayMode(true);
       }
@@ -36633,8 +36660,14 @@
       if (typeof maybeShowFirstTimeControlsTutorial === "function") {
         setTimeout(maybeShowFirstTimeControlsTutorial, 450);
       }
+      if (typeof maybeAutoPromptApexScreenname === "function") {
+        setTimeout(maybeAutoPromptApexScreenname, 620);
+      }
+      if (typeof maybeAutoOpenApexSpinWheelOnHome === "function") {
+        setTimeout(maybeAutoOpenApexSpinWheelOnHome, 920);
+      }
       if (typeof maybeAutoOpenApexDailyMegaVault === "function") {
-        setTimeout(maybeAutoOpenApexDailyMegaVault, 900);
+        setTimeout(maybeAutoOpenApexDailyMegaVault, 1150);
       }
     }
 
@@ -37583,6 +37616,8 @@
       if (initialSlot && APEX_GARAGE_SLOT_META[initialSlot]) {
         apexGarageSlotKey = initialSlot;
       }
+      const pn = document.getElementById("apexPickNameBackdrop");
+      if (pn) pn.classList.remove("open");
       const scr = document.getElementById("apexGarageScreen");
       if (scr) scr.classList.remove("hidden");
       syncApexHomeScreenStats();
@@ -37594,12 +37629,16 @@
       selectApexGarageSlot(apexGarageSlotKey, true);
       bindApexGarageSwipeControls();
       renderApexGarageTopDownShowcase();
+      if (typeof syncApexGuidedCoachBar === "function") syncApexGuidedCoachBar("garage");
     }
 
     function closeApexGarageScreen() {
       toggleApexGarageSettings(false);
+      const pn = document.getElementById("apexPickNameBackdrop");
+      if (pn) pn.classList.remove("open");
       const scr = document.getElementById("apexGarageScreen");
       if (scr) scr.classList.add("hidden");
+      if (typeof syncApexGuidedCoachBar === "function") syncApexGuidedCoachBar("none");
     }
 
     function openApexGarageDockTarget(target) {
@@ -38157,7 +38196,9 @@
         }, { passive: true });
       }
       window.addEventListener("keydown", (e) => {
-        const scr = document.getElementById("apexGarageScreen");
+        const pn = document.getElementById("apexPickNameBackdrop");
+      if (pn) pn.classList.remove("open");
+      const scr = document.getElementById("apexGarageScreen");
         if (!scr || scr.classList.contains("hidden")) return;
         if (e.key === "ArrowLeft") stepApexGarageCarousel(-1);
         else if (e.key === "ArrowRight") stepApexGarageCarousel(1);
@@ -38388,15 +38429,21 @@
         apexSkillsActiveTab = initialTab;
       }
       apexSkillsLastBondedSlot = -1;
+      const pn = document.getElementById("apexPickNameBackdrop");
+      if (pn) pn.classList.remove("open");
       const scr = document.getElementById("apexSkillsScreen");
       if (scr) scr.classList.remove("hidden");
       syncApexSkillsScreen();
+      if (typeof syncApexGuidedCoachBar === "function") syncApexGuidedCoachBar("skills");
     }
 
     function closeApexSkillsScreen() {
       toggleApexSkillsSettings(false);
+      const pn = document.getElementById("apexPickNameBackdrop");
+      if (pn) pn.classList.remove("open");
       const scr = document.getElementById("apexSkillsScreen");
       if (scr) scr.classList.add("hidden");
+      if (typeof syncApexGuidedCoachBar === "function") syncApexGuidedCoachBar("none");
     }
 
     function openApexSkillsDockTarget(target) {
@@ -39661,7 +39708,10 @@
       const priBtn = document.getElementById("apexPbPrimaryBtn");
       if (priBtn) {
         if (state.gameMode === "quests") {
-          priBtn.textContent = won ? `NEXT QUEST ${state.currentLevel} ›` : `RETRY QUEST ${state.currentLevel} ›`;
+          const needsW1GuidedFlow = won && Number(state.currentLevel) === 2 && typeof isApexW1GuidedFlowPending === "function" && isApexW1GuidedFlowPending();
+          priBtn.textContent = needsW1GuidedFlow
+            ? "🎡 FREE 24K SPIN & UPGRADE ›"
+            : (won ? `NEXT QUEST ${state.currentLevel} ›` : `RETRY QUEST ${state.currentLevel} ›`);
         } else if (state.gameMode === "pvp") {
           priBtn.textContent = "REMATCH LIVE PVP ›";
         } else {
@@ -40344,6 +40394,13 @@
       const ov = document.getElementById("battleOverlay");
       if (ov) ov.classList.remove("apex-pb-mode");
       if (state.gameMode === "quests") {
+        const shouldGuideW1 = Number(state.currentLevel) === 2
+          && Array.isArray(state.clearedLevels) && state.clearedLevels.includes(1)
+          && typeof isApexW1GuidedFlowPending === "function" && isApexW1GuidedFlowPending();
+        if (shouldGuideW1 && typeof startApexW1GuidedSpinFlow === "function") {
+          startApexW1GuidedSpinFlow();
+          return;
+        }
         if (typeof launchApexQuestLevel === "function") {
           launchApexQuestLevel(state.currentLevel || 1);
           return;
@@ -41041,40 +41098,46 @@
     }
 
     function showApexFirstBattleFloatingHint() {
+      const host = document.getElementById("arenaSection") || document.body;
       let el = document.getElementById("apexFirstBattleHint");
+      if (el && el.parentElement !== host) {
+        try { el.remove(); } catch (_) {}
+        el = null;
+      }
       if (!el) {
         el = document.createElement("div");
         el.id = "apexFirstBattleHint";
-        el.style.cssText = "position:fixed;top:max(12px,env(safe-area-inset-top,12px));left:50%;transform:translateX(-50%);z-index:120050;padding:7px 14px;border-radius:999px;background:rgba(7,12,24,0.88);border:1px solid rgba(56,189,248,0.68);color:#e0f2fe;font-family:'Orbitron',sans-serif;font-size:0.62rem;font-weight:800;letter-spacing:0.06em;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,0.65);pointer-events:none;transition:opacity 0.45s ease;";
-        document.body.appendChild(el);
+        el.style.cssText = "position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:120050;padding:6px 14px;border-radius:999px;background:rgba(7,12,24,0.90);border:1px solid rgba(56,189,248,0.75);color:#e0f2fe;font-family:'Orbitron',sans-serif;font-size:0.62rem;font-weight:800;letter-spacing:0.05em;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,0.65);pointer-events:none;transition:opacity 0.45s ease;";
+        host.appendChild(el);
       }
-      el.textContent = "⚡ FIRST BATTLE · STEER LEFT · FIRE RIGHT (OR AUTO)";
+      el.textContent = "⚡ WAVE 1 · AUTO-PILOT ENGAGED · TOUCH JOYSTICK TO STEER!";
       el.style.opacity = "1";
       el.style.display = "block";
       setTimeout(() => {
         if (el) el.style.opacity = "0";
         setTimeout(() => { if (el) el.style.display = "none"; }, 480);
-      }, 7200);
+      }, 6200);
     }
 
     function launchApexInstantFirstBattle() {
       try { localStorage.setItem(APEX_TUTORIAL_SEEN_KEY, "1"); } catch (_) {}
       apexJustFinishedFirstWelcomeThisSession = true;
+      apexFirstBattleAutoAssist = true;
       if (typeof closeApexHomeScreen === "function") closeApexHomeScreen();
       if (typeof closeApexQuestsScreen === "function") closeApexQuestsScreen();
       if (typeof closeApexPvpScreen === "function") closeApexPvpScreen();
       state.gameMode = "quests";
       state.currentLevel = 1;
-      if (typeof setControlMode === "function") setControlMode("controlled", true);
+      if (typeof setControlMode === "function") setControlMode("simulated", true);
       if (typeof syncModeButtonsUI === "function") syncModeButtonsUI();
       if (typeof updatePlayerUI === "function") updatePlayerUI();
       if (typeof triggerBattle === "function") {
         triggerBattle();
-        // P1: Snappy 1.5-second instant-action start instead of a long wait!
+        // v1.2.4: Snappy 1.0-second instant-action clash right on screen with Auto-Pilot Assist!
         if (typeof sim !== "undefined" && sim) {
-          sim.preFightCountdownTicks = 90;
-          sim.preFightCountdownMaxTicks = 90;
-          sim.lastCountdownSec = 2;
+          sim.preFightCountdownTicks = 60;
+          sim.preFightCountdownMaxTicks = 60;
+          sim.lastCountdownSec = 1;
         }
         showApexFirstBattleFloatingHint();
       }
@@ -42980,6 +43043,11 @@
     function maybeAutoOpenApexDailyStreak() {
       if (!state || !state.loggedInUserKey) return;
       if (document.body.classList.contains("mobile-play-active")) return;
+      const homeEl = document.getElementById("apexHomeScreen");
+      if (!homeEl || homeEl.classList.contains("hidden")) return;
+      if (document.querySelector(".apex-event-modal-backdrop.open")) return;
+      if (typeof getApexW1GuidedStep === "function" && getApexW1GuidedStep() !== "done") return;
+      if (typeof apexNeedsCustomScreenname === "function" && apexNeedsCustomScreenname()) return;
       if (!isApexDailyStreakClaimableToday()) {
         syncApexDailyStreakPillUI();
         return;
@@ -43248,6 +43316,30 @@
        v1.2.3 MONETIZATION MODALS: DAILY LUCKY SPIN WHEEL, SEASON 1 VIP PASS ($4.99),
        & WAVE-5 BREAKER PACK ($2.99)
        ========================================================================= -->
+  <div id="apexPickNameBackdrop" class="apex-event-modal-backdrop" onclick="if(event.target===this)closeApexPickNameModal(true);">
+    <div class="apex-event-modal-card" style="max-width:392px;text-align:center;border-color:rgba(250,204,21,0.85);">
+      <button type="button" class="apex-event-close" onclick="closeApexPickNameModal(true)" aria-label="Close">✕</button>
+      <div class="apex-event-badge">🏆 CLAIM YOUR DRIVER IDENTITY</div>
+      <div class="apex-event-title" style="color:#fde047;">PICK YOUR SCREENNAME</div>
+      <div class="apex-event-sub" id="apexPickNameSub" style="margin-bottom:10px;">
+        Represent yourself on the <strong>Live Leaderboard, PvP &amp; Jan 29 Tournament</strong>!
+      </div>
+      <div style="padding:7px 10px;border-radius:10px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.55);color:#a7f3d0;font-size:0.68rem;font-weight:800;margin-bottom:11px;">
+        ✓ ALL CARS, DIAMONDS &amp; PROGRESS STAY 100% SAFE
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+        <div style="position:relative;flex:1;">
+          <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#fde047;font-family:'Orbitron',sans-serif;font-weight:900;font-size:0.9rem;">@</span>
+          <input id="apexPickNameInput" type="text" maxlength="14" autocomplete="off" spellcheck="false" placeholder="TURBO_MAX" style="width:100%;padding:11px 12px 11px 28px;border-radius:11px;border:1.5px solid rgba(250,204,21,0.7);background:rgba(7,12,24,0.92);color:#ffffff;font-family:'Orbitron',sans-serif;font-size:0.86rem;font-weight:900;letter-spacing:0.06em;text-transform:uppercase;outline:none;" />
+        </div>
+        <button type="button" onclick="randomizeApexPickNameInput()" style="flex-shrink:0;padding:11px 11px;border-radius:11px;border:1px solid rgba(56,189,248,0.7);background:rgba(14,165,233,0.22);color:#bae6fd;font-family:'Orbitron',sans-serif;font-size:0.62rem;font-weight:900;cursor:pointer;">🎲 AUTO</button>
+      </div>
+      <div id="apexPickNameError" style="font-size:0.68rem;font-weight:800;color:#fda4af;min-height:17px;margin-bottom:8px;"></div>
+      <button type="button" class="apex-event-cta" id="apexPickNameSaveBtn" onclick="saveApexPickedScreenname()">✓ SAVE DRIVER NAME</button>
+      <button type="button" class="apex-event-cta secondary" id="apexPickNameLaterBtn" onclick="closeApexPickNameModal(true)">MAYBE LATER</button>
+    </div>
+  </div>
+
   <div id="apexSpinWheelBackdrop" class="apex-event-modal-backdrop" onclick="if(event.target===this)closeApexSpinWheelModal();">
     <div class="apex-event-modal-card" style="max-width:392px;text-align:center;">
       <button type="button" class="apex-event-close" onclick="closeApexSpinWheelModal()" aria-label="Close">✕</button>
@@ -43264,7 +43356,7 @@
         TAP BELOW TO SPIN FOR DIAMONDS &amp; BOOSTS!
       </div>
       <button type="button" class="apex-event-cta" id="apexSpinPrimaryCta" onclick="triggerApexSpinWheelAction()">🎡 FREE DAILY SPIN!</button>
-      <button type="button" class="apex-event-cta secondary" onclick="closeApexSpinWheelModal()">CLOSE</button>
+      <button type="button" class="apex-event-cta secondary" id="apexSpinSecondaryCta" onclick="closeApexSpinWheelModal()">CLOSE</button>
     </div>
   </div>
 
@@ -43480,6 +43572,256 @@
       }
       drawApexSpinWheel(apexSpinAngleRad);
       syncApexSpinHomeBtnUI();
+      const secCta = document.getElementById("apexSpinSecondaryCta");
+      if (secCta) {
+        const guidedAfterFree = (typeof getApexW1GuidedStep === "function" && getApexW1GuidedStep() === "spin" && st.freeUsed);
+        if (guidedAfterFree) {
+          secCta.textContent = "🔧 UPGRADE IN GARAGE ›";
+          secCta.style.background = "linear-gradient(135deg,#10b981,#059669)";
+          secCta.style.borderColor = "rgba(110,231,183,0.9)";
+          secCta.style.color = "#ffffff";
+          secCta.style.fontWeight = "900";
+        } else {
+          secCta.textContent = "CLOSE";
+          secCta.style.background = "";
+          secCta.style.borderColor = "";
+          secCta.style.color = "";
+          secCta.style.fontWeight = "";
+        }
+      }
+    }
+
+    const APEX_W1_GUIDED_STEP_KEY = "rc_apex_w1_guided_step_v124";
+    function getApexW1GuidedStep() {
+      try { return localStorage.getItem(APEX_W1_GUIDED_STEP_KEY) || "pending"; } catch (_) { return "done"; }
+    }
+    function setApexW1GuidedStep(step) {
+      try { localStorage.setItem(APEX_W1_GUIDED_STEP_KEY, step); } catch (_) {}
+    }
+    function isApexW1GuidedFlowPending() {
+      const s = getApexW1GuidedStep();
+      return s === "pending" || s === "spin";
+    }
+
+    function getApexLocalDateKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    const APEX_PICK_NAME_DISMISSED_KEY = "rc_apex_pick_name_dismissed_v124";
+    let apexPickNameContinueToSpin = false;
+
+    function apexNeedsCustomScreenname() {
+      if (!state || !state.loggedInUserKey) return false;
+      if (state.customCallsignChosen) return false;
+      const cur = String(state.pilotCallsign || "").trim().toUpperCase();
+      return !cur || cur.startsWith("@WRECKER_") || cur.includes("LOGIN");
+    }
+
+    function randomizeApexPickNameInput() {
+      const adj = ["TURBO", "NITRO", "APEX", "CYBER", "DRIFT", "VENOM", "BLAZE", "TITAN", "SHADOW", "HYPER", "VIPER", "STEEL"];
+      const noun = ["KING", "WOLF", "HAWK", "FURY", "ACE", "BOSS", "RIDER", "CRUSH", "NOVA", "SHARK", "REX", "GHOST"];
+      const pick = `${adj[Math.floor(Math.random() * adj.length)]}_${noun[Math.floor(Math.random() * noun.length)]}${Math.floor(10 + Math.random() * 89)}`.slice(0, 14);
+      const inp = document.getElementById("apexPickNameInput");
+      if (inp) inp.value = pick;
+      const err = document.getElementById("apexPickNameError");
+      if (err) err.textContent = "";
+    }
+
+    function openApexPickNameModal(continueToSpin = false) {
+      apexPickNameContinueToSpin = Boolean(continueToSpin);
+      const bd = document.getElementById("apexPickNameBackdrop");
+      const inp = document.getElementById("apexPickNameInput");
+      const err = document.getElementById("apexPickNameError");
+      const btn = document.getElementById("apexPickNameSaveBtn");
+      const sub = document.getElementById("apexPickNameSub");
+      if (err) err.textContent = "";
+      if (inp) {
+        const cur = String(state.pilotCallsign || "").replace(/^@+/, "");
+        inp.value = cur && !cur.toUpperCase().startsWith("WRECKER_") ? cur.toUpperCase().slice(0, 14) : "";
+      }
+      if (btn) {
+        btn.textContent = apexPickNameContinueToSpin
+          ? "✓ SAVE NAME & SPIN 24K WHEEL ›"
+          : "✓ SAVE DRIVER NAME";
+      }
+      if (sub) {
+        sub.innerHTML = apexPickNameContinueToSpin
+          ? "Awesome Wave 1 victory! Pick your <strong>Driver Screenname</strong> before spinning the 24K Wheel!"
+          : "Represent yourself on the <strong>Live Leaderboard, PvP &amp; Jan 29 Tournament</strong>!";
+      }
+      if (bd) bd.classList.add("open");
+    }
+
+    function closeApexPickNameModal(skipped = false) {
+      const bd = document.getElementById("apexPickNameBackdrop");
+      if (bd) bd.classList.remove("open");
+      if (skipped) {
+        try { localStorage.setItem(APEX_PICK_NAME_DISMISSED_KEY, getApexLocalDateKey()); } catch (_) {}
+      }
+      const goSpin = apexPickNameContinueToSpin;
+      apexPickNameContinueToSpin = false;
+      if (goSpin) {
+        setTimeout(() => {
+          openApexSpinWheelModal();
+          const resEl = document.getElementById("apexSpinResultText");
+          if (resEl) resEl.textContent = "🎉 WAVE 1 VICTORY BONUS — SPIN FREE FOR DIAMONDS!";
+        }, 160);
+      }
+    }
+
+    function saveApexPickedScreenname() {
+      const inp = document.getElementById("apexPickNameInput");
+      const err = document.getElementById("apexPickNameError");
+      const raw = String((inp && inp.value) || "").trim().replace(/^@+/, "").toUpperCase();
+      const cleaned = raw.replace(/[^A-Z0-9_]/g, "");
+      if (cleaned.length < 3 || cleaned.length > 14) {
+        if (err) err.textContent = "Use 3 to 14 letters, numbers, or underscores.";
+        return;
+      }
+      if (cleaned.startsWith("WRECKER_")) {
+        if (err) err.textContent = "Pick your own unique driver name (not WRECKER_).";
+        return;
+      }
+      // Update display screenname ONLY — keep state.loggedInUserKey 100% untouched so ZERO progress is ever lost!
+      const uKey = String(state.loggedInUserKey || "").toLowerCase();
+      state.loggedInUsername = cleaned;
+      state.pilotCallsign = "@" + cleaned;
+      state.customCallsignChosen = true;
+      try {
+        const siteMap = loadSiteAccountsMap();
+        if (uKey && siteMap[uKey]) {
+          siteMap[uKey].username = cleaned;
+          saveSiteAccountsMap(siteMap);
+        }
+        localStorage.setItem("rc_apex_custom_callsign_v124", state.pilotCallsign);
+      } catch (_) {}
+      if (typeof persistWalletAndRig === "function") persistWalletAndRig();
+      if (typeof updatePlayerUI === "function") updatePlayerUI();
+      if (typeof syncApexHomeScreenStats === "function") syncApexHomeScreenStats();
+      if (typeof BotPitAudio !== "undefined") { try { BotPitAudio.playCashChime(); } catch (_) {} }
+      showShopToast(`🏆 WELCOME ${state.pilotCallsign}! PROGRESS 100% SAVED!`, "#34d399");
+      closeApexPickNameModal(false);
+    }
+
+    function maybeAutoPromptApexScreenname() {
+      try {
+        if (!apexNeedsCustomScreenname()) return;
+        const homeEl = document.getElementById("apexHomeScreen");
+        if (!homeEl || homeEl.classList.contains("hidden")) return;
+        if (document.querySelector(".apex-event-modal-backdrop.open")) return;
+        // Only auto-prompt existing players (who already cleared >=1 wave, played PvP, or have scrap > 0) once per day
+        const hasProgress = (Array.isArray(state.clearedLevels) && state.clearedLevels.length >= 1)
+          || ((Number(state.pvpWins) || 0) + (Number(state.pvpLosses) || 0) >= 1)
+          || (Number(state.scrap) || 0) > 0;
+        if (!hasProgress) return;
+        const todayKey = getApexLocalDateKey();
+        if (localStorage.getItem(APEX_PICK_NAME_DISMISSED_KEY) === todayKey) return;
+        openApexPickNameModal(false);
+      } catch (_) {}
+    }
+
+    function startApexW1GuidedSpinFlow() {
+      setApexW1GuidedStep("spin");
+      if (typeof exitMobilePlayMode === "function") exitMobilePlayMode(true);
+      if (typeof openApexHomeScreen === "function") openApexHomeScreen();
+      setTimeout(() => {
+        if (apexNeedsCustomScreenname()) {
+          openApexPickNameModal(true);
+        } else {
+          openApexSpinWheelModal();
+          const resEl = document.getElementById("apexSpinResultText");
+          if (resEl) resEl.textContent = "🎉 WAVE 1 VICTORY BONUS — SPIN FREE FOR DIAMONDS!";
+        }
+      }, 220);
+    }
+
+    function maybeAutoOpenApexSpinWheelOnHome() {
+      try {
+        const homeEl = document.getElementById("apexHomeScreen");
+        if (!homeEl || homeEl.classList.contains("hidden")) return;
+        const anyOpenModal = document.querySelector(".apex-event-modal-backdrop.open, #apexSpinWheelBackdrop.open, #apexVipPassBackdrop.open, #apexWave5BreakerBackdrop.open");
+        if (anyOpenModal) return;
+        const hasPlayedOne = (Array.isArray(state.clearedLevels) && state.clearedLevels.length >= 1)
+          || ((Number(state.pvpWins) || 0) + (Number(state.pvpLosses) || 0) >= 1);
+        if (!hasPlayedOne) return;
+        const st = getApexSpinDailyState();
+        if (st.freeUsed) return;
+        const todayKey = getApexLocalDateKey();
+        const autoKey = `rc_apex_spin_autoprompt_${todayKey}`;
+        if (localStorage.getItem(autoKey) === "1") return;
+        localStorage.setItem(autoKey, "1");
+        if (getApexW1GuidedStep() === "pending") setApexW1GuidedStep("spin");
+        openApexSpinWheelModal();
+        const resEl = document.getElementById("apexSpinResultText");
+        if (resEl) resEl.textContent = "🎡 YOUR FREE DAILY 24K SPIN IS READY!";
+      } catch (_) {}
+    }
+
+    function dismissApexGuidedCoachBar(markDone = true) {
+      if (markDone) setApexW1GuidedStep("done");
+      const bar = document.getElementById("apexGuidedCoachBar");
+      if (bar) bar.style.display = "none";
+    }
+
+    function advanceApexGuidedFromGarageToSkills() {
+      setApexW1GuidedStep("skills");
+      if (typeof openApexSkillsScreen === "function") openApexSkillsScreen();
+    }
+
+    function finishApexGuidedAndStartWave2() {
+      dismissApexGuidedCoachBar(true);
+      if (typeof closeApexSkillsScreen === "function") closeApexSkillsScreen();
+      if (typeof closeApexGarageScreen === "function") closeApexGarageScreen();
+      if (typeof closeApexHomeScreen === "function") closeApexHomeScreen();
+      state.gameMode = "quests";
+      state.currentLevel = Math.max(2, Number(state && state.currentLevel) || 2);
+      if (typeof setControlMode === "function") setControlMode("controlled", true);
+      if (typeof syncModeButtonsUI === "function") syncModeButtonsUI();
+      if (typeof updatePlayerUI === "function") updatePlayerUI();
+      if (typeof triggerBattle === "function") {
+        triggerBattle();
+      } else if (typeof openApexQuestsScreen === "function") {
+        openApexQuestsScreen();
+      }
+    }
+
+    function syncApexGuidedCoachBar(screen) {
+      const step = getApexW1GuidedStep();
+      let bar = document.getElementById("apexGuidedCoachBar");
+      const showGarage = screen === "garage" && step === "garage";
+      const showSkills = screen === "skills" && step === "skills";
+      if (!showGarage && !showSkills) {
+        if (bar) bar.style.display = "none";
+        return;
+      }
+      if (!bar) {
+        bar = document.createElement("div");
+        bar.id = "apexGuidedCoachBar";
+        bar.style.cssText = "position:fixed;left:50%;bottom:84px;transform:translateX(-50%);width:min(94vw,410px);z-index:110020;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:14px;background:linear-gradient(135deg,rgba(10,18,34,0.96),rgba(18,28,50,0.96));border:1.5px solid rgba(250,204,21,0.82);box-shadow:0 12px 30px rgba(0,0,0,0.75);";
+        document.body.appendChild(bar);
+      }
+      if (showGarage) {
+        bar.innerHTML = `
+          <div style="flex:1;min-width:0;text-align:left;">
+            <div style="font-family:'Orbitron',sans-serif;font-size:0.56rem;font-weight:900;color:#fde047;letter-spacing:0.06em;">STEP 1 OF 2 · GARAGE UPGRADES</div>
+            <div style="font-size:0.68rem;color:#e2e8f0;line-height:1.25;margin-top:2px;">Equip your new <strong>#2 Mustang</strong> or add a weapon!</div>
+          </div>
+          <button type="button" onclick="advanceApexGuidedFromGarageToSkills()" style="flex-shrink:0;padding:8px 11px;border-radius:10px;border:1px solid rgba(56,189,248,0.85);background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;font-family:'Orbitron',sans-serif;font-size:0.58rem;font-weight:900;cursor:pointer;white-space:nowrap;">🧬 SKILL TREE ›</button>
+          <button type="button" onclick="dismissApexGuidedCoachBar(true)" aria-label="Dismiss" style="flex-shrink:0;width:24px;height:24px;border-radius:999px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.08);color:#cbd5e1;font-size:0.7rem;cursor:pointer;">✕</button>
+        `;
+      } else {
+        bar.innerHTML = `
+          <div style="flex:1;min-width:0;text-align:left;">
+            <div style="font-family:'Orbitron',sans-serif;font-size:0.56rem;font-weight:900;color:#6ee7b7;letter-spacing:0.06em;">STEP 2 OF 2 · SKILL TREE</div>
+            <div style="font-size:0.68rem;color:#e2e8f0;line-height:1.25;margin-top:2px;">Unlock permanent power &amp; speed boosts here!</div>
+          </div>
+          <button type="button" onclick="finishApexGuidedAndStartWave2()" style="flex-shrink:0;padding:8px 11px;border-radius:10px;border:1px solid rgba(110,231,183,0.9);background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-family:'Orbitron',sans-serif;font-size:0.58rem;font-weight:900;cursor:pointer;white-space:nowrap;">⚔️ WAVE 2 ›</button>
+          <button type="button" onclick="dismissApexGuidedCoachBar(true)" aria-label="Dismiss" style="flex-shrink:0;width:24px;height:24px;border-radius:999px;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.08);color:#cbd5e1;font-size:0.7rem;cursor:pointer;">✕</button>
+        `;
+      }
+      bar.style.bottom = showSkills ? "226px" : "80px";
+      bar.style.display = "flex";
     }
 
     function openApexSpinWheelModal() {
@@ -43492,6 +43834,13 @@
       if (apexSpinBusy) return;
       const bd = document.getElementById("apexSpinWheelBackdrop");
       if (bd) bd.classList.remove("open");
+      const st = getApexSpinDailyState();
+      if (getApexW1GuidedStep() === "spin" && st.freeUsed) {
+        setApexW1GuidedStep("garage");
+        setTimeout(() => {
+          if (typeof openApexGarageScreen === "function") openApexGarageScreen("wpn1");
+        }, 160);
+      }
     }
 
     function pickWeightedSpinWedgeIdx() {
