@@ -82,7 +82,7 @@ window.RETROCANOPY_GAMES_12 = [
     slot: 4,
     tier: "front",
     id: "shibuya-ramen-rush",
-    hubKey: "ramen_rush_81",
+    hubKey: null,
     title: "RAMEN RUSH '81",
     subtitle: "SHIBUYA IDLE",
     shell: "crimson",
